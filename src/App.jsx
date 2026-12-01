@@ -5,6 +5,7 @@ import { TableVirtuoso, Virtuoso } from "react-virtuoso";
 import { supabase } from './supabaseClient.js';
 import * as zip from "@zip.js/zip.js";
 
+
 function TDSReconcileTab({ salesWorkingData, activeFY, showToast, claimRules = [] }) {
   const [itData, setItData] = useState([]);
   const [fileName, setFileName] = useState("");
@@ -5281,6 +5282,30 @@ const parseVASBData = (pastedText) => {
   return parsed;
 };
 
+// Banks re-order same-day sweep rows between downloads, so paste order is not
+// reliable. The balance chain is. Returns rows in true chronological order,
+// or reports which rows could not be placed.
+function chainOrder(rows, startBalance, useAbs) {
+  const pool = [...rows];
+  const out = [];
+  let bal = startBalance;
+  while (pool.length) {
+    const i = pool.findIndex(r => {
+      const exp = bal + (parseFloat(r.depositAmt) || 0) - (parseFloat(r.withdrawalAmt) || 0);
+      const got = parseFloat(r.closingBalance) || 0;
+      return useAbs
+        ? Math.abs(Math.abs(got) - Math.abs(exp)) < 0.01
+        : Math.abs(got - exp) < 0.01;
+    });
+    if (i === -1) return { ok: false, stuckAt: bal, leftover: pool };
+    const [row] = pool.splice(i, 1);
+    out.push(row);
+    bal = parseFloat(row.closingBalance) || 0;
+  }
+  return { ok: true, out, endBalance: bal };
+}
+
+
 const handlePasteBankData = async (bank) => {
   const pastedData = prompt(`Paste your ${bank} bank data here:\n(Copy from Excel and paste)`);
   if (!pastedData) return;
@@ -5327,28 +5352,32 @@ const handlePasteBankData = async (bank) => {
       ? sortedExisting.filter(t => toComparable(t.date) !== pasteMin)
       : sortedExisting;
 
-    if (anchorPool.length > 0) {
+       if (anchorPool.length > 0) {
       const anchor = anchorPool[anchorPool.length - 1];
-      const first = parsed[0];
-      const expected = (parseFloat(anchor.closingBalance) || 0)
-                     + (parseFloat(first.depositAmt) || 0)
-                     - (parseFloat(first.withdrawalAmt) || 0);
-      const stated = parseFloat(first.closingBalance) || 0;
+      const days = [...new Set(parsed.map(t => toComparable(t.date)))]
+        .filter(d => d !== "00000000")
+        .sort();
 
-      const matches = bank === "VASB"
-        ? Math.abs(Math.abs(expected) - Math.abs(stated)) < 0.01
-        : Math.abs(expected - stated) < 0.01;
+      const rebuilt = [];
+      let bal = parseFloat(anchor.closingBalance) || 0;
 
-      if (!matches) {
-        const gap = stated - expected;
-        showToast(
-          `Chain break after ${anchor.date} (${money(anchor.closingBalance)}). ` +
-          `First pasted row should close at ${money(expected)}, statement says ${money(stated)} — ` +
-          `gap of ${money(Math.abs(gap))}. Missing transactions? Import cancelled.`,
-          "error"
-        );
-        return;
+      for (const d of days) {
+        const dayRows = parsed.filter(t => toComparable(t.date) === d);
+        const res = chainOrder(dayRows, bal, bank === "VASB");
+        if (!res.ok) {
+          const r = res.leftover[0];
+          showToast(
+            `Chain break on ${r.date}: "${(r.narration || "").slice(0, 40)}" ` +
+            `(closing ${money(r.closingBalance)}) doesn't fit running balance ${money(res.stuckAt)}. ` +
+            `${res.leftover.length} row(s) unplaced — missing transactions? Import cancelled.`,
+            "error"
+          );
+          return;
+        }
+        rebuilt.push(...res.out);
+        bal = res.endBalance;
       }
+      parsed = rebuilt;
     }
 
     /* ═══════════════════════════════════════════════════════════════
