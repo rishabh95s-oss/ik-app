@@ -1060,6 +1060,7 @@ const updateClaim = async (id, field, value) => {
   }
 
   setClaims(prev => prev.map(c => c.id === id ? updated : c));
+  if (setExternalRules) setExternalRules(prev => (prev || []).map(c => c.partyName === updated.partyName ? updated : c));
 };
 
   const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%", transition:"border-color .15s" };
@@ -1151,19 +1152,21 @@ const updateClaim = async (id, field, value) => {
 
    {/* Party Rules List */}
 <div style={{ background:"#151b2a", borderRadius:8, border:"1px solid #1e2a3a", overflow:"hidden" }}>
- <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr 1fr 150px", gap:4, padding:"16px", background:"#0f1117", fontWeight:600, fontSize:12, borderBottom:"1px solid #1e2a3a" }}>
+ <div style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr 1fr 1fr 1.2fr 1fr 1.6fr 110px", gap:4, padding:"16px", background:"#0f1117", fontWeight:600, fontSize:12, borderBottom:"1px solid #1e2a3a" }}>
   <div>Party Name</div>
   <div>Claim Rule</div>
   <div>CD Rule</div>
   <div>TDS Rule</div>
+  <div>TDS On</div>
   <div>Rec Weight Source</div>
+  <div>Bank Charge Slabs</div>
   <div>Action</div>
 </div>
         {claims.length === 0 ? (
           <div style={{ padding:"20px", textAlign:"center", color:"#64748b" }}>No party rules defined yet</div>
         ) : (
 claims.map((claim) => (
-  <div key={claim.id} style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr 150px", gap:4, padding:"12px 16px", borderBottom:"1px solid #1e2a3a", alignItems:"center", background:"#0f1117" }}>
+  <div key={claim.id} style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr 1fr 1fr 1.2fr 1fr 1.6fr 110px", gap:4, padding:"12px 16px", borderBottom:"1px solid #1e2a3a", alignItems:"center", background:"#0f1117" }}>
     {/* Party Name */}
     <div style={{ fontSize:12, color:"#cbd5e1" }}>{claim.partyName}</div>
 
@@ -1206,7 +1209,6 @@ claims.map((claim) => (
 </div>
     
     <div>
-  <label style={lbl}>TDS On</label>
   <select
     value={claim.tdsBase || "gross"}
     onChange={(e) => updateClaim(claim.id, 'tdsBase', e.target.value)}
@@ -1227,6 +1229,28 @@ claims.map((claim) => (
         <option value="data">From Data</option>
         <option value="sales">From Sales Qty</option>
       </select>
+    </div>
+
+    {/* Bank Charge Slabs — e.g. 100000:5, 200000:14, 500000:24, above:47 */}
+    <div>
+      <input
+        key={claim.id + "|" + formatBankChargeSlabs(claim.bankChargeSlabs)}
+        defaultValue={formatBankChargeSlabs(claim.bankChargeSlabs)}
+        placeholder="none"
+        title="Net Amt up to : charge, comma separated. Example: 100000:5, 200000:14, 500000:24, above:47"
+        onBlur={(e) => {
+          const parsed = parseBankChargeSlabs(e.target.value);
+          if (parsed === null) {
+            e.target.style.borderColor = "#ef4444";
+            setSaveStatus('error');
+            setSaveMessage('❌ Bank charge slabs not saved. Use: 100000:5, 200000:14, 500000:24, above:47');
+            return;
+          }
+          e.target.style.borderColor = "";
+          if (formatBankChargeSlabs(parsed) !== formatBankChargeSlabs(claim.bankChargeSlabs)) updateClaim(claim.id, 'bankChargeSlabs', parsed);
+        }}
+        style={{ ...inp, padding:"6px 8px", fontSize:11 }}
+      />
     </div>
 
     {/* Action */}
@@ -1687,6 +1711,33 @@ pendingAmt: pendingAmt,
   };
 }
 
+// ── Bank charges by slab (per party rule) ──────────────────────────────
+// Slabs are stored like [{ upto: 100000, charge: 5 }, ..., { upto: null, charge: 47 }]
+// "upto" is inclusive; upto: null means "above the last limit".
+function parseBankChargeSlabs(text) {
+  const t = String(text || "").trim();
+  if (!t) return [];
+  const slabs = [];
+  for (const part of t.split(",")) {
+    const m = part.trim().match(/^(above|\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/i);
+    if (!m) return null;
+    slabs.push({ upto: m[1].toLowerCase() === "above" ? null : parseFloat(m[1]), charge: parseFloat(m[2]) });
+  }
+  const limits = slabs.filter(x => x.upto !== null).map(x => x.upto);
+  if (slabs.filter(x => x.upto === null).length > 1) return null;
+  for (let i = 1; i < limits.length; i++) if (limits[i] <= limits[i - 1]) return null;
+  if (slabs.findIndex(x => x.upto === null) !== -1 && slabs[slabs.length - 1].upto !== null) return null;
+  return slabs;
+}
+function formatBankChargeSlabs(slabs) {
+  return (slabs || []).map(x => `${x.upto === null ? "above" : x.upto}:${x.charge}`).join(", ");
+}
+function bankChargeFromSlabs(slabs, netAmt) {
+  if (!slabs || !slabs.length || !(netAmt > 0)) return 0;
+  for (const x of slabs) if (x.upto === null || netAmt <= x.upto) return x.charge;
+  return 0;
+}
+
 const WORKING_COLS = [
   { label: "Ref No", w: 70, align: "left" },
   { label: "Date", w: 80, align: "left" },
@@ -1749,6 +1800,17 @@ const WORKING_TABLE_COMPONENTS = {
 
   const SalesWorkingCells = React.memo(function SalesWorkingCells({ rec, onUpdate, onSave, claimRules }) {
   const calculated = calculateSalesFields(rec);
+
+  // Bank charges: if the party has slabs, keep the charge in step with Net Amt.
+  // Empty or a slab value = automatic; any other typed value = manual and is left alone.
+  const bankSlabs = claimRules?.find(r => r.partyName === rec.partyName)?.bankChargeSlabs || [];
+  const slabCharges = new Set(bankSlabs.map(x => x.charge));
+  const autoBankCharge = (record) => bankChargeFromSlabs(bankSlabs, calculateSalesFields({ ...record, bankCharges: 0 }).netAmt);
+  const isBankChargeAuto = (v) => v === "" || v === null || v === undefined || slabCharges.has(Number(v));
+  const save = (patch) => {
+    if (bankSlabs.length && isBankChargeAuto(patch.bankCharges)) patch = { ...patch, bankCharges: autoBankCharge(patch) };
+    onSave(patch);
+  };
     
   const getAutoTds = (record) => {
     const matchedRule = claimRules?.find(r => r.partyName === record.partyName);
@@ -1786,7 +1848,7 @@ const WORKING_TABLE_COMPONENTS = {
       <td style={tdEdit}>
   <input type="number" step="0.001" value={rec.qty}
     onChange={(e) => onUpdate({ ...rec, qty: parseFloat(e.target.value) || 0 })}
-    onBlur={() => onSave({ ...rec, qty: rec.qty })}
+    onBlur={() => save({ ...rec, qty: rec.qty })}
     style={editStyle} />
 </td>
 
@@ -1799,7 +1861,7 @@ const WORKING_TABLE_COMPONENTS = {
         const autoTds = getAutoTds(rec);
         if (autoTds !== null) patch.tdsReceived = autoTds;
       }
-      onSave(patch);
+      save(patch);
     }}
     style={editStyle} />
 </td>
@@ -1813,7 +1875,7 @@ const WORKING_TABLE_COMPONENTS = {
               const autoTds = getAutoTds(rec);
               if (autoTds !== null) patch.tdsReceived = autoTds;
             }
-            onSave(patch);
+            save(patch);
           }}
           style={editStyle} />
       </td>
@@ -1824,7 +1886,7 @@ const WORKING_TABLE_COMPONENTS = {
     <td style={tdEdit}>
   <input type="number" step="0.001" value={rec.gunnyWeight || 0}
     onChange={(e) => onUpdate({ ...rec, gunnyWeight: parseFloat(e.target.value) || 0 })}
-    onBlur={() => onSave({ ...rec, gunnyWeight: rec.gunnyWeight })}
+    onBlur={() => save({ ...rec, gunnyWeight: rec.gunnyWeight })}
     style={editStyle} />
 </td>
 <td style={tdR}>₹{calculated.gunnyAmount}</td>
@@ -1842,7 +1904,7 @@ const WORKING_TABLE_COMPONENTS = {
         const autoTds = getAutoTds(rec);
         if (autoTds !== null) patch.tdsReceived = autoTds;
       }
-      onSave(patch);
+      save(patch);
     }}
     style={editStyle} />
 </td>
@@ -1860,7 +1922,7 @@ const WORKING_TABLE_COMPONENTS = {
         const autoTds = getAutoTds(rec);
         if (autoTds !== null) patch.tdsReceived = autoTds;
       }
-      onSave(patch);
+      save(patch);
     }}
     style={editStyle} />
 </td>
@@ -1878,7 +1940,7 @@ const WORKING_TABLE_COMPONENTS = {
         const autoTds = getAutoTds(rec);
         if (autoTds !== null) patch.tdsReceived = autoTds;
       }
-      onSave(patch);
+      save(patch);
     }}
     style={editStyle} />
 </td>
@@ -1896,7 +1958,7 @@ const WORKING_TABLE_COMPONENTS = {
         const autoTds = getAutoTds(rec);
         if (autoTds !== null) patch.tdsReceived = autoTds;
       }
-      onSave(patch);
+      save(patch);
     }}
     style={editStyle} />
 </td>
@@ -1926,9 +1988,9 @@ const WORKING_TABLE_COMPONENTS = {
         const autoTds = calculateTdsFromRule(rule, rec.receivedWeight, rec.rate, claim, cd, tdsBase);
         console.log('CALCULATED TDS:', autoTds);
         
-        onSave({ ...rec, tdsReceived: autoTds });
+        save({ ...rec, tdsReceived: autoTds });
       } else {
-        onSave({ ...rec, tdsReceived: parseFloat(rec.tdsReceived) || 0 });
+        save({ ...rec, tdsReceived: parseFloat(rec.tdsReceived) || 0 });
       }
     }}
     style={editStyle}
@@ -1986,9 +2048,17 @@ const WORKING_TABLE_COMPONENTS = {
 
 {/* 12. BANK CHARGES */}
 <td style={tdEdit}>
-  <input type="number" step="0.01" value={rec.bankCharges ?? 0}
-    onChange={(e) => onUpdate({ ...rec, bankCharges: parseFloat(e.target.value) || 0 })}
-    onBlur={() => onSave({ ...rec, bankCharges: parseFloat(rec.bankCharges) || 0 })}
+  <input type="number" step="0.01" value={rec.bankCharges ?? ""}
+    placeholder={bankSlabs.length ? "auto" : ""}
+    title={bankSlabs.length ? "Auto from party slab. Clear the cell to go back to auto." : ""}
+    onChange={(e) => onUpdate({ ...rec, bankCharges: e.target.value === "" ? "" : (parseFloat(e.target.value) || 0) })}
+    onBlur={() => {
+      if (rec.bankCharges === "" || rec.bankCharges === null || rec.bankCharges === undefined) {
+        onSave({ ...rec, bankCharges: bankSlabs.length ? autoBankCharge(rec) : "" });
+      } else {
+        onSave({ ...rec, bankCharges: parseFloat(rec.bankCharges) || 0 });
+      }
+    }}
     style={editStyle} />
 </td>
       <td style={tdR}>₹{calculated.pendingAmt}</td>
@@ -9181,6 +9251,8 @@ for (const bank of allBanks) {
   const hasRecWt  = (r) => (parseFloat(r.receivedWeight) || 0) > 0;
   const hasGunny  = (r) => (parseFloat(r.gunnyWeight) || 0) > 0;
   const hasTds    = (r) => (parseFloat(r.tdsReceived) || 0) > 0;
+  const hasBankChg = (r) => r.bankCharges !== "" && r.bankCharges !== null && r.bankCharges !== undefined;
+  let bankChgFilled = 0;
   setSalesWorkingData(prev => {
     const newData = prev.map(salesRec => {
       const rule = ruleMap.get(salesRec.partyName);
@@ -9273,7 +9345,16 @@ for (const bank of allBanks) {
       updatedRecords.push(updatedRec);
       return updatedRec;
     });
-    return newData;
+    // Bank charges: fill only where empty, for parties with slabs (works even without a Data record)
+    return newData.map(r => {
+      const slabs = ruleMap.get(r.partyName)?.bankChargeSlabs;
+      if (!slabs || !slabs.length || hasBankChg(r)) return r;
+      const charged = { ...r, bankCharges: bankChargeFromSlabs(slabs, calculateSalesFields({ ...r, bankCharges: 0 }).netAmt) };
+      const idx = updatedRecords.findIndex(u => u.id === r.id);
+      if (idx >= 0) updatedRecords[idx] = charged; else updatedRecords.push(charged);
+      bankChgFilled++;
+      return charged;
+    });
   });
 
   if (updatedRecords.length > 0) {
@@ -9283,7 +9364,7 @@ for (const bank of allBanks) {
   if (updated === 0 && skipped === 0) {
     showToast("No parties found in Claim Management", "info");
   } else {
-    showToast(`✅ Updated ${updated} | ⏭️ Skipped ${skipped}`, "success");
+    showToast(`✅ Updated ${updated} | ⏭️ Skipped ${skipped}${bankChgFilled ? ` | 🏦 Bank chg ${bankChgFilled}` : ""}`, "success");
   }
 }}
   style={{ background:"#3b82f6", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
@@ -9404,7 +9485,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
       id: rec.refNo,
       receivedWeight:0, gunnyWeight:0, claimPct:0, claim:0, cdPct:0, cd:0, tdsReceived:0,
       bankDate1:"", bankPmt1:0, bankDate2:"", bankPmt2:0, bankDate3:"", bankPmt3:0,
-      pmtId1:"", pmtId2:"", pmtId3:"", bankCharges:0
+      pmtId1:"", pmtId2:"", pmtId3:"", bankCharges:""
     };
     const ok = await upsertWorkingRow(newRow, activeFY);
     if (!ok) { showToast("Failed to save — check connection", "error"); return; }
@@ -9515,7 +9596,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                                 qty:row.flashRec.qty, rate:row.flashRec.rate,
                                 receivedWeight:0, claimPct:0, claim:0, cdPct:0, cd:0, tdsReceived:0,
                                 bankDate1:"", bankPmt1:0, bankDate2:"", bankPmt2:0, bankDate3:"", bankPmt3:0,
-                                pmtId1:"", pmtId2:"", pmtId3:"", bankCharges:0
+                                pmtId1:"", pmtId2:"", pmtId3:"", bankCharges:""
                               };
                               const ok = await upsertWorkingRow(updated, activeFY);
                               if (!ok) { showToast("Failed to save — check connection", "error"); return; }

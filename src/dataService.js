@@ -268,7 +268,7 @@ function workingRowToRecord(r) {
     claimPct: r.claim_pct ?? 0, claim: r.claim ?? 0,
     cdPct: r.cd_pct ?? 0, cd: r.cd ?? 0,
     cdRule: r.cd_rule || "standard",
-    tdsReceived: r.tds_received ?? 0, netAmt: r.net_amt ?? 0, bankCharges: r.bank_charges ?? 0,
+    tdsReceived: r.tds_received ?? 0, netAmt: r.net_amt ?? 0, bankCharges: r.bank_charges ?? "",
     bankDate1: r.bank_date1 || "", bankPmt1: r.bank_pmt1 ?? 0,
     bankDate2: r.bank_date2 || "", bankPmt2: r.bank_pmt2 ?? 0,
     bankDate3: r.bank_date3 || "", bankPmt3: r.bank_pmt3 ?? 0,
@@ -289,7 +289,7 @@ function recordToWorkingRow(r) {
     claim_pct: num(r.claimPct), claim: num(r.claim),
     cd_pct: num(r.cdPct), cd: num(r.cd),
     cd_rule: r.cdRule || "standard",
-    tds_received: num(r.tdsReceived), net_amt: num(r.netAmt), bank_charges: num(r.bankCharges) ?? 0,
+    tds_received: num(r.tdsReceived), net_amt: num(r.netAmt), bank_charges: num(r.bankCharges),
     bank_date1: r.bankDate1, bank_pmt1: num(r.bankPmt1),
     bank_date2: r.bankDate2, bank_pmt2: num(r.bankPmt2),
     bank_date3: r.bankDate3, bank_pmt3: num(r.bankPmt3),
@@ -366,7 +366,8 @@ function claimRuleRowToRecord(r) {
     recWeightSource: r.rec_weight_source,
     cdRule: r.cd_rule || "standard",
     tdsRule: r.tds_rule || "manual",
-    tdsBase: r.tds_base || "gross"
+    tdsBase: r.tds_base || "gross",
+    bankChargeSlabs: Array.isArray(r.bank_charge_slabs) ? r.bank_charge_slabs : []
   };
 }
 
@@ -377,7 +378,8 @@ function recordToClaimRuleRow(r) {
     rec_weight_source: r.recWeightSource,
     cd_rule: r.cdRule || "standard",
     tds_rule: r.tdsRule || "manual",
-     tds_base: r.tdsBase || "gross"
+     tds_base: r.tdsBase || "gross",
+    bank_charge_slabs: (r.bankChargeSlabs && r.bankChargeSlabs.length) ? r.bankChargeSlabs : null
   };
 }
 
