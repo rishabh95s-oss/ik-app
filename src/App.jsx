@@ -1623,7 +1623,8 @@ const claim = parseFloat(record.claim) || 0;
 
   const netAmt = grossAmt - shortageAmount - claim - cd - tdsReceived - gunnyAmount;
   const totalPaid = bankPmt1 + bankPmt2 + bankPmt3;
-  const pendingAmt = netAmt - totalPaid;
+  const bankCharges = parseFloat(record.bankCharges) || 0;
+  const pendingAmt = netAmt - totalPaid - bankCharges;
 
   let days = 0;
   const billDate = parseDate(record.date);
@@ -1680,6 +1681,7 @@ const claim = parseFloat(record.claim) || 0;
     claim: claim,
     cd: cd,
    netAmt: netAmt,
+    bankCharges: bankCharges,
 pendingAmt: pendingAmt,
     days: days
   };
@@ -1710,6 +1712,7 @@ const WORKING_COLS = [
   { label: "Bk Pmt 2", w: 70, align: "right" },
   { label: "Bk Date 3", w: 80, align: "left" },
   { label: "Bk Pmt 3", w: 70, align: "right" },
+  { label: "Bank Chg", w: 70, align: "right" },
   { label: "Pending", w: 80, align: "right" },
   { label: "Days", w: 60, align: "right" },
     { label: "Fix", align: "center" },
@@ -1978,6 +1981,14 @@ const WORKING_TABLE_COMPONENTS = {
   <input type="number" value={rec.bankPmt3}
     onChange={(e) => onUpdate({ ...rec, bankPmt3: parseFloat(e.target.value) || 0 })}
     onBlur={() => onSave({ ...rec, bankPmt3: rec.bankPmt3 })}
+    style={editStyle} />
+</td>
+
+{/* 12. BANK CHARGES */}
+<td style={tdEdit}>
+  <input type="number" step="0.01" value={rec.bankCharges ?? 0}
+    onChange={(e) => onUpdate({ ...rec, bankCharges: parseFloat(e.target.value) || 0 })}
+    onBlur={() => onSave({ ...rec, bankCharges: parseFloat(rec.bankCharges) || 0 })}
     style={editStyle} />
 </td>
       <td style={tdR}>₹{calculated.pendingAmt}</td>
@@ -2571,7 +2582,7 @@ const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRig
 const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
   const fmtD = (d) => { if (!d) return "-"; const p = d.split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
   const calculated = calculateSalesFields(rec);
-  const balance = calculated.netAmt - (rec.bankPmt1 + rec.bankPmt2 + rec.bankPmt3);
+  const balance = calculated.netAmt - (rec.bankPmt1 + rec.bankPmt2 + rec.bankPmt3) - calculated.bankCharges;
   const pmtCell = (id) => <td style={{ ...tdL, color: id ? "#22c55e" : "#ef4444", fontWeight:600 }}>{id || "-"}</td>;
   // one cell per column label — only the visible ones are rendered
   const cells = {
@@ -2627,10 +2638,11 @@ const SALES_SUMMARY_COLS = [
   { key:"bankPmt2",       label:"Bk Pmt 2",     align:"right", type:"money" },
   { key:"bankDate3",      label:"Bk Date 3",    align:"left",  type:"date"  },
   { key:"bankPmt3",       label:"Bk Pmt 3",     align:"right", type:"money" },
+  { key:"bankCharges",    label:"Bank Chg",     align:"right", type:"money", calc:true },
   { key:"pendingAmt",     label:"Pending",      align:"right", type:"money", calc:true },
   { key:"days",           label:"Days",         align:"right", type:"num",   calc:true },
 ];
-const SALES_SUMMARY_TOTAL_KEYS = new Set(["tdsReceived","netAmt","bankPmt1","bankPmt2","bankPmt3","pendingAmt"]);
+const SALES_SUMMARY_TOTAL_KEYS = new Set(["tdsReceived","netAmt","bankPmt1","bankPmt2","bankPmt3","bankCharges","pendingAmt"]);
 
 const salesColValue = (col, rec, calc) => col.calc ? calc[col.key] : rec[col.key];
 
@@ -6221,7 +6233,7 @@ html += `<h1 style="font-size:20px;text-align:center;margin:0 0 2px">I K ENTERPR
 
     if (rowsData.length === 0) { showToast("Nothing to export", "error"); return; }
 
-  const headers = ["Ref No","Date","Party","Broker","Item","Qty","Rate","Rec Weight","Shortage","Shortage Amt","Gunny Wt","Gunny Amt","Claim %","Claim","CD %","CD","TDS","Net Amt","Bk Date 1","Bk Pmt 1","Bk Date 2","Bk Pmt 2","Bk Date 3","Bk Pmt 3","Pending","Days"];
+  const headers = ["Ref No","Date","Party","Broker","Item","Qty","Rate","Rec Weight","Shortage","Shortage Amt","Gunny Wt","Gunny Amt","Claim %","Claim","CD %","CD","TDS","Net Amt","Bk Date 1","Bk Pmt 1","Bk Date 2","Bk Pmt 2","Bk Date 3","Bk Pmt 3","Bank Chg","Pending","Days"];
 
     const rows = rowsData.map(r => {
       const c = calculateSalesFields(r);
@@ -6237,7 +6249,7 @@ html += `<h1 style="font-size:20px;text-align:center;margin:0 0 2px">I K ENTERPR
         r.bankDate1, Math.round(parseFloat(r.bankPmt1) || 0),
         r.bankDate2, Math.round(parseFloat(r.bankPmt2) || 0),
         r.bankDate3, Math.round(parseFloat(r.bankPmt3) || 0),
-        Math.round(c.pendingAmt), c.days
+        c.bankCharges, Math.round(c.pendingAmt), c.days
       ];
     });
 
@@ -6383,7 +6395,7 @@ const money = (v) => (v === 0 || v === "" || v == null) ? "" : "₹" + Number(v)
       return v || "";
     };
 
-    const CALC_KEYS = new Set(["netAmt", "pendingAmt", "shortageAmount", "gunnyAmount"]);
+    const CALC_KEYS = new Set(["netAmt", "bankCharges", "pendingAmt", "shortageAmount", "gunnyAmount"]);
     const totalFor = (key) => rows.reduce((s, { r, c }) =>
       s + (CALC_KEYS.has(key) ? (parseFloat(c[key]) || 0) : (parseFloat(r[key]) || 0)), 0);
 
@@ -8351,7 +8363,7 @@ setAllFYSalesWorking(combined);
         if (!bill) return <div style={{ color:"#ef4444", fontSize:12 }}>No bill selected.</div>;
         const calc = calculateSalesFields(bill);
         const alreadyPaid = (bill.bankPmt1 || 0) + (bill.bankPmt2 || 0) + (bill.bankPmt3 || 0);
-        const pending = calc.netAmt - alreadyPaid;
+        const pending = calc.netAmt - alreadyPaid - (calc.bankCharges || 0);
         const slot = salesLinkingModal.slotForSingle || "";
 
         // Which slots are already occupied
@@ -8475,7 +8487,7 @@ filteredBills.forEach(bill => {
   
   const calc = calcCache[bill.id] || calculateSalesFields(bill);
   const alreadyPaid = (bill.bankPmt1 || 0) + (bill.bankPmt2 || 0) + (bill.bankPmt3 || 0);
-  const pending = calc.netAmt - alreadyPaid;
+  const pending = calc.netAmt - alreadyPaid - (calc.bankCharges || 0);
   // Use custom amount if user edited it, otherwise auto-compute
   const toAllocate = selections[bill.id]?.customAmount !== undefined
     ? selections[bill.id].customAmount
@@ -8528,7 +8540,7 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
                   const bill = item.bill;
                   const calc = calcCache[bill.id] || calculateSalesFields(bill);
                   const alreadyPaid = (bill.bankPmt1 || 0) + (bill.bankPmt2 || 0) + (bill.bankPmt3 || 0);
-                  const pending = calc.netAmt - alreadyPaid;
+                  const pending = calc.netAmt - alreadyPaid - (calc.bankCharges || 0);
                   const isChecked = !!selections[bill.id]?.checked;
                   const allotted = allotments[bill.id] ?? 0;
                   const slot = selections[bill.id]?.slot || "";
@@ -8640,7 +8652,7 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
       if (!bill) return sum;
       const calc = calcCache[bill.id] || calculateSalesFields(bill);
       const alreadyPaid = (bill.bankPmt1 || 0) + (bill.bankPmt2 || 0) + (bill.bankPmt3 || 0);
-      return sum + Math.max(0, calc.netAmt - alreadyPaid);
+      return sum + Math.max(0, calc.netAmt - alreadyPaid - (calc.bankCharges || 0));
     }, 0);
   const billsShortBy = totalBillsPending - totalAllocated;
   return billsShortBy > 0 ? (
@@ -8764,7 +8776,7 @@ if (!bill) { console.warn("⚠️ Bill not found for id:", id, "fy:", fy); conti
 
 const calc = calculateSalesFields(bill);
           const alreadyPaid = (bill.bankPmt1 || 0) + (bill.bankPmt2 || 0) + (bill.bankPmt3 || 0);
-          const pending = calc.netAmt - alreadyPaid;
+          const pending = calc.netAmt - alreadyPaid - (calc.bankCharges || 0);
           const toAllocate = selections[id]?.customAmount !== undefined
             ? selections[id].customAmount
             : Math.min(pending > 0 ? pending : 0, remaining);
@@ -9392,7 +9404,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
       id: rec.refNo,
       receivedWeight:0, gunnyWeight:0, claimPct:0, claim:0, cdPct:0, cd:0, tdsReceived:0,
       bankDate1:"", bankPmt1:0, bankDate2:"", bankPmt2:0, bankDate3:"", bankPmt3:0,
-      pmtId1:"", pmtId2:"", pmtId3:""
+      pmtId1:"", pmtId2:"", pmtId3:"", bankCharges:0
     };
     const ok = await upsertWorkingRow(newRow, activeFY);
     if (!ok) { showToast("Failed to save — check connection", "error"); return; }
@@ -9503,7 +9515,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                                 qty:row.flashRec.qty, rate:row.flashRec.rate,
                                 receivedWeight:0, claimPct:0, claim:0, cdPct:0, cd:0, tdsReceived:0,
                                 bankDate1:"", bankPmt1:0, bankDate2:"", bankPmt2:0, bankDate3:"", bankPmt3:0,
-                                pmtId1:"", pmtId2:"", pmtId3:""
+                                pmtId1:"", pmtId2:"", pmtId3:"", bankCharges:0
                               };
                               const ok = await upsertWorkingRow(updated, activeFY);
                               if (!ok) { showToast("Failed to save — check connection", "error"); return; }
@@ -9606,7 +9618,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
         return pa.num !== pb.num ? pa.num - pb.num : pa.suf.localeCompare(pb.suf);
       });
   
-      const PMT_KEYS = new Set(["bankDate1","bankPmt1","bankDate2","bankPmt2","bankDate3","bankPmt3","pendingAmt","days"]);
+      const PMT_KEYS = new Set(["bankDate1","bankPmt1","bankDate2","bankPmt2","bankDate3","bankPmt3","bankCharges","pendingAmt","days"]);
       const visibleCols = SALES_SUMMARY_COLS.filter(col => {
         if (salesHidePmt && PMT_KEYS.has(col.key)) return false;
         if (mode === "party" && col.key === "partyName") return false;
@@ -9620,7 +9632,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
         });
       });
 
-     const CALC_KEYS = new Set(["netAmt", "pendingAmt", "shortageAmount", "gunnyAmount"]);
+     const CALC_KEYS = new Set(["netAmt", "bankCharges", "pendingAmt", "shortageAmount", "gunnyAmount"]);
       const totalFor = (key) => rowsWithCalc.reduce((s, { r, c }) =>
         s + (CALC_KEYS.has(key) ? (parseFloat(c[key]) || 0) : (parseFloat(r[key]) || 0)), 0);
 
@@ -9823,13 +9835,13 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
     filteredGroupList.forEach(g => {
       const displayBankDate = fmtDisplayDate(g.bankDate);
       html += `<div class="ghead">PMT ${g.pid} — Bank Deposit ₹${Number(g.bankAmt).toLocaleString("en-IN",{maximumFractionDigits:2})} · ${displayBankDate || "—"} · ${g.diff === 0 ? "MATCHED" : (g.diff > 0 ? "OVER ₹"+Number(g.diff).toLocaleString("en-IN",{maximumFractionDigits:2}) : "SHORT ₹"+Number(-g.diff).toLocaleString("en-IN",{maximumFractionDigits:2}))}</div>`;
-      html += `<table><thead><tr><th>Ref No</th><th>Date</th><th>Party</th><th class="r">Net Amt</th><th class="r">Slot</th><th class="r">Allocated</th><th class="r">Pending</th><th class="r">Days</th></tr></thead><tbody>`;
+      html += `<table><thead><tr><th>Ref No</th><th>Date</th><th>Party</th><th class="r">Net Amt</th><th class="r">Slot</th><th class="r">Allocated</th><th class="r">Bank Chg</th><th class="r">Pending</th><th class="r">Days</th></tr></thead><tbody>`;
       g.rows.forEach(r => {
         const c = calculateSalesFields(r.bill);
         const displayDate = fmtDisplayDate(r.bill.date);
-        html += `<tr><td>${r.bill.refNo}</td><td>${displayDate || ""}</td><td>${r.bill.partyName || ""}</td><td class="r">₹${Number(c.netAmt).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td class="r">${r.slot}</td><td class="r">₹${Number(r.allocated).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td class="r">₹${Number(c.pendingAmt).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td class="r">${c.days}</td></tr>`;
+        html += `<tr><td>${r.bill.refNo}</td><td>${displayDate || ""}</td><td>${r.bill.partyName || ""}</td><td class="r">₹${Number(c.netAmt).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td class="r">${r.slot}</td><td class="r">₹${Number(r.allocated).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td class="r">${c.bankCharges ? "₹"+Number(c.bankCharges).toLocaleString("en-IN",{maximumFractionDigits:2}) : ""}</td><td class="r">₹${Number(c.pendingAmt).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td class="r">${c.days}</td></tr>`;
       });
-      html += `<tr class="tot"><td colspan="5">TOTAL (${g.rows.length})</td><td class="r">₹${Number(g.billsTotal).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td colspan="2"></td></tr>`;
+      html += `<tr class="tot"><td colspan="5">TOTAL (${g.rows.length})</td><td class="r">₹${Number(g.billsTotal).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td class="r">₹${Number(g.rows.reduce((s, r) => s + (parseFloat(r.bill.bankCharges) || 0), 0)).toLocaleString("en-IN",{maximumFractionDigits:2})}</td><td colspan="2"></td></tr>`;
       html += `</tbody></table>`;
     });
     w.document.write(html); w.document.close(); w.print();
@@ -9932,6 +9944,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                   <th style={thR}>Net Amt</th>
                   <th style={thR}>Slot</th>
                   <th style={thR}>Allocated</th>
+                  <th style={thR}>Bank Chg</th>
                   <th style={thR}>Pending</th>
                   <th style={thR}>Days</th>
                 </tr>
@@ -9947,6 +9960,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                       <td style={tdR}>{money(c.netAmt)}</td>
                       <td style={tdR}>{r.slot}</td>
                       <td style={tdR}>{money(r.allocated)}</td>
+                      <td style={tdR}>{money(c.bankCharges)}</td>
                       <td style={tdR}>{money(c.pendingAmt)}</td>
                       <td style={tdR}>{c.days}</td>
                     </tr>
@@ -9955,6 +9969,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                 <tr style={{ background:"#151b2a", borderTop:"2px solid #f59e0b", fontWeight:700 }}>
                   <td style={td} colSpan={5}>TOTAL ({g.rows.length})</td>
                   <td style={tdR}>{money(g.billsTotal)}</td>
+                  <td style={tdR}>{money(g.rows.reduce((s, r) => s + (parseFloat(r.bill.bankCharges) || 0), 0))}</td>
                   <td style={td} colSpan={2}></td>
                 </tr>
               </tbody>
