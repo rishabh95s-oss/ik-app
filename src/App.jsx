@@ -2423,20 +2423,31 @@ const SALES_RIGHT_COLS = [
   { label:"Date",      w:80,  align:"left"  },
   { label:"Party",     w:120, align:"left"  },
   { label:"Net Amt",   w:100, align:"right" },
-  { label:"Bk Date 1", w:80,  align:"left"  },
-  { label:"Slot 1 Amt",w:100, align:"right" },
-  { label:"PMT ID 1",  w:80,  align:"left"  },
-  { label:"Bk Date 2", w:80,  align:"left"  },
-  { label:"Slot 2 Amt",w:100, align:"right" },
-  { label:"PMT ID 2",  w:80,  align:"left"  },
-  { label:"Bk Date 3", w:80,  align:"left"  },
-  { label:"Slot 3 Amt",w:100, align:"right" },
-  { label:"PMT ID 3",  w:80,  align:"left"  },
+  { label:"Bk Date 1", w:80,  align:"left",  field:"bankDate1" },
+  { label:"Slot 1 Amt",w:100, align:"right", field:"bankPmt1"  },
+  { label:"PMT ID 1",  w:80,  align:"left",  field:"pmtId1"    },
+  { label:"Bk Date 2", w:80,  align:"left",  field:"bankDate2" },
+  { label:"Slot 2 Amt",w:100, align:"right", field:"bankPmt2"  },
+  { label:"PMT ID 2",  w:80,  align:"left",  field:"pmtId2"    },
+  { label:"Bk Date 3", w:80,  align:"left",  field:"bankDate3" },
+  { label:"Slot 3 Amt",w:100, align:"right", field:"bankPmt3"  },
+  { label:"PMT ID 3",  w:80,  align:"left",  field:"pmtId3"    },
   { label:"Balance",   w:100, align:"right" },
   { label:"Days",      w:60,  align:"right" },
   { label:"Action",    w:70,  align:"center"},
 ];
 const SALES_RIGHT_WIDTH = SALES_RIGHT_COLS.reduce((s, c) => s + c.w, 0);
+
+// Hide slot columns that are empty for every row currently shown.
+// Columns without a `field` (Ref No, Party, Net Amt, Balance...) always stay.
+// Same visible set → same array object, so the memoized rows don't re-render.
+const _salesColsCache = {};
+function getVisibleSalesCols(rows) {
+  const cols = SALES_RIGHT_COLS.filter(c => !c.field || rows.some(r => r[c.field]));
+  const key = cols.map(c => c.label).join("|");
+  if (!_salesColsCache[key]) _salesColsCache[key] = cols;
+  return _salesColsCache[key];
+}
 
 const BankTransRow = React.memo(function BankTransRow({ trans, isSelected, reconcileMode, onSelect }) {
   const amount = reconcileMode === "pmt" ? trans.withdrawalAmt : trans.depositAmt;
@@ -2555,29 +2566,34 @@ const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:
   );
 });
 
-const SalesRightRow = React.memo(function SalesRightRow({ rec, onLink, onUnlink }) {
+const SalesRightRow = React.memo(function SalesRightRow({ rec, cols = SALES_RIGHT_COLS, onLink, onUnlink }) {
 const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
 const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
   const fmtD = (d) => { if (!d) return "-"; const p = d.split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
   const calculated = calculateSalesFields(rec);
   const balance = calculated.netAmt - (rec.bankPmt1 + rec.bankPmt2 + rec.bankPmt3);
+  const pmtCell = (id) => <td style={{ ...tdL, color: id ? "#22c55e" : "#ef4444", fontWeight:600 }}>{id || "-"}</td>;
+  // one cell per column label — only the visible ones are rendered
+  const cells = {
+    "Ref No":     <td style={tdL}>{rec.refNo}</td>,
+    "Date":       <td style={tdL}>{fmtDisplayDate(rec.date)}</td>,
+    "Party":      <td style={tdL}>{rec.partyName}</td>,
+    "Net Amt":    <td style={tdR}>₹{calculated.netAmt.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>,
+    "Bk Date 1":  <td style={tdL}>{fmtD(rec.bankDate1)}</td>,
+    "Slot 1 Amt": <td style={tdR}>₹{(rec.bankPmt1 || 0).toLocaleString()}</td>,
+    "PMT ID 1":   pmtCell(rec.pmtId1),
+    "Bk Date 2":  <td style={tdL}>{fmtD(rec.bankDate2)}</td>,
+    "Slot 2 Amt": <td style={tdR}>₹{(rec.bankPmt2 || 0).toLocaleString()}</td>,
+    "PMT ID 2":   pmtCell(rec.pmtId2),
+    "Bk Date 3":  <td style={tdL}>{fmtD(rec.bankDate3)}</td>,
+    "Slot 3 Amt": <td style={tdR}>₹{(rec.bankPmt3 || 0).toLocaleString()}</td>,
+    "PMT ID 3":   pmtCell(rec.pmtId3),
+    "Balance":    <td style={tdR}>₹{balance.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>,
+    "Days":       <td style={tdR}>{calculated.days}</td>,
+  };
   return (
     <>
-      <td style={tdL}>{rec.refNo}</td>
-      <td style={tdL}>{fmtDisplayDate(rec.date)}</td>
-      <td style={tdL}>{rec.partyName}</td>
-     <td style={tdR}>₹{calculated.netAmt.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
-      <td style={tdL}>{fmtD(rec.bankDate1)}</td>
-      <td style={tdR}>₹{(rec.bankPmt1 || 0).toLocaleString()}</td>
-      <td style={{ ...tdL, color: rec.pmtId1 ? "#22c55e" : "#ef4444", fontWeight:600 }}>{rec.pmtId1 || "-"}</td>
-      <td style={tdL}>{fmtD(rec.bankDate2)}</td>
-      <td style={tdR}>₹{(rec.bankPmt2 || 0).toLocaleString()}</td>
-      <td style={{ ...tdL, color: rec.pmtId2 ? "#22c55e" : "#ef4444", fontWeight:600 }}>{rec.pmtId2 || "-"}</td>
-      <td style={tdL}>{fmtD(rec.bankDate3)}</td>
-      <td style={tdR}>₹{(rec.bankPmt3 || 0).toLocaleString()}</td>
-      <td style={{ ...tdL, color: rec.pmtId3 ? "#22c55e" : "#ef4444", fontWeight:600 }}>{rec.pmtId3 || "-"}</td>
-      <td style={tdR}>₹{balance.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
-      <td style={tdR}>{calculated.days}</td>
+      {cols.filter(c => c.label !== "Action").map(c => <React.Fragment key={c.label}>{cells[c.label]}</React.Fragment>)}
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
         <div style={{ display:"flex", gap:4, justifyContent:"center" }}>
           <button onClick={() => onLink(rec)} style={{ background:"#38bdf8", border:"none", borderRadius:4, padding:"4px 6px", color:"#fff", fontWeight:700, fontSize:9, cursor:"pointer" }}>Link</button>
@@ -4801,6 +4817,8 @@ const [partyFilterBank, setPartyFilterBank] = useState("");
 const [linkedTransactions, setLinkedTransactions] = useState({});
 const [reconcileSearch, setReconcileSearch] = useState("");
 const [reconcileSearchSales, setReconcileSearchSales] = useState("");
+const [reconcileSalesParty, setReconcileSalesParty] = useState("");
+const [reconcileSalesBroker, setReconcileSalesBroker] = useState("");
 const [selectedBankTransId, setSelectedBankTransId] = useState(null);
 const [selectedReconcileBank, setSelectedReconcileBank] = useState("HDFC");
 const [linkingModal, setLinkingModal] = useState(null);
@@ -7926,22 +7944,77 @@ const pmtFiltered = filtered
           const m = s.match(/^(\d+)(.*)$/);
           return m ? { num: parseInt(m[1], 10), suf: m[2].toUpperCase() } : { num: Infinity, suf: s.toUpperCase() };
         };
+                // Each list narrows to what the other filter allows
+        const salesPartyOpts = [...new Set(
+          salesWorkingData
+            .filter(r => !reconcileSalesBroker || r.broker === reconcileSalesBroker)
+            .map(r => r.partyName)
+            .filter(Boolean)
+        )].sort();
+
+        const salesBrokerOpts = [...new Set(
+          salesWorkingData
+            .filter(r => !reconcileSalesParty || r.partyName === reconcileSalesParty)
+            .map(r => r.broker)
+            .filter(Boolean)
+        )].sort();
+
         const salesFiltered = salesWorkingData
-          .filter(rec =>
-            !reconcileSearchSales ||
-            rec.refNo.toString().includes(reconcileSearchSales) ||
-            rec.partyName.toLowerCase().includes(reconcileSearchSales.toLowerCase())
-          )
+          .filter(rec => {
+            const matchSearch =
+              !reconcileSearchSales ||
+              rec.refNo.toString().includes(reconcileSearchSales) ||
+              rec.partyName.toLowerCase().includes(reconcileSearchSales.toLowerCase());
+            const matchParty = !reconcileSalesParty || rec.partyName === reconcileSalesParty;
+            const matchBroker = !reconcileSalesBroker || rec.broker === reconcileSalesBroker;
+            // Hide completely empty rows: no party, no qty/rate, no payments or PMT IDs
+            const isEmptyRow =
+              !String(rec.partyName || "").trim() &&
+              !Number(rec.qty) && !Number(rec.rate) &&
+              !Number(rec.bankPmt1) && !Number(rec.bankPmt2) && !Number(rec.bankPmt3) &&
+              !rec.pmtId1 && !rec.pmtId2 && !rec.pmtId3;
+            return !isEmptyRow && matchSearch && matchParty && matchBroker;
+          })
           .sort((a, b) => {
             const pa = parseRefRec(a.refNo), pb = parseRefRec(b.refNo);
             return pa.num !== pb.num ? pa.num - pb.num : pa.suf.localeCompare(pb.suf);
           });
+        const salesCols = getVisibleSalesCols(salesFiltered);
+        const salesColsWidth = salesCols.reduce((s, c) => s + c.w, 0);
         return (
           <div style={{ border:"1px solid #1e2a3a", display:"flex", flexDirection:"column", overflow:"hidden" }}>
-            <div style={{ padding:"12px 16px", background:"#151b2a", borderBottom:"1px solid #1e2a3a", fontWeight:700, color:"#f59e0b", fontSize:12, flexShrink:0, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-              <span>SALES WORKING RECORDS</span>
-              <input style={{...inp, maxWidth:"150px", fontSize:10, padding:"6px 8px"}} placeholder="Search..."
-                value={reconcileSearchSales} onChange={e => setReconcileSearchSales(e.target.value)} />
+                      <div style={{ padding:"10px 16px", background:"#151b2a", borderBottom:"1px solid #1e2a3a", flexShrink:0, display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
+              <span style={{ fontWeight:700, color:"#f59e0b", fontSize:12, whiteSpace:"nowrap" }}>SALES WORKING RECORDS</span>
+              <select
+                value={reconcileSalesParty}
+                onChange={e => { setReconcileSalesParty(e.target.value); setReconcileSalesBroker(""); }}
+                style={{ ...inp, maxWidth:160, fontSize:10, padding:"5px 8px" }}
+              >
+                <option value="">All Parties</option>
+                {salesPartyOpts.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+              <select
+                value={reconcileSalesBroker}
+                onChange={e => { setReconcileSalesBroker(e.target.value); setReconcileSalesParty(""); }}
+                style={{ ...inp, maxWidth:150, fontSize:10, padding:"5px 8px" }}
+              >
+                <option value="">All Brokers</option>
+                {salesBrokerOpts.map(b => <option key={b} value={b}>{b}</option>)}
+              </select>
+              {(reconcileSalesParty || reconcileSalesBroker) && (
+                <button
+                  onClick={() => { setReconcileSalesParty(""); setReconcileSalesBroker(""); }}
+                  style={{ background:"transparent", border:"none", color:"#ef4444", fontSize:10, fontWeight:700, cursor:"pointer" }}
+                >
+                  Reset
+                </button>
+              )}
+              <input
+                style={{ ...inp, maxWidth:130, fontSize:10, padding:"5px 8px", marginLeft:"auto" }}
+                placeholder="Search..."
+                value={reconcileSearchSales}
+                onChange={e => setReconcileSearchSales(e.target.value)}
+              />
             </div>
             <div style={{ flex:1, overflowX:"auto", overflowY:"hidden" }}>
               <TableVirtuoso
@@ -7950,8 +8023,8 @@ const pmtFiltered = filtered
                 computeItemKey={(_, rec) => rec.id}
                 components={{
                   Table: ({ children, style, ...rest }) => (
-                    <table {...rest} style={{ ...style, width:"100%", minWidth:SALES_RIGHT_WIDTH, fontSize:9, borderCollapse:"separate", borderSpacing:0, tableLayout:"fixed" }}>
-                      <colgroup>{SALES_RIGHT_COLS.map((c, i) => <col key={i} style={{ width:c.w }} />)}</colgroup>
+                    <table {...rest} style={{ ...style, width:"100%", minWidth:salesColsWidth, fontSize:9, borderCollapse:"separate", borderSpacing:0, tableLayout:"fixed" }}>
+                      <colgroup>{salesCols.map((c, i) => <col key={i} style={{ width:c.w }} />)}</colgroup>
                       {children}
                     </table>
                   ),
@@ -7961,8 +8034,8 @@ const pmtFiltered = filtered
                 }}
                 fixedHeaderContent={() => (
                   <tr style={{ background:"#151b2a" }}>
-                    {SALES_RIGHT_COLS.map((c, i) => (
-                      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < SALES_RIGHT_COLS.length - 1 ? "1px solid #1e2a3a" : "none" }}>
+                    {salesCols.map((c, i) => (
+                      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < salesCols.length - 1 ? "1px solid #1e2a3a" : "none" }}>
                         {c.label}
                       </th>
                     ))}
@@ -7971,6 +8044,7 @@ const pmtFiltered = filtered
                 itemContent={(_, rec) => (
                   <SalesRightRow
                     rec={rec}
+                    cols={salesCols}
                  onLink={async (rec) => {
   if (!selectedBankTransId) { showToast("SELECT BANK TRANSACTION FIRST", "error"); return; }
   setSelectedSalesBills([rec.id]);
