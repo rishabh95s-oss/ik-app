@@ -8977,6 +8977,11 @@ setBankingData(prev => ({
         pmtId: m[`pmtId${n}`],
         amt: m[`bankPmt${n}`]
       })).filter(s => s.pmtId || s.amt > 0);
+      // Ticked slots get unlinked; all ticked by default
+      const isSel = (n) => m.sel?.[n] !== false;
+      const toggleSel = (n) => setUnlinkSlotModal(prev => ({ ...prev, sel: { ...(prev.sel || {}), [n]: !(prev.sel?.[n] !== false) } }));
+      const chosen = slots.filter(s => isSel(s.n));
+      const unlinkingAll = chosen.length === slots.length;
 
       return (
         <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
@@ -8985,17 +8990,18 @@ setBankingData(prev => ({
             <div style={{ fontSize:13, color:"#f59e0b", fontWeight:700, marginBottom:16 }}>Ref No {m.billNo}</div>
 
             <div style={{ fontSize:12, color:"#94a3b8", marginBottom:12 }}>
-              This will clear all linked payment slots on this bill:
+              Tick the payments to unlink from this bill:
             </div>
 
             <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"12px 14px", marginBottom:20 }}>
               {slots.length === 0 ? (
                 <div style={{ fontSize:12, color:"#64748b" }}>No linked slots found.</div>
               ) : slots.map(s => (
-                <div key={s.n} style={{ display:"flex", justifyContent:"space-between", fontSize:12, padding:"4px 0", color:"#cbd5e1" }}>
-                  <span style={{ color:"#64748b" }}>Slot {s.n} — PMT {s.pmtId || "—"}</span>
+                <label key={s.n} style={{ display:"flex", alignItems:"center", gap:10, fontSize:12, padding:"6px 0", color:"#cbd5e1", cursor:"pointer", opacity: isSel(s.n) ? 1 : 0.5 }}>
+                  <input type="checkbox" checked={isSel(s.n)} onChange={() => toggleSel(s.n)} />
+                  <span style={{ color:"#64748b", flex:1 }}>Slot {s.n} — PMT {s.pmtId || "—"}</span>
                   <span style={{ fontWeight:600 }}>{money(s.amt)}</span>
-                </div>
+                </label>
               ))}
             </div>
 
@@ -9005,49 +9011,72 @@ setBankingData(prev => ({
                   const fresh = salesWorkingData.find(b => b.id === m.billId);
                   if (!fresh) { showToast("Bill not found", "error"); setUnlinkSlotModal(null); return; }
 
-                  const cleared = {
-                    ...fresh,
-                    bankPmt1: 0, bankDate1: "", pmtId1: "",
-                    bankPmt2: 0, bankDate2: "", pmtId2: "",
-                    bankPmt3: 0, bankDate3: "", pmtId3: ""
-                  };
+                  if (chosen.length === 0) { showToast("Tick at least one payment", "error"); return; }
+
+                  // Clear only the ticked slots; the others stay where they are
+                  const cleared = { ...fresh };
+                  for (const c of chosen) {
+                    cleared[`bankPmt${c.n}`] = 0;
+                    cleared[`bankDate${c.n}`] = "";
+                    cleared[`pmtId${c.n}`] = "";
+                  }
+                  // PMT IDs still on the bill after this unlink — their deposits must stay linked
+                  const keptPmtIds = new Set([1, 2, 3].map(n => cleared[`pmtId${n}`]).filter(Boolean));
+                  const chosenPmtIds = new Set(chosen.map(c => c.pmtId).filter(Boolean));
 
                   const ok = await upsertWorkingBatch([cleared], activeFY);
                   if (!ok) { showToast("Failed to unlink — check connection", "error"); return; }
 
                   setSalesWorkingData(prev => prev.map(b => b.id === m.billId ? cleared : b));
 
-// Remove from bank side
-const allBanks = ["HDFC", "SBI", "VASB"];
-for (const bank of allBanks) {
-  const bankTrans = bankingData[bank]?.find(t =>
-    t.linkedRefNo && t.linkedRefNo.split(", ").includes(m.billNo)
-  );
-  if (bankTrans) {
+// Remove from bank side — EVERY deposit linked to this bill (one per slot, any bank),
+// but only links for this bill's FY (the same Ref No can exist in another FY).
+const billFy = fresh._fy || activeFY;
+let bankFailed = 0;
+for (const bank of Object.keys(bankingData)) {
+  const linkedTrans = (bankingData[bank] || []).filter(t => {
+    if (!t.linkedRefNo || !t.linkedRefNo.split(",").map(r => r.trim()).includes(m.billNo)) return false;
+    const fys = String(t.linkedFy || "").split(",").map(f => f.trim()).filter(Boolean);
+    if (!(fys.length === 0 || fys.includes(billFy))) return false;
+    if (unlinkingAll) return true;
+    // Partial unlink: only the deposits whose PMT ID matches a ticked slot,
+    // and not one that another (kept) slot still uses
+    return chosenPmtIds.has(t.chqRef) && !keptPmtIds.has(t.chqRef);
+  });
+  for (const bankTrans of linkedTrans) {
     const newLinkedRefNo = bankTrans.linkedRefNo
-      .split(", ")
-      .filter(r => r !== m.billNo)
+      .split(",")
+      .map(r => r.trim())
+      .filter(r => r && r !== m.billNo)
       .join(", ");
     const updatedBank = {
       ...bankTrans,
       linkedRefNo: newLinkedRefNo,
-      partyName: newLinkedRefNo === "" ? "" : bankTrans.partyName
+      partyName: newLinkedRefNo === "" ? "" : bankTrans.partyName,
+      linkedFy: newLinkedRefNo === "" ? "" : bankTrans.linkedFy
     };
-    await updateBankTransaction(updatedBank);
+    const okBank = await updateBankTransaction(updatedBank);
+    if (!okBank) { bankFailed++; continue; }
     setBankingData(prev => ({
       ...prev,
       [bank]: prev[bank].map(t => t.id === bankTrans.id ? updatedBank : t)
     }));
-    break;
   }
+}
+if (bankFailed > 0) {
+  setUnlinkSlotModal(null);
+  showToast(`Bill cleared, but ${bankFailed} bank entr${bankFailed === 1 ? "y" : "ies"} failed to unlink — check connection`, "error");
+  return;
 }
 
                   setUnlinkSlotModal(null);
-                  showToast(`Unlinked all slots on Ref No ${m.billNo}`);
+                  showToast(unlinkingAll
+                    ? `Unlinked all slots on Ref No ${m.billNo}`
+                    : `Unlinked slot ${chosen.map(c => c.n).join(", ")} on Ref No ${m.billNo}`);
                 }}
-                style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+                style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", opacity: chosen.length ? 1 : 0.5 }}
               >
-                UNLINK ALL
+                {unlinkingAll ? "UNLINK ALL" : `UNLINK SELECTED (${chosen.length})`}
               </button>
               <button
                 onClick={() => setUnlinkSlotModal(null)}
