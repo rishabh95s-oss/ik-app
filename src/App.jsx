@@ -5635,8 +5635,8 @@ const [loanParties, setLoanParties] = useState([]);
 const [loanBrokers, setLoanBrokers] = useState([]);
 const [loanSubTab, setLoanSubTab] = useState("manage");
 const [loanMonthWise, setLoanMonthWise] = useState(false);
-const [loanMonthPick, setLoanMonthPick] = useState(null);
-const [loanMonthSimple, setLoanMonthSimple] = useState(false); // month-wise: simple list (due, party, broker, principal) // null = current month, "all" = every month, else "YYYY-MM"
+const [loanMonthPick, setLoanMonthPick] = useState(null); // null = current month, "all" = every month, else "YYYY-MM"
+const [loanMonthSimple, setLoanMonthSimple] = useState(true); // month-wise: simple list (due, party, broker, principal) by default
 const [loanTypeTab, setLoanTypeTab] = useState("fixed");
 const [newLoanParty, setNewLoanParty] = useState("");
 const [newLoanBroker, setNewLoanBroker] = useState("");
