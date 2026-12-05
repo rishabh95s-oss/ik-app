@@ -5634,6 +5634,9 @@ const [banks, setBanks] = useState([]);
 const [loanParties, setLoanParties] = useState([]);
 const [loanBrokers, setLoanBrokers] = useState([]);
 const [loanSubTab, setLoanSubTab] = useState("manage");
+const [loanMonthWise, setLoanMonthWise] = useState(false);
+const [loanMonthPick, setLoanMonthPick] = useState(null);
+const [loanMonthSimple, setLoanMonthSimple] = useState(false); // month-wise: simple list (due, party, broker, principal) // null = current month, "all" = every month, else "YYYY-MM"
 const [loanTypeTab, setLoanTypeTab] = useState("fixed");
 const [newLoanParty, setNewLoanParty] = useState("");
 const [newLoanBroker, setNewLoanBroker] = useState("");
@@ -11177,6 +11180,120 @@ const handleUnignore = async (party) => {
         });
       }
 
+      // ── MONTH-WISE (Fixed only): loans grouped by the month of their CURRENT due date ──
+      const showMonthWise = loanMonthWise && loanTypeTab === "fixed";
+      const monthGroups = (() => {
+        const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const num = (v) => parseFloat(v) || 0;
+        const map = new Map();
+        visibleLoans.forEach(item => {          // already sorted by due date
+          const m = /^(\d{4})-(\d{2})/.exec(item.currentDue || "");
+          const key = m ? `${m[1]}-${m[2]}` : "9999-99";
+          if (!map.has(key)) map.set(key, { key, label: m ? `${MON[parseInt(m[2], 10) - 1]} ${m[1]}` : "No due date", items: [], principal: 0, interest: 0, tds: 0, net: 0, brokerage: 0 });
+          const g = map.get(key);
+          const dueTerm = item.loan.terms.find(t => t.termNumber === item.latestTermNo) || {};
+          g.items.push(item);
+          g.principal += num(item.loan.principal);
+          g.interest += num(dueTerm.interestAmt); g.tds += num(dueTerm.interestTds);
+          g.net += num(dueTerm.netParty); g.brokerage += num(dueTerm.brokerage);
+        });
+        return [...map.values()].sort((x, y) => x.key.localeCompare(y.key));
+      })();
+      // Which month is shown: picked month, else this month (or the next month that has dues)
+      const nowKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; })();
+      const pickedMonth = (() => {
+        if (loanMonthPick === "all") return "all";
+        if (loanMonthPick && monthGroups.some(g => g.key === loanMonthPick)) return loanMonthPick;
+        const next = monthGroups.find(g => g.key >= nowKey) || monthGroups[monthGroups.length - 1];
+        return next ? next.key : "all";
+      })();
+      const shownGroups = pickedMonth === "all" ? monthGroups : monthGroups.filter(g => g.key === pickedMonth);
+
+      // ── PRINT: the loans on screen (Fixed or Open), with per-loan and grand totals ──
+      const printLoans = () => {
+        const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const num = (v) => parseFloat(v) || 0;
+        const isFixedTab = loanTypeTab === "fixed";
+        const grand = { principal: 0, interest: 0, tds: 0, net: 0, brokerage: 0 };
+        let body = "";
+
+        const monthOf = (d) => { const m = /^(\d{4})-(\d{2})/.exec(d || ""); return m ? `${m[1]}-${m[2]}` : "9999-99"; };
+        let lastMonth = null;
+        const printList = showMonthWise && pickedMonth !== "all"
+          ? visibleLoans.filter(({ currentDue }) => monthOf(currentDue) === pickedMonth)
+          : visibleLoans;
+        printList.forEach(({ loan, currentDue }) => {
+          if (showMonthWise && monthOf(currentDue) !== lastMonth) {
+            lastMonth = monthOf(currentDue);
+            const g = monthGroups.find(x => x.key === lastMonth);
+            body += `<div class="mhead">${esc(g.label)} — ${g.items.length} loan${g.items.length === 1 ? "" : "s"} due &nbsp;|&nbsp; Principal ${money(g.principal)} &nbsp;|&nbsp; Interest ${money(g.interest)} &nbsp;|&nbsp; TDS ${money(g.tds)} &nbsp;|&nbsp; Net ${money(g.net)} &nbsp;|&nbsp; Brokerage ${money(g.brokerage)} &nbsp;|&nbsp; Principal + Net ${money(g.principal + g.net)}</div>`;
+          }
+          grand.principal += num(loan.principal);
+          body += `<div class="lhead">${esc(loan.partyName)} &nbsp;·&nbsp; Broker: ${esc(loan.brokerName)} &nbsp;·&nbsp; Principal ${money(loan.principal)} &nbsp;·&nbsp; Int ${esc(loan.interestRate)}% · Brok ${esc(loan.brokerageRate)}%${isFixedTab && currentDue ? ` &nbsp;·&nbsp; Current due: ${fmtDate(currentDue)}` : ""}</div>`;
+
+          if (isFixedTab) {
+            const sub = { interest: 0, tds: 0, net: 0, brokerage: 0 };
+            body += `<table><thead><tr><th>Term</th><th>Start</th><th>Due</th><th class="r">Months</th><th class="r">Interest</th><th class="r">TDS</th><th class="r">Net</th><th class="r">Brokerage</th></tr></thead><tbody>`;
+            loan.terms.forEach(t => {
+              sub.interest += num(t.interestAmt); sub.tds += num(t.interestTds); sub.net += num(t.netParty); sub.brokerage += num(t.brokerage);
+              body += `<tr><td>Term ${esc(t.termNumber)}</td><td>${fmtDate(t.startDate)}</td><td>${fmtDate(t.dueDate)}</td><td class="r">${esc(t.months)}</td><td class="r">${money(t.interestAmt)}</td><td class="r">${money(t.interestTds)}</td><td class="r">${money(t.netParty)}</td><td class="r">${money(t.brokerage)}</td></tr>`;
+            });
+            body += `<tr class="tot"><td colspan="4">TOTAL (${loan.terms.length} term${loan.terms.length === 1 ? "" : "s"})</td><td class="r">${money(sub.interest)}</td><td class="r">${money(sub.tds)}</td><td class="r">${money(sub.net)}</td><td class="r">${money(sub.brokerage)}</td></tr></tbody></table>`;
+            grand.interest += sub.interest; grand.tds += sub.tds; grand.net += sub.net; grand.brokerage += sub.brokerage;
+          } else {
+            const settled = loan.status === "closed";
+            const st = loan.terms[0];
+            const has = settled && st;
+            body += `<table><thead><tr><th>Status</th><th>Start</th><th>Settled</th><th class="r">Days</th><th class="r">Interest</th><th class="r">TDS</th><th class="r">Net</th><th class="r">Brokerage</th></tr></thead><tbody>`;
+            body += `<tr><td>${settled ? "SETTLED" : "ACTIVE"}</td><td>${fmtDate(loan.startDate)}</td><td>${has ? fmtDate(st.dueDate) : "—"}</td><td class="r">${has && st.termDays != null ? esc(st.termDays) : "—"}</td><td class="r">${has ? money(st.interestAmt) : "—"}</td><td class="r">${has ? money(st.interestTds) : "—"}</td><td class="r">${has ? money(st.netParty) : "—"}</td><td class="r">${has ? money(st.brokerage) : "—"}</td></tr></tbody></table>`;
+            if (has) { grand.interest += num(st.interestAmt); grand.tds += num(st.interestTds); grand.net += num(st.netParty); grand.brokerage += num(st.brokerage); }
+          }
+        });
+
+        const activeCount = isFixedTab ? 0 : visibleLoans.filter(({ loan }) => loan.status !== "closed").length;
+        const grandHtml = `<table class="grand"><thead><tr><th>GRAND TOTAL — ${printList.length} loan${printList.length === 1 ? "" : "s"}</th><th class="r">Principal</th><th class="r">Interest</th><th class="r">TDS</th><th class="r">Net</th><th class="r">Brokerage</th></tr></thead><tbody><tr class="tot"><td>${isFixedTab ? "All terms" : `Settled loans only${activeCount ? ` (${activeCount} active not included in Interest–Brokerage)` : ""}`}</td><td class="r">${money(grand.principal)}</td><td class="r">${money(grand.interest)}</td><td class="r">${money(grand.tds)}</td><td class="r">${money(grand.net)}</td><td class="r">${money(grand.brokerage)}</td></tr></tbody></table>`;
+
+        // Simple month-wise print: Due Date, Party, Broker, Principal per month
+        if (showMonthWise && loanMonthSimple) {
+          const groups = pickedMonth === "all" ? monthGroups : monthGroups.filter(g => g.key === pickedMonth);
+          body = "";
+          let allPrincipal = 0, allCount = 0;
+          groups.forEach(g => {
+            allPrincipal += g.principal; allCount += g.items.length;
+            body += `<div class="mhead">${esc(g.label)} — ${g.items.length} loan${g.items.length === 1 ? "" : "s"} due</div>`;
+            body += `<table><thead><tr><th>Due Date</th><th>Party</th><th>Broker</th><th class="r">Principal</th></tr></thead><tbody>`;
+            g.items.forEach(({ loan, currentDue }) => {
+              body += `<tr><td>${fmtDate(currentDue)}</td><td>${esc(loan.partyName)}</td><td>${esc(loan.brokerName)}</td><td class="r">${money(loan.principal)}</td></tr>`;
+            });
+            body += `<tr class="tot"><td colspan="3">TOTAL</td><td class="r">${money(g.principal)}</td></tr></tbody></table>`;
+          });
+          if (groups.length > 1) body += `<table class="grand"><tbody><tr class="tot"><td>GRAND TOTAL — ${allCount} loans</td><td class="r">${money(allPrincipal)}</td></tr></tbody></table>`;
+        }
+
+        const w = window.open("", "", "height=700,width=1100");
+        if (!w) { showToast("Pop-up blocked — allow pop-ups to print", "error"); return; }
+        w.document.write(`<html><head><title>${isFixedTab ? "Fixed" : "Open"} Loans</title><style>
+          body { font-family: Arial, sans-serif; font-size: 11px; color: #000; margin: 16px; }
+          h2 { margin: 0 0 4px; font-size: 16px; }
+          .sub { margin: 0 0 12px; font-size: 10px; color: #444; }
+          .lhead { font-weight: bold; font-size: 12px; margin: 14px 0 4px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 6px; page-break-inside: avoid; }
+          th, td { border: 1px solid #999; padding: 4px 6px; white-space: nowrap; }
+          th { background: #eee; text-align: left; }
+          .r { text-align: right; }
+          .tot { font-weight: bold; background: #eee; }
+          .grand { margin-top: 18px; }
+          .mhead { margin: 22px 0 2px; padding: 6px 8px; background: #000; color: #fff; font-weight: bold; font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .grand th { background: #ddd; }
+        </style></head><body>
+          <h2>${isFixedTab ? "FIXED" : "OPEN"} LOANS${showMonthWise ? " — MONTH-WISE (by due date)" : ""}</h2>
+          <div class="sub">Printed ${new Date().toLocaleDateString("en-IN")}</div>
+          ${body}
+          ${showMonthWise && loanMonthSimple ? "" : grandHtml}
+        </body></html>`);
+        w.document.close(); w.focus(); w.print();
+      };
+
       return (
         <div>
           <div role="group" aria-label="Loan type" style={{ display:"flex", gap:8, marginBottom:16 }}>
@@ -11202,13 +11319,58 @@ const handleUnignore = async (party) => {
                 </button>
               );
             })}
+            {loanTypeTab === "fixed" && (
+              <button
+                type="button"
+                aria-pressed={loanMonthWise}
+                onClick={() => setLoanMonthWise(v => !v)}
+                style={{ display:"flex", alignItems:"center", gap:8, padding:"7px 14px", borderRadius:8, border:"1px solid #1e2a3a", fontWeight:700, fontSize:12, cursor:"pointer", background:"#151b2a", color: loanMonthWise ? "#f59e0b" : "#94a3b8" }}
+              >
+                <span style={{ width:30, height:16, borderRadius:8, background: loanMonthWise ? "#f59e0b" : "#334155", position:"relative", transition:"background .15s" }}>
+                  <span style={{ position:"absolute", top:2, left: loanMonthWise ? 16 : 2, width:12, height:12, borderRadius:6, background:"#fff", transition:"left .15s" }} />
+                </span>
+                Month-wise
+              </button>
+            )}
+            {showMonthWise && monthGroups.length > 0 && (
+              <select
+                value={pickedMonth}
+                onChange={e => setLoanMonthPick(e.target.value)}
+                style={{ padding:"7px 10px", borderRadius:8, border:"1px solid #f59e0b", background:"#151b2a", color:"#f59e0b", fontWeight:700, fontSize:12, cursor:"pointer" }}
+              >
+                {monthGroups.map(g => (
+                  <option key={g.key} value={g.key}>{g.label} ({g.items.length})</option>
+                ))}
+                <option value="all">All months</option>
+              </select>
+            )}
+            {showMonthWise && monthGroups.length > 0 && (
+              <div role="group" aria-label="Month-wise view" style={{ display:"flex", border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+                {[{ id:false, label:"Detailed" }, { id:true, label:"Simple" }].map(o => (
+                  <button key={o.label} type="button" aria-pressed={loanMonthSimple === o.id} onClick={() => setLoanMonthSimple(o.id)}
+                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: loanMonthSimple === o.id ? "#f59e0b" : "#151b2a", color: loanMonthSimple === o.id ? "#0f1117" : "#94a3b8" }}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {visibleLoans.length > 0 && (
+              <button
+                type="button"
+                onClick={printLoans}
+                style={{ marginLeft:"auto", padding:"7px 14px", borderRadius:8, border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background:"#3b82f6", color:"#fff" }}
+              >
+                🖨️ Print {loanTypeTab === "fixed" ? "Fixed" : "Open"} Loans
+              </button>
+            )}
           </div>
           {visibleLoans.length === 0 && (
             <div style={{ padding:40, textAlign:"center", color:"#64748b" }}>
               {loanTypeTab === "fixed" ? "No fixed loans yet." : "No open loans yet."}
             </div>
           )}
-          {visibleLoans.map(({ loan, latestTermNo, currentDue }) => {
+          {(() => {
+          const renderLoanCard = ({ loan, latestTermNo, currentDue }) => {
             const isFixed = loan.loanType === "fixed";
 
             return (
@@ -11350,7 +11512,73 @@ const handleUnignore = async (party) => {
                 })()}
               </div>
             );
-          })}
+          };
+
+          if (!showMonthWise) return visibleLoans.map(renderLoanCard);
+
+          if (loanMonthSimple) {
+            const allPrincipal = shownGroups.reduce((t, g) => t + g.principal, 0);
+            const allCount = shownGroups.reduce((t, g) => t + g.items.length, 0);
+            return (
+              <div>
+                {shownGroups.map(g => (
+                  <div key={g.key} style={{ marginBottom:24, border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+                    <div style={{ padding:"10px 16px", background:"#1e293b", borderBottom:"1px solid #f59e0b", display:"flex", gap:16, alignItems:"center", fontSize:12, color:"#cbd5e1" }}>
+                      <span style={{ fontWeight:800, color:"#f59e0b", fontSize:15 }}>📅 {g.label}</span>
+                      <span>{g.items.length} loan{g.items.length === 1 ? "" : "s"} due</span>
+                    </div>
+                    <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
+                      <thead>
+                        <tr style={{ background:"#0f1117" }}>
+                          <th style={th}>Due Date</th>
+                          <th style={th}>Party</th>
+                          <th style={th}>Broker</th>
+                          <th style={{ ...thR, borderRight:"none" }}>Principal</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {g.items.map(({ loan, currentDue }, i) => (
+                          <tr key={loan.id} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a" }}>
+                            <td style={{ ...td, color:"#f59e0b", fontWeight:700 }}>{fmtDate(currentDue)}</td>
+                            <td style={td}>{loan.partyName}</td>
+                            <td style={td}>{loan.brokerName}</td>
+                            <td style={{ ...tdR, borderRight:"none" }}>{money(loan.principal)}</td>
+                          </tr>
+                        ))}
+                        <tr style={{ background:"#151b2a" }}>
+                          <td style={{ ...td, fontWeight:800, color:"#f59e0b", borderTop:"2px solid #f59e0b" }} colSpan={3}>TOTAL</td>
+                          <td style={{ ...tdR, fontWeight:800, borderRight:"none", borderTop:"2px solid #f59e0b" }}>{money(g.principal)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
+                {shownGroups.length > 1 && (
+                  <div style={{ padding:"12px 16px", background:"#1e293b", border:"1px solid #f59e0b", borderRadius:8, display:"flex", justifyContent:"space-between", fontWeight:800, color:"#f59e0b", fontSize:13 }}>
+                    <span>GRAND TOTAL — {allCount} loans</span>
+                    <span>{money(allPrincipal)}</span>
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          return shownGroups.map(g => (
+            <div key={g.key} style={{ marginBottom:32 }}>
+              <div style={{ position:"sticky", top:0, zIndex:2, padding:"10px 16px", marginBottom:12, background:"#1e293b", border:"1px solid #f59e0b", borderRadius:8, display:"flex", gap:18, alignItems:"center", flexWrap:"wrap", fontSize:12, color:"#cbd5e1" }}>
+                <span style={{ fontWeight:800, color:"#f59e0b", fontSize:15 }}>📅 {g.label}</span>
+                <span>{g.items.length} loan{g.items.length === 1 ? "" : "s"} due</span>
+                <span>Principal <strong>{money(g.principal)}</strong></span>
+                <span>Interest <strong>{money(g.interest)}</strong></span>
+                <span style={{ color:"#ef4444" }}>TDS <strong>{money(g.tds)}</strong></span>
+                <span style={{ color:"#22c55e" }}>Net <strong>{money(g.net)}</strong></span>
+                <span>Brokerage <strong>{money(g.brokerage)}</strong></span>
+                <span style={{ marginLeft:"auto", color:"#f59e0b" }}>Principal + Net <strong>{money(g.principal + g.net)}</strong></span>
+              </div>
+              {g.items.map(renderLoanCard)}
+            </div>
+          ));
+          })()}
         </div>
       );
     })()}
