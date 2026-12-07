@@ -5638,6 +5638,8 @@ const [loanMonthWise, setLoanMonthWise] = useState(false);
 const [loanMonthPick, setLoanMonthPick] = useState(null); // null = current month, "all" = every month, else "YYYY-MM"
 const [loanMonthSimple, setLoanMonthSimple] = useState(true); // month-wise: simple list (due, party, broker, principal) by default
 const [loanTypeTab, setLoanTypeTab] = useState("fixed");
+const [openLoanStatus, setOpenLoanStatus] = useState("all");
+const [openLoanSimple, setOpenLoanSimple] = useState(true); // Open loans: one-line-per-loan list by default // Open loans filter: "all" | "unsettled" | "settled"
 const [newLoanParty, setNewLoanParty] = useState("");
 const [newLoanBroker, setNewLoanBroker] = useState("");
 const [loanInterestEvents, setLoanInterestEvents] = useState([]);
@@ -11166,6 +11168,11 @@ const handleUnignore = async (party) => {
 
       const visibleLoans = loansWithTerms
         .filter(loan => (loan.loanType === "fixed") === (loanTypeTab === "fixed"))
+        .filter(loan => {
+          if (loanTypeTab === "fixed" || openLoanStatus === "all") return true;
+          const settled = loan.status === "closed";
+          return openLoanStatus === "settled" ? settled : !settled;
+        })
         .map(loan => {
           const latestTermNo = loan.terms.length ? Math.max(...loan.terms.map(t => t.termNumber || 0)) : 0;
           const currentDue = loan.terms.find(t => t.termNumber === latestTermNo)?.dueDate;
@@ -11199,6 +11206,57 @@ const handleUnignore = async (party) => {
         });
         return [...map.values()].sort((x, y) => x.key.localeCompare(y.key));
       })();
+      // ── ACCRUED as of today for unsettled open loans — same maths as the 💸 Pay popup ──
+      const todayIso = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+      const accruedToday = (loan) => {
+        let days = 0;
+        if (loan.startDate) {
+          const d = Math.round((new Date(todayIso) - new Date(loan.startDate)) / 86400000);
+          days = d > 0 ? d : 0;
+        }
+        const c = calcLoan({
+          principal: loan.principal, interestRate: loan.interestRate, brokerageRate: loan.brokerageRate,
+          loanType: "non_fixed", months: null, days, noTds: is15h(loan.partyName)
+        });
+        return { termDays: days, interestAmt: c.interest, interestTds: c.interestTDS, netParty: c.netParty, brokerage: c.brokerage };
+      };
+      // Figures to show/total for an open loan: settled → saved settlement; unsettled → accrued today
+      const openFigures = (loan) => loan.status === "closed" ? (loan.terms[0] || null) : accruedToday(loan);
+
+      // ── SIMPLE open list: one row per loan, A–Z by party ──
+      const showOpenSimple = loanTypeTab === "open" && openLoanSimple;
+      const asOfShort = (() => { const [y, m, d] = todayIso.split("-"); return `${d}-${m}-${y.slice(2)}`; })();
+      const openSimpleRows = !showOpenSimple ? [] : visibleLoans
+        .map(({ loan }) => ({ loan, f: openFigures(loan) || {} }))
+        .sort((a, b) => (a.loan.partyName || "").localeCompare(b.loan.partyName || "") || String(a.loan.startDate || "").localeCompare(String(b.loan.startDate || "")));
+      const openSimpleTotal = openSimpleRows.reduce((t, { loan, f }) => ({
+        principal: t.principal + (parseFloat(loan.principal) || 0),
+        interest: t.interest + (parseFloat(f.interestAmt) || 0),
+        tds: t.tds + (parseFloat(f.interestTds) || 0),
+        net: t.net + (parseFloat(f.netParty) || 0)
+      }), { principal: 0, interest: 0, tds: 0, net: 0 });
+      const openHasUnsettled = openSimpleRows.some(({ loan }) => loan.status !== "closed");
+
+      // ── PARTY groups: Open tab, Unsettled or Settled filter ──
+      const showPartyGroups = loanTypeTab === "open" && openLoanStatus !== "all";
+      const partyGroups = (() => {
+        if (!showPartyGroups) return [];
+        const num = (v) => parseFloat(v) || 0;
+        const map = new Map();
+        visibleLoans.forEach(item => {
+          const name = item.loan.partyName || "(No party)";
+          if (!map.has(name)) map.set(name, { name, items: [], principal: 0, interest: 0, tds: 0, net: 0, brokerage: 0 });
+          const g = map.get(name);
+          g.items.push(item);
+          g.principal += num(item.loan.principal);
+          const st = openFigures(item.loan);
+          if (st) { g.interest += num(st.interestAmt); g.tds += num(st.interestTds); g.net += num(st.netParty); g.brokerage += num(st.brokerage); }
+        });
+        const groups = [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+        groups.forEach(g => g.items.sort((a, b) => String(a.loan.startDate || "").localeCompare(String(b.loan.startDate || ""))));
+        return groups;
+      })();
+
       // Which month is shown: picked month, else this month (or the next month that has dues)
       const nowKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; })();
       const pickedMonth = (() => {
@@ -11222,7 +11280,14 @@ const handleUnignore = async (party) => {
         const printList = showMonthWise && pickedMonth !== "all"
           ? visibleLoans.filter(({ currentDue }) => monthOf(currentDue) === pickedMonth)
           : visibleLoans;
-        printList.forEach(({ loan, currentDue }) => {
+        let lastParty = null;
+        const orderedPrintList = showPartyGroups ? partyGroups.flatMap(g => g.items) : printList;
+        orderedPrintList.forEach(({ loan, currentDue }) => {
+          if (showPartyGroups && (loan.partyName || "(No party)") !== lastParty) {
+            lastParty = loan.partyName || "(No party)";
+            const g = partyGroups.find(x => x.name === lastParty);
+            body += `<div class="mhead">${esc(g.name)} — ${g.items.length} loan${g.items.length === 1 ? "" : "s"} &nbsp;|&nbsp; Principal ${money(g.principal)}${openLoanStatus === "unsettled" ? ` &nbsp;|&nbsp; As of ${fmtDate(todayIso)}:` : ""} &nbsp;|&nbsp; Interest ${money(g.interest)} &nbsp;|&nbsp; TDS ${money(g.tds)} &nbsp;|&nbsp; Net ${money(g.net)} &nbsp;|&nbsp; Brokerage ${money(g.brokerage)}</div>`;
+          }
           if (showMonthWise && monthOf(currentDue) !== lastMonth) {
             lastMonth = monthOf(currentDue);
             const g = monthGroups.find(x => x.key === lastMonth);
@@ -11242,16 +11307,26 @@ const handleUnignore = async (party) => {
             grand.interest += sub.interest; grand.tds += sub.tds; grand.net += sub.net; grand.brokerage += sub.brokerage;
           } else {
             const settled = loan.status === "closed";
-            const st = loan.terms[0];
-            const has = settled && st;
+            const st = openFigures(loan);
+            const has = !!st;
             body += `<table><thead><tr><th>Status</th><th>Start</th><th>Settled</th><th class="r">Days</th><th class="r">Interest</th><th class="r">TDS</th><th class="r">Net</th><th class="r">Brokerage</th></tr></thead><tbody>`;
-            body += `<tr><td>${settled ? "SETTLED" : "ACTIVE"}</td><td>${fmtDate(loan.startDate)}</td><td>${has ? fmtDate(st.dueDate) : "—"}</td><td class="r">${has && st.termDays != null ? esc(st.termDays) : "—"}</td><td class="r">${has ? money(st.interestAmt) : "—"}</td><td class="r">${has ? money(st.interestTds) : "—"}</td><td class="r">${has ? money(st.netParty) : "—"}</td><td class="r">${has ? money(st.brokerage) : "—"}</td></tr></tbody></table>`;
+            body += `<tr><td>${settled ? "SETTLED" : "ACTIVE"}</td><td>${fmtDate(loan.startDate)}</td><td>${settled ? (has ? fmtDate(st.dueDate) : "—") : `Today ${fmtDate(todayIso)}`}</td><td class="r">${has && st.termDays != null ? esc(st.termDays) : "—"}</td><td class="r">${has ? money(st.interestAmt) : "—"}</td><td class="r">${has ? money(st.interestTds) : "—"}</td><td class="r">${has ? money(st.netParty) : "—"}</td><td class="r">${has ? money(st.brokerage) : "—"}</td></tr></tbody></table>`;
             if (has) { grand.interest += num(st.interestAmt); grand.tds += num(st.interestTds); grand.net += num(st.netParty); grand.brokerage += num(st.brokerage); }
           }
         });
 
         const activeCount = isFixedTab ? 0 : visibleLoans.filter(({ loan }) => loan.status !== "closed").length;
-        const grandHtml = `<table class="grand"><thead><tr><th>GRAND TOTAL — ${printList.length} loan${printList.length === 1 ? "" : "s"}</th><th class="r">Principal</th><th class="r">Interest</th><th class="r">TDS</th><th class="r">Net</th><th class="r">Brokerage</th></tr></thead><tbody><tr class="tot"><td>${isFixedTab ? "All terms" : `Settled loans only${activeCount ? ` (${activeCount} active not included in Interest–Brokerage)` : ""}`}</td><td class="r">${money(grand.principal)}</td><td class="r">${money(grand.interest)}</td><td class="r">${money(grand.tds)}</td><td class="r">${money(grand.net)}</td><td class="r">${money(grand.brokerage)}</td></tr></tbody></table>`;
+        const grandHtml = `<table class="grand"><thead><tr><th>GRAND TOTAL — ${printList.length} loan${printList.length === 1 ? "" : "s"}</th><th class="r">Principal</th><th class="r">Interest</th><th class="r">TDS</th><th class="r">Net</th><th class="r">Brokerage</th></tr></thead><tbody><tr class="tot"><td>${isFixedTab ? "All terms" : (activeCount ? `Active loans: interest & brokerage as of ${fmtDate(todayIso)}` : "Settled loans")}</td><td class="r">${money(grand.principal)}</td><td class="r">${money(grand.interest)}</td><td class="r">${money(grand.tds)}</td><td class="r">${money(grand.net)}</td><td class="r">${money(grand.brokerage)}</td></tr></tbody></table>`;
+
+        // Simple open-loan print: one row per loan, A–Z, totals at bottom
+        if (showOpenSimple) {
+          body = openHasUnsettled ? `<div class="lhead">Interest calculated as of ${asOfShort}</div>` : "";
+          body += `<table><thead><tr><th>Date</th><th class="r">Days</th><th>Party</th><th>Broker</th><th class="r">Principal</th><th class="r">Interest</th><th class="r">TDS</th><th class="r">Net</th></tr></thead><tbody>`;
+          openSimpleRows.forEach(({ loan, f }) => {
+            body += `<tr><td>${fmtDate(loan.startDate)}</td><td class="r">${f.termDays ?? ""}</td><td>${esc(loan.partyName)}${loan.status === "closed" && openLoanStatus === "all" ? " (settled)" : ""}</td><td>${esc(loan.brokerName)}</td><td class="r">${money(loan.principal)}</td><td class="r">${money(f.interestAmt)}</td><td class="r">${money(f.interestTds)}</td><td class="r">${money(f.netParty)}</td></tr>`;
+          });
+          body += `<tr class="tot"><td colspan="4">TOTAL (${openSimpleRows.length} loan${openSimpleRows.length === 1 ? "" : "s"})</td><td class="r">${money(openSimpleTotal.principal)}</td><td class="r">${money(openSimpleTotal.interest)}</td><td class="r">${money(openSimpleTotal.tds)}</td><td class="r">${money(openSimpleTotal.net)}</td></tr></tbody></table>`;
+        }
 
         // Simple month-wise print: Due Date, Party, Broker, Principal per month
         if (showMonthWise && loanMonthSimple) {
@@ -11286,10 +11361,10 @@ const handleUnignore = async (party) => {
           .mhead { margin: 22px 0 2px; padding: 6px 8px; background: #000; color: #fff; font-weight: bold; font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .grand th { background: #ddd; }
         </style></head><body>
-          <h2>${isFixedTab ? "FIXED" : "OPEN"} LOANS${showMonthWise ? " — MONTH-WISE (by due date)" : ""}</h2>
+          <h2>${isFixedTab ? "FIXED" : "OPEN"} LOANS${showMonthWise ? " — MONTH-WISE (by due date)" : ""}${!isFixedTab && openLoanStatus !== "all" ? ` — ${openLoanStatus.toUpperCase()}` : ""}</h2>
           <div class="sub">Printed ${new Date().toLocaleDateString("en-IN")}</div>
           ${body}
-          ${showMonthWise && loanMonthSimple ? "" : grandHtml}
+          ${(showMonthWise && loanMonthSimple) || showOpenSimple ? "" : grandHtml}
         </body></html>`);
         w.document.close(); w.focus(); w.print();
       };
@@ -11332,6 +11407,26 @@ const handleUnignore = async (party) => {
                 Month-wise
               </button>
             )}
+            {loanTypeTab === "open" && (
+              <div role="group" aria-label="Open loan status" style={{ display:"flex", border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+                {[{ id:"all", label:"All" }, { id:"unsettled", label:"Unsettled" }, { id:"settled", label:"Settled" }].map(o => (
+                  <button key={o.id} type="button" aria-pressed={openLoanStatus === o.id} onClick={() => setOpenLoanStatus(o.id)}
+                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: openLoanStatus === o.id ? "#f59e0b" : "#151b2a", color: openLoanStatus === o.id ? "#0f1117" : "#94a3b8" }}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {loanTypeTab === "open" && (
+              <div role="group" aria-label="Open loans view" style={{ display:"flex", border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+                {[{ id:true, label:"Simple" }, { id:false, label:"Detailed" }].map(o => (
+                  <button key={o.label} type="button" aria-pressed={openLoanSimple === o.id} onClick={() => setOpenLoanSimple(o.id)}
+                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: openLoanSimple === o.id ? "#f59e0b" : "#151b2a", color: openLoanSimple === o.id ? "#0f1117" : "#94a3b8" }}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            )}
             {showMonthWise && monthGroups.length > 0 && (
               <select
                 value={pickedMonth}
@@ -11366,7 +11461,10 @@ const handleUnignore = async (party) => {
           </div>
           {visibleLoans.length === 0 && (
             <div style={{ padding:40, textAlign:"center", color:"#64748b" }}>
-              {loanTypeTab === "fixed" ? "No fixed loans yet." : "No open loans yet."}
+              {loanTypeTab === "fixed" ? "No fixed loans yet."
+                : openLoanStatus === "settled" ? "No settled open loans."
+                : openLoanStatus === "unsettled" ? "No unsettled open loans."
+                : "No open loans yet."}
             </div>
           )}
           {(() => {
@@ -11442,7 +11540,7 @@ const handleUnignore = async (party) => {
                   )
               ) : (() => {
                   const settled = loan.status === "closed";
-                  const s = loan.terms[0]; // settlement event, if any
+                  const s = settled ? loan.terms[0] : accruedToday(loan); // settlement event, or accrued as of today
 
                   return (
                     <div style={{ overflowX:"auto" }}>
@@ -11466,12 +11564,12 @@ const handleUnignore = async (party) => {
                               {settled ? "SETTLED" : "ACTIVE"}
                             </td>
                             <td style={td}>{fmtDate(loan.startDate)}</td>
-                            <td style={td}>{settled && s ? fmtDate(s.dueDate) : "—"}</td>
-                            <td style={tdR}>{settled && s && s.termDays != null ? s.termDays : "—"}</td>
-                            <td style={tdR}>{settled && s ? money(s.interestAmt) : "—"}</td>
-                            <td style={{ ...tdR, color: settled ? "#ef4444" : "#64748b" }}>{settled && s ? money(s.interestTds) : "—"}</td>
-                            <td style={{ ...tdR, color: settled ? "#22c55e" : "#64748b" }}>{settled && s ? money(s.netParty) : "—"}</td>
-                            <td style={tdR}>{settled && s ? money(s.brokerage) : "—"}</td>
+                            <td style={{ ...td, color: settled ? "#cbd5e1" : "#64748b", fontStyle: settled ? "normal" : "italic" }}>{settled ? (s ? fmtDate(s.dueDate) : "—") : `Today ${fmtDate(todayIso)}`}</td>
+                            <td style={tdR}>{s && s.termDays != null ? s.termDays : "—"}</td>
+                            <td style={{ ...tdR, fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.interestAmt) : "—"}</td>
+                            <td style={{ ...tdR, color:"#ef4444", fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.interestTds) : "—"}</td>
+                            <td style={{ ...tdR, color:"#22c55e", fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.netParty) : "—"}</td>
+                            <td style={{ ...tdR, fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.brokerage) : "—"}</td>
                             <td style={{ ...td, textAlign:"center", borderRight:"none" }}>
                               <div style={{ display:"flex", gap:6, justifyContent:"center" }}>
                                 {!settled && (
@@ -11513,6 +11611,110 @@ const handleUnignore = async (party) => {
               </div>
             );
           };
+
+          if (showOpenSimple) {
+            if (openSimpleRows.length === 0) return null;
+            const T = openSimpleTotal;
+            const tot = { ...tdR, fontWeight:800, borderTop:"2px solid #f59e0b" };
+            return (
+              <div style={{ border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+                {openHasUnsettled && (
+                  <div style={{ padding:"10px 16px", background:"#1e293b", borderBottom:"1px solid #f59e0b", fontWeight:800, color:"#f59e0b", fontSize:13 }}>
+                    Interest Calculated as of {asOfShort}
+                  </div>
+                )}
+                <div style={{ overflowX:"auto" }}>
+                  <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
+                    <thead>
+                      <tr style={{ background:"#0f1117" }}>
+                        <th style={th}>Date</th>
+                        <th style={thR}>Days</th>
+                        <th style={th}>Party</th>
+                        <th style={th}>Broker</th>
+                        <th style={thR}>Principal</th>
+                        <th style={thR}>Interest</th>
+                        <th style={thR}>TDS</th>
+                        <th style={{ ...thR, borderRight:"none" }}>Net</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {openSimpleRows.map(({ loan, f }, i) => (
+                        <tr key={loan.id} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a" }}>
+                          <td style={td}>{fmtDate(loan.startDate)}</td>
+                          <td style={tdR}>{f.termDays ?? ""}</td>
+                          <td style={td}>
+                            {loan.partyName}
+                            {loan.status === "closed" && openLoanStatus === "all" && <span style={{ marginLeft:6, fontSize:9, color:"#22c55e", fontWeight:700 }}>SETTLED</span>}
+                          </td>
+                          <td style={td}>{loan.brokerName}</td>
+                          <td style={tdR}>{money(loan.principal)}</td>
+                          <td style={tdR}>{money(f.interestAmt)}</td>
+                          <td style={{ ...tdR, color:"#ef4444" }}>{money(f.interestTds)}</td>
+                          <td style={{ ...tdR, color:"#22c55e", borderRight:"none" }}>{money(f.netParty)}</td>
+                        </tr>
+                      ))}
+                      <tr style={{ background:"#151b2a" }}>
+                        <td style={{ ...td, fontWeight:800, color:"#f59e0b", borderTop:"2px solid #f59e0b" }} colSpan={4}>TOTAL ({openSimpleRows.length} loan{openSimpleRows.length === 1 ? "" : "s"})</td>
+                        <td style={{ ...tot, color:"#f59e0b" }}>{money(T.principal)}</td>
+                        <td style={tot}>{money(T.interest)}</td>
+                        <td style={{ ...tot, color:"#ef4444" }}>{money(T.tds)}</td>
+                        <td style={{ ...tot, color:"#22c55e", borderRight:"none" }}>{money(T.net)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          }
+
+          if (showPartyGroups) {
+            const T = partyGroups.reduce((t, g) => ({
+              count: t.count + g.items.length, principal: t.principal + g.principal, interest: t.interest + g.interest,
+              tds: t.tds + g.tds, net: t.net + g.net, brokerage: t.brokerage + g.brokerage
+            }), { count: 0, principal: 0, interest: 0, tds: 0, net: 0, brokerage: 0 });
+            const isUnsettled = openLoanStatus === "unsettled";
+            const box = (label, value, color) => (
+              <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"10px 14px", minWidth:120 }}>
+                <div style={{ fontSize:10, color:"#64748b", fontWeight:700, letterSpacing:"0.5px", textTransform:"uppercase", marginBottom:4 }}>{label}</div>
+                <div style={{ fontSize:16, fontWeight:800, color: color || "#e2e8f0" }}>{value}</div>
+              </div>
+            );
+            return (<>
+              <div style={{ marginBottom:24, padding:"14px 16px", background:"#151b2a", border:"2px solid #f59e0b", borderRadius:10 }}>
+                <div style={{ fontWeight:800, color:"#f59e0b", fontSize:14, marginBottom:10 }}>
+                  TOTAL — ALL {isUnsettled ? "UNSETTLED" : "SETTLED"} LOANS
+                  {isUnsettled && <span style={{ color:"#64748b", fontWeight:600, fontSize:11, marginLeft:8 }}>interest & brokerage as of today {fmtDate(todayIso)}</span>}
+                </div>
+                <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+                  {box("Loans", T.count)}
+                  {box("Parties", partyGroups.length)}
+                  {box("Principal", money(T.principal), "#f59e0b")}
+                  {box("Interest", money(T.interest))}
+                  {box("TDS", money(T.tds), "#ef4444")}
+                  {box("Net", money(T.net), "#22c55e")}
+                  {box("Brokerage", money(T.brokerage))}
+                  {isUnsettled && box("Principal + Net", money(T.principal + T.net), "#f59e0b")}
+                </div>
+              </div>
+              {partyGroups.map(g => (
+              <div key={g.name} style={{ marginBottom:32 }}>
+                <div style={{ position:"sticky", top:0, zIndex:2, padding:"10px 16px", marginBottom:12, background:"#1e293b", border:"1px solid #f59e0b", borderRadius:8, display:"flex", gap:18, alignItems:"center", flexWrap:"wrap", fontSize:12, color:"#cbd5e1" }}>
+                  <span style={{ fontWeight:800, color:"#f59e0b", fontSize:15 }}>👤 {g.name}</span>
+                  <span>{g.items.length} loan{g.items.length === 1 ? "" : "s"}</span>
+                  <span>Principal <strong>{money(g.principal)}</strong></span>
+                  {openLoanStatus === "unsettled" && <span style={{ color:"#64748b" }}>as of today:</span>}
+                  {(<>
+                    <span>Interest <strong>{money(g.interest)}</strong></span>
+                    <span style={{ color:"#ef4444" }}>TDS <strong>{money(g.tds)}</strong></span>
+                    <span style={{ color:"#22c55e" }}>Net <strong>{money(g.net)}</strong></span>
+                    <span>Brokerage <strong>{money(g.brokerage)}</strong></span>
+                  </>)}
+                </div>
+                {g.items.map(renderLoanCard)}
+              </div>
+            ))}
+            </>);
+          }
 
           if (!showMonthWise) return visibleLoans.map(renderLoanCard);
 
