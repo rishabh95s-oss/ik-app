@@ -3715,8 +3715,13 @@ function ExternalSourcePurchaseTab({ records, setRecords, calcTDS, calcAll, purc
 
     setStatus(`⏳ Importing ${parsed.length} Flash rows...`);
     
-    const ok = await replacePurchaseFlash(parsed, activeFY);
-    if (!ok) { setStatus("❌ Failed to save Flash data — check connection."); return; }
+    const res = await replacePurchaseFlash(parsed, activeFY);
+    if (!res || !res.ok) {
+      const msg = `❌ ${res?.error || "Failed to save Flash data."}`;
+      setStatus(msg);
+      showToast(msg, "error");
+      return;
+    }
 
     setPurchaseFlashData(parsed);
 
