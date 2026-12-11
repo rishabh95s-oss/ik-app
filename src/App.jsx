@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { IMPORTED_DATA } from "./importedData.js";
-import { loadRecords, upsertRecord, deleteRecord, loadSalesFlash, replaceSalesFlash, loadPurchaseFlash, replacePurchaseFlash, loadSalesWorking, upsertWorkingRow, upsertWorkingBatch, deleteWorkingRow, loadParties, addParty, deleteParty, loadBrokers, addBroker, deleteBroker, loadDeliveries, addDelivery, deleteDelivery, loadClaimRules, upsertClaimRule, deleteClaimRule, loadAppUsers, upsertAppUser, deleteAppUser, loadBankTransactions, upsertBankTransactions, updateBankTransaction, deleteBankTransaction, renamePurchaseParty, renamePurchaseDeliveryAt, renameSalesWorkingParty, renameClaimRuleParty, countPurchasesByParty, countPurchasesByDeliveryAt, countSalesWorkingByParty, countClaimRulesByParty, loadPmtLinkedSlots, upsertPmtLinkedSlot, deletePmtLinkedSlot, loadPartyPans, updatePartyPan, updatePartyPanVerified, loadFinancialYears, createFinancialYear, loadLoanParties, addLoanParty, deleteLoanParty, updateLoanPartyPan, updateLoanPartyPanVerified, loadLoanBrokers, addLoanBroker, deleteLoanBroker, updateLoanBrokerPan, updateLoanBrokerPanVerified, createLoan, addLoanInterestEvent, addLoanBrokerageAccrual, loadLoanInterestEvents, loadActiveFixedLoans, updateLoanDueDate, loadLoanBrokerageAccruals, loadLoanBrokeragePayments, addLoanBrokeragePayment, deleteLoanTerm, loadLoansWithTerms, settleNonFixedLoan, deleteNonFixedLoan, updateLoanRates , updateLoanPartyForm15h, loadBanks, addBank, deleteBank,  loadIgnoredSalesParties, addIgnoredSalesParty, deleteIgnoredSalesParty, deleteBankTransactionsByDate, countLinkedOnDate, exportFullBackup, importFullBackup,loadPartyDeductorMap,upsertPartyDeductorMap, loadITEntries, upsertITEntry, deleteITEntry, deleteITEntriesByDeductor, insertITEntriesBatch, } from "./dataService.js";
+import { loadRecords, upsertRecord, deleteRecord, loadSalesFlash, replaceSalesFlash, loadPurchaseFlash, replacePurchaseFlash, loadSalesWorking, upsertWorkingRow, upsertWorkingBatch, deleteWorkingRow, loadParties, addParty, deleteParty, loadBrokers, addBroker, deleteBroker, loadDeliveries, addDelivery, deleteDelivery, loadClaimRules, upsertClaimRule, deleteClaimRule, loadAppUsers, upsertAppUser, deleteAppUser, loadBankTransactions, upsertBankTransactions, updateBankTransaction, deleteBankTransaction, renamePurchaseParty, renamePurchaseDeliveryAt, renameSalesWorkingParty, renameClaimRuleParty, countPurchasesByParty, countPurchasesByDeliveryAt, countSalesWorkingByParty, countClaimRulesByParty, loadPmtLinkedSlots, upsertPmtLinkedSlot, deletePmtLinkedSlot, loadPartyPans, updatePartyPan, updatePartyPanVerified, updatePartyTdsExempt, loadFinancialYears, createFinancialYear, loadLoanParties, addLoanParty, deleteLoanParty, updateLoanPartyPan, updateLoanPartyPanVerified, loadLoanBrokers, addLoanBroker, deleteLoanBroker, updateLoanBrokerPan, updateLoanBrokerPanVerified, createLoan, addLoanInterestEvent, addLoanBrokerageAccrual, loadLoanInterestEvents, loadActiveFixedLoans, updateLoanDueDate, loadLoanBrokerageAccruals, loadLoanBrokeragePayments, addLoanBrokeragePayment, deleteLoanTerm, loadLoansWithTerms, settleNonFixedLoan, deleteNonFixedLoan, updateLoanRates , updateLoanPartyForm15h, loadBanks, addBank, deleteBank,  loadIgnoredSalesParties, addIgnoredSalesParty, deleteIgnoredSalesParty, deleteBankTransactionsByDate, countLinkedOnDate, exportFullBackup, importFullBackup,loadPartyDeductorMap,upsertPartyDeductorMap, loadITEntries, upsertITEntry, deleteITEntry, deleteITEntriesByDeductor, insertITEntriesBatch, } from "./dataService.js";
 import { TableVirtuoso, Virtuoso } from "react-virtuoso";
 import { supabase } from './supabaseClient.js';
 import * as zip from "@zip.js/zip.js";
@@ -1317,6 +1317,9 @@ function getFYStart(dateStr) {
   return `${fyStartYear}-04-01`; // string, not Date
 }
 
+// Parties ticked "TDS Exempt" in Manage Parties. Kept in step with partyPans by App on every render.
+let TDS_EXEMPT_PARTIES = new Set();
+
 function calcTDS(form, allRecords) {
   const partyName = form.partyName?.trim();
   const billDate = form.billDate;
@@ -1324,6 +1327,7 @@ function calcTDS(form, allRecords) {
   const editingRefNo = form.refNo?.trim();
 
   if (!partyName || !billDate) return 0;
+  if (TDS_EXEMPT_PARTIES.has(partyName)) return 0;   // exempt party → no TDS
 
   const fyStart = getFYStart(billDate);
   const thisGross = Math.round((parseFloat(form.billQty) || 0) * (parseFloat(form.rate) || 0));
@@ -5757,6 +5761,7 @@ const getLinkedBankStatus = (refNo) => {
  const [records, setRecords] = useState([]);
   const [parties, setParties] = useState([]);
   const [partyPans, setPartyPans] = useState({});
+  TDS_EXEMPT_PARTIES = new Set(Object.keys(partyPans).filter(k => partyPans[k]?.tdsExempt).map(k => k.trim()));
   const [brokers, setBrokers] = useState([]);
   const [deliveries, setDeliveries] = useState([]);
 const [banks, setBanks] = useState([]);
@@ -7226,8 +7231,12 @@ html += `
                   }
                   const crossed = cumulative >= 5000000;
                   const remaining = 5000000 - cumulative;
+                  const isExempt = TDS_EXEMPT_PARTIES.has((form.partyName || "").trim());
                   return (
                     <div>
+                      {isExempt && (
+                        <div style={{ marginBottom:6, color:"#f59e0b", fontWeight:700 }}>TDS EXEMPT party — no TDS deducted</div>
+                      )}
                       <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
                         <span>Cumulative till this bill</span>
                         <span style={{ color: crossed?"#ef4444":"#94a3b8", fontWeight:700 }}>₹ {fmt(cumulative)}</span>
@@ -10685,6 +10694,30 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                                 style={{ cursor:"pointer", width:13, height:13 }}
                               />
                               Verified
+                            </label>
+                            <label title="No TDS will be deducted on this party's purchase bills" style={{ display:"flex", alignItems:"center", gap:3, fontSize:10, color: panInfo.tdsExempt ? "#f59e0b" : "#94a3b8", fontWeight: panInfo.tdsExempt ? 700 : 400, cursor:"pointer", whiteSpace:"nowrap", flexShrink:0 }}>
+                              <input
+                                type="checkbox"
+                                checked={!!panInfo.tdsExempt}
+                                onChange={async (e) => {
+                                  const want = e.target.checked;
+                                  if (!window.confirm(want
+                                    ? `Exempt "${item}" from TDS?\n\nTDS on its purchase bills in ${activeFY} will be recalculated to 0.`
+                                    : `Remove TDS exemption for "${item}"?\n\nTDS on its purchase bills in ${activeFY} will be recalculated.`)) return;
+                                  const ok = await updatePartyTdsExempt(item, want);
+                                  if (!ok) { showToast("Failed to save — run the Supabase SQL for tds_exempt first", "error"); return; }
+                                  // Update the exempt set now so the recompute below uses it
+                                  if (want) TDS_EXEMPT_PARTIES.add(item.trim()); else TDS_EXEMPT_PARTIES.delete(item.trim());
+                                  setPartyPans(prev => ({ ...prev, [item]: { ...(prev[item] || {}), tdsExempt: want } }));
+                                  const { ok: recOk, records: newRecs } = await recomputePartiesTDS([item], records, claimRules, "changed", activeFY);
+                                  setRecords(newRecs);
+                                  showToast(recOk
+                                    ? (want ? `${item}: TDS exempt — bills recalculated` : `${item}: TDS exemption removed — bills recalculated`)
+                                    : "Saved, but TDS recalculation failed — check connection", recOk ? undefined : "error");
+                                }}
+                                style={{ cursor:"pointer", width:13, height:13 }}
+                              />
+                              TDS Exempt
                             </label>
                           </>
                         )}

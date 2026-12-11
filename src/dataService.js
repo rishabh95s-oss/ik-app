@@ -48,9 +48,18 @@ export async function loadPartyPans() {
   const { data, error } = await fetchAll('parties', q => q.order('party_name'));
   if (error) return {};
   return data.reduce((acc, r) => {
-    acc[r.party_name] = { pan: r.pan || "", verified: !!r.pan_verified };
+    acc[r.party_name] = { pan: r.pan || "", verified: !!r.pan_verified, tdsExempt: !!r.tds_exempt };
     return acc;
   }, {});
+}
+
+export async function updatePartyTdsExempt(partyName, exempt) {
+  const { error } = await supabase
+    .from('parties')
+    .update({ tds_exempt: !!exempt })
+    .eq('party_name', partyName);
+  if (error) { console.error('updatePartyTdsExempt:', error.message); return false; }
+  return true;
 }
 
 export async function updatePartyPanVerified(partyName, verified) {
@@ -599,28 +608,76 @@ export async function loadPurchaseFlash(financialYear) {
 // Replace the entire purchase_flash table with a new batch (paste-import behavior)
 
 export async function replacePurchaseFlash(records, financialYear) {
-  if (records.length === 0) return true;
+  // Returns { ok: true } or { ok: false, error: "<reason to show the user>" }
+  if (records.length === 0) return { ok: true };
+
+  const num = (v) => {
+    if (v === "" || v === null || v === undefined) return null;
+    const n = parseFloat(String(v).replace(/,/g, ""));
+    return Number.isFinite(n) ? n : null;
+  };
+  const rows = records.map(r => ({
+    ref_no: String(r.refNo || "").trim(), delivery_at: r.deliveryAt, truck_no: r.truckNo,
+    party_name: r.partyName, broker_name: r.brokerName,
+    bill_date: r.billDate ? r.billDate : null,          // blank date → NULL (a date column rejects "")
+    bill_no: r.billNo,
+    rate: num(r.rate), bill_qty: num(r.billQty),
+    financial_year: financialYear
+  }));
+
+  // ── Check the paste BEFORE touching the table ──
+  const listOf = (arr) => arr.slice(0, 8).join(", ") + (arr.length > 8 ? ` … (+${arr.length - 8} more)` : "");
+  const noRef = rows.filter(r => !r.ref_no).length;
+  if (noRef) return { ok: false, error: `${noRef} row(s) have no Ref No. Nothing was changed.` };
+
+  const seen = new Set(), dups = new Set();
+  rows.forEach(r => { const k = r.ref_no.toUpperCase(); if (seen.has(k)) dups.add(r.ref_no); seen.add(k); });
+  if (dups.size) return { ok: false, error: `Duplicate Ref No in the paste: ${listOf([...dups])}. Nothing was changed.` };
+
+  const badDates = rows.filter(r => r.bill_date && !/^\d{4}-\d{2}-\d{2}$/.test(r.bill_date)).map(r => `${r.ref_no} (${r.bill_date})`);
+  if (badDates.length) return { ok: false, error: `Bill date not in dd-mm-yyyy format: ${listOf(badDates)}. Nothing was changed.` };
+
+  // ── Keep a copy of the current rows so a failed insert can be undone ──
+  const COLS = 'ref_no,delivery_at,truck_no,party_name,broker_name,bill_date,bill_no,rate,bill_qty,financial_year';
+  const backup = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('purchase_flash').select(COLS)
+      .eq('financial_year', financialYear).order('ref_no').range(from, from + 999);
+    if (error) { console.error('replacePurchaseFlash backup:', error.message); return { ok: false, error: `Could not read current Flash rows: ${error.message}. Nothing was changed.` }; }
+    backup.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
 
   // ✅ Only delete rows belonging to the target financial year
   const { error: delErr } = await supabase
     .from('purchase_flash')
     .delete()
     .eq('financial_year', financialYear);
+  if (delErr) { console.error('replacePurchaseFlash delete:', delErr.message); return { ok: false, error: `Delete failed: ${delErr.message}. Nothing was changed.` }; }
 
-  if (delErr) { console.error('replacePurchaseFlash delete:', delErr.message); return false; }
+  const insertChunks = async (list) => {
+    for (let i = 0; i < list.length; i += 500) {
+      const { error } = await supabase.from('purchase_flash').insert(list.slice(i, i + 500));
+      if (error) return error;
+    }
+    return null;
+  };
 
-  const num = (v) => (v === "" || v === null || v === undefined ? null : parseFloat(v));
-  const rows = records.map(r => ({
-    ref_no: r.refNo, delivery_at: r.deliveryAt, truck_no: r.truckNo,
-    party_name: r.partyName, broker_name: r.brokerName,
-    bill_date: r.billDate, bill_no: r.billNo,
-    rate: num(r.rate), bill_qty: num(r.billQty),
-    financial_year: financialYear
-  }));
-
-  const { error: insErr } = await supabase.from('purchase_flash').insert(rows);
-  if (insErr) { console.error('replacePurchaseFlash insert:', insErr.message); return false; }
-  return true;
+  const insErr = await insertChunks(rows);
+  if (insErr) {
+    console.error('replacePurchaseFlash insert:', insErr.message);
+    // Undo: remove anything partly inserted, put the old rows back
+    await supabase.from('purchase_flash').delete().eq('financial_year', financialYear);
+    const restoreErr = await insertChunks(backup);
+    if (restoreErr) console.error('replacePurchaseFlash restore:', restoreErr.message);
+    return {
+      ok: false,
+      error: restoreErr
+        ? `Save failed: ${insErr.message}. ⚠️ Old Flash rows could NOT be restored (${restoreErr.message}) — paste again after fixing.`
+        : `Save failed: ${insErr.message}. Old Flash rows were restored, nothing lost.`
+    };
+  }
+  return { ok: true };
 }
 // ---- PARTY RENAME / MERGE HELPERS ----
 
