@@ -3487,7 +3487,7 @@ const fyStartYear = parseInt((activeFY || "2026-27").split("-")[0], 10); // e.g.
   );
 }
 
-function RenamePartyTab({ records, setRecords, salesWorkingData, setSalesWorkingData, parties, setParties, calcTDS, calcAll, showToast, claimRules, activeFY }) {
+function RenamePartyTab({ records, setRecords, salesWorkingData, setSalesWorkingData, parties, setParties, calcTDS, calcAll, showToast, claimRules, activeFY, purchaseFlashData = [] }) {
   const [mode, setMode] = useState("purchase"); // "purchase" or "sales"
   const [source, setSource] = useState("");
   const [target, setTarget] = useState("");
@@ -3497,15 +3497,33 @@ function RenamePartyTab({ records, setRecords, salesWorkingData, setSalesWorking
   const lbl = { fontSize:11, fontWeight:600, color:"#64748b", letterSpacing:"0.3px", display:"block", marginBottom:5 };
 
   // Source options depend on mode
+ // Source list = every name in Manage Parties + every name used on this FY's bills
+ // (before: only names with bills in the current FY, so many parties were missing)
  const sourceOptions = useMemo(() => {
-    if (mode === "purchase") {
-      return [...new Set(records.map(r => r.partyName).filter(Boolean))].sort();
-    } else {
-      const fromPurchases = records.map(r => r.deliveryAt).filter(Boolean);
-      const fromWorking = salesWorkingData.map(s => s.partyName).filter(Boolean);
-      return [...new Set([...fromPurchases, ...fromWorking])].sort();
-    }
-  }, [mode, records, salesWorkingData]);
+    const fromParties = (parties || []);
+    const fromBills = mode === "purchase"
+      ? records.map(r => r.partyName)
+      : [...records.map(r => r.deliveryAt), ...salesWorkingData.map(s => s.partyName)];
+    return [...new Set([...fromParties, ...fromBills].map(x => (x || "").trim()).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b));
+  }, [mode, records, salesWorkingData, parties]);
+
+  // Target dropdown: existing names + Flash names (purchase). Flash names are labelled "As per Flash".
+  const flashNames = useMemo(() => new Set(purchaseFlashData.map(f => (f.partyName || "").trim()).filter(Boolean)), [purchaseFlashData]);
+  const targetOptions = useMemo(() => {
+    const pool = mode === "purchase"
+      ? [...(parties || []), ...flashNames, ...sourceOptions]
+      : [...sourceOptions, ...(parties || [])];
+    return [...new Set(pool.map(x => (x || "").trim()).filter(Boolean))]
+      .filter(x => x !== source.trim())
+      .sort((a, b) => {
+        if (mode === "purchase") {
+          const fa = flashNames.has(a), fb = flashNames.has(b);
+          if (fa !== fb) return fa ? -1 : 1;   // Flash names first
+        }
+        return a.localeCompare(b);
+      });
+  }, [mode, parties, flashNames, sourceOptions, source]);
 
   // Impact counts (computed from in-memory data — fast, no DB round-trip for preview)
 const impact = useMemo(() => {
@@ -3628,7 +3646,17 @@ const impact = useMemo(() => {
 
         <div style={{ marginBottom:16 }}>
           <label style={lbl}>Target name (corrected name)</label>
-          <input value={target} onChange={e => setTarget(e.target.value)} placeholder="Type the correct name..." style={inp} />
+          <input list="renameTargetList" value={target} onChange={e => setTarget(e.target.value)} placeholder="Select or type the correct name..." style={inp} />
+          <datalist id="renameTargetList">
+            {targetOptions.map(o => (
+              <option key={o} value={o}>{mode === "purchase" && flashNames.has(o) ? "As per Flash" : ""}</option>
+            ))}
+          </datalist>
+          {mode === "purchase" && target.trim() && (
+            flashNames.has(target.trim())
+              ? <div style={{ marginTop:6, fontSize:11, color:"#22c55e", fontWeight:700 }}>✓ As per Flash</div>
+              : <div style={{ marginTop:6, fontSize:11, color:"#f59e0b", fontWeight:600 }}>Not in current Purchase Flash</div>
+          )}
         </div>
 
         {impact && (
@@ -3692,6 +3720,9 @@ function ExternalSourcePurchaseTab({ records, setRecords, calcTDS, calcAll, purc
   const [renameSource, setRenameSource] = useState("");
   const [renameTarget, setRenameTarget] = useState("");
   const [renameBusy, setRenameBusy] = useState(false);
+  // Party update review: { title, rows: [{ refNo, billDate, from, to, flashParty, checked }] }
+  const [partyReview, setPartyReview] = useState(null);
+  const [partyReviewBusy, setPartyReviewBusy] = useState(false);
 
   const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%" };
 
@@ -3984,49 +4015,80 @@ const num = (s) => {
             const secHead = { fontSize:14, fontWeight:700, color:"#cbd5e1", marginBottom:12 };
 
             // ---- ACTION: Update Data from Flash (pull 9 fields, keep worked values, recompute) ----
-       const handleUpdate = async (flash, data) => {
-  const oldPartyName = data.partyName;
-  const newPartyName = flash.partyName;
+            // ── PARTY UPDATE (with review) ──────────────────────────────────────
+            // Every change goes through a review box: ticked Ref Nos are updated, unticked are left alone.
+            const flashPartyOf = new Map(purchaseFlashData.map(f => [f.refNo.trim().toUpperCase(), (f.partyName || "").trim()]));
 
-  // Find all records with the old party name
-  const affectedRecords = records.filter(r => r.partyName === oldPartyName);
+            // Row button: all bills of the old party → the new party (old "update all" behaviour).
+            // Bills that Flash still shows under the old party start UNticked.
+            const openRowReview = (flash, data) => {
+              const from = (data.partyName || "").trim();
+              const to = (flash.partyName || "").trim();
+              const rows = records
+                .filter(r => (r.partyName || "").trim() === from)
+                .map(r => {
+                  const fp = flashPartyOf.get((r.refNo || "").trim().toUpperCase());
+                  return { refNo: r.refNo, billDate: r.billDate, from, to, flashParty: fp ?? null, checked: fp !== from };
+                })
+                .sort((x, y) => String(x.refNo).localeCompare(String(y.refNo), undefined, { numeric: true }));
+              setPartyReview({ title: `"${from}" → "${to}"`, rows });
+            };
 
-  // Show confirmation modal
-  const message = `Update ${affectedRecords.length} entry(ies) from "${oldPartyName}" to "${newPartyName}"?\n\nRef Nos: ${affectedRecords.map(r => r.refNo).join(", ")}`;
-  
-  if (!window.confirm(message)) return; // User cancelled
+            // Header button: every mismatch row → the party its own Flash row shows.
+            const openAllReview = () => {
+              const rows = partyMismatch.map(({ flash, data }) => ({
+                refNo: data.refNo, billDate: data.billDate, from: (data.partyName || "").trim(),
+                to: (flash.partyName || "").trim(), flashParty: (flash.partyName || "").trim(), checked: true
+              }));
+              setPartyReview({ title: "All party mismatches → party as per Flash", rows });
+            };
 
-  // Update all affected records
-  for (const record of affectedRecords) {
-    const updated = {
-      ...record,
-      partyName: newPartyName,
-    };
+            const applyPartyReview = async () => {
+              const list = (partyReview?.rows || []).filter(r => r.checked && r.to && r.to !== r.from);
+              if (list.length === 0) { showToast("Nothing ticked", "error"); return; }
 
-    const tds = updated.partyName ? calcTDS(updated, records) : 0;
-    const cdRule = claimRules.find(r => r.partyName === updated.deliveryAt)?.cdRule || "standard";
-    const c = calcAll(updated, tds, cdRule);
-    const finalRecord = { ...updated, _tds: tds, _cdRule: cdRule, _shortage: c.shortage, _halfKgQty: c.halfKgQty, _netQty: c.netQty, _netAmt1: c.netAmt1, _cdAmt: c.cdAmt, _netAmt: c.netAmt, _brokerageAmt: c.brokerageAmt, _finalAmt: c.finalAmt, _balance: c.balance };
+              const fyStartYear = parseInt(activeFY.split("-")[0], 10);
+              const fyMin = `${fyStartYear}-04-01`;
+              const fyMax = `${fyStartYear + 1}-03-31`;
+              const outside = list.filter(r => r.billDate && (r.billDate < fyMin || r.billDate > fyMax));
+              if (outside.length) {
+                showToast(`Nothing changed: bill date outside FY ${activeFY} for Ref No ${outside.map(x => x.refNo).join(", ")}`, "error");
+                return;
+              }
 
-    const fyStartYear = parseInt(activeFY.split("-")[0], 10);
-    const fyMin = `${fyStartYear}-04-01`;
-    const fyMax = `${fyStartYear + 1}-03-31`;
-    if (finalRecord.billDate && (finalRecord.billDate < fyMin || finalRecord.billDate > fyMax)) {
-      showToast(`Cannot update: bill date ${finalRecord.billDate} is outside FY ${activeFY}`, "error");
-      return;
-    }
+              setPartyReviewBusy(true);
+              const newParty = new Map(list.map(r => [String(r.refNo).trim().toUpperCase(), r.to]));
+              const merged = records.map(r => {
+                const np = newParty.get((r.refNo || "").trim().toUpperCase());
+                return np ? { ...r, partyName: np } : r;
+              });
 
-    const ok = await upsertRecord(finalRecord, activeFY);
-    if (!ok) { showToast("Failed to update — check connection", "error"); return; }
-  }
+              let done = 0;
+              for (const r of merged) {
+                if (!newParty.has((r.refNo || "").trim().toUpperCase())) continue;
+                const tds = r.partyName ? calcTDS(r, merged) : 0;
+                const cdRule = claimRules.find(cr => cr.partyName === r.deliveryAt)?.cdRule || "standard";
+                const c = calcAll(r, tds, cdRule);
+                const finalRecord = { ...r, _tds: tds, _cdRule: cdRule, _shortage: c.shortage, _halfKgQty: c.halfKgQty, _netQty: c.netQty, _netAmt1: c.netAmt1, _cdAmt: c.cdAmt, _netAmt: c.netAmt, _brokerageAmt: c.brokerageAmt, _finalAmt: c.finalAmt, _balance: c.balance };
+                const ok = await upsertRecord(finalRecord, activeFY);
+                if (!ok) {
+                  setPartyReviewBusy(false);
+                  showToast(`Failed at Ref No ${r.refNo} after ${done} updated — check connection, then refresh`, "error");
+                  return;
+                }
+                done++;
+              }
 
-  // Recompute TDS for the new party name
-  const mergedUpd = records.map(r => r.partyName === oldPartyName ? { ...r, partyName: newPartyName } : r);
-  const { ok: recOk, records: newRecs } = await recomputePartiesTDS([newPartyName], mergedUpd, claimRules, "changed", activeFY);
-  if (!recOk) showToast("Updated, but TDS refresh failed — check connection", "error");
-  setRecords(newRecs);
-  showToast(`Updated ${affectedRecords.length} entries: party "${oldPartyName}" → "${newPartyName}"`);
-};
+              // TDS depends on each party's running total → recompute BOTH old and new parties
+              const affected = [...new Set(list.flatMap(r => [r.from, r.to]))];
+              const { ok: recOk, records: newRecs } = await recomputePartiesTDS(affected, merged, claimRules, "changed", activeFY);
+              if (!recOk) showToast("Party updated, but TDS refresh failed — check connection", "error");
+              setRecords(newRecs);
+              setPartyReviewBusy(false);
+              setPartyReview(null);
+              const skipped = partyReview.rows.length - list.length;
+              showToast(`Updated party on ${done} bill${done === 1 ? "" : "s"}${skipped ? ` · ${skipped} left unchanged` : ""}`);
+            };
 
             // ---- ACTION: Add Flash row into Data ----
             const handleAdd = async (flash) => {
@@ -4138,7 +4200,71 @@ const num = (s) => {
 
                 {/* SECTION 2: PARTY MISMATCH */}
                 <div style={secBox}>
-                  <div style={secHead}>⚠️ Party Mismatch (refNo matches, party differs)</div>
+                  <div style={{ ...secHead, display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
+                    ⚠️ Party Mismatch (refNo matches, party differs)
+                    {partyMismatch.length > 1 && (
+                      <button onClick={openAllReview} style={{ background:"#3b82f6", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer" }}>
+                        🔄 Update All ({partyMismatch.length})
+                      </button>
+                    )}
+                  </div>
+                  {partyReview && (() => {
+                    const rows = partyReview.rows;
+                    const nTick = rows.filter(r => r.checked).length;
+                    const setRow = (i, v) => setPartyReview(prev => ({ ...prev, rows: prev.rows.map((r, j) => j === i ? { ...r, checked: v } : r) }));
+                    const setAll = (v) => setPartyReview(prev => ({ ...prev, rows: prev.rows.map(r => ({ ...r, checked: v })) }));
+                    return (
+                      <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999, padding:16 }}>
+                        <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:20, width:"100%", maxWidth:720, maxHeight:"85vh", display:"flex", flexDirection:"column" }}>
+                          <div style={{ fontSize:16, fontWeight:700, color:"#f1f5f9", marginBottom:4 }}>Review party update</div>
+                          <div style={{ fontSize:12, color:"#f59e0b", fontWeight:700, marginBottom:4 }}>{partyReview.title}</div>
+                          <div style={{ fontSize:11, color:"#64748b", marginBottom:12 }}>
+                            Untick any Ref No you don't want changed. Rows where Flash still shows the old party start unticked.
+                          </div>
+                          <div style={{ display:"flex", gap:8, marginBottom:10 }}>
+                            <button type="button" onClick={() => setAll(true)} style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:6, padding:"5px 10px", color:"#cbd5e1", fontSize:11, cursor:"pointer" }}>Tick all</button>
+                            <button type="button" onClick={() => setAll(false)} style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:6, padding:"5px 10px", color:"#cbd5e1", fontSize:11, cursor:"pointer" }}>Untick all</button>
+                            <span style={{ marginLeft:"auto", fontSize:12, color:"#cbd5e1", alignSelf:"center" }}>{nTick} of {rows.length} ticked</span>
+                          </div>
+                          <div style={{ overflowY:"auto", border:"1px solid #1e2a3a", borderRadius:8 }}>
+                            <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
+                              <thead><tr style={{ background:"#0f1117", position:"sticky", top:0 }}>
+                                <th style={{ ...th, width:36 }}></th>
+                                <th style={th}>Ref No</th><th style={th}>Bill Date</th>
+                                <th style={th}>Current party</th><th style={th}>Will become</th><th style={th}>Flash shows</th>
+                              </tr></thead>
+                              <tbody>
+                                {rows.map((r, i) => (
+                                  <tr key={r.refNo} onClick={() => setRow(i, !r.checked)} style={{ cursor:"pointer", opacity: r.checked ? 1 : 0.45, borderBottom:"1px solid #1e2a3a" }}>
+                                    <td style={{ ...td, textAlign:"center" }}>
+                                      <input type="checkbox" checked={r.checked} onChange={e => setRow(i, e.target.checked)} onClick={e => e.stopPropagation()} />
+                                    </td>
+                                    <td style={{ ...td, fontWeight:600 }}>{r.refNo}</td>
+                                    <td style={td}>{r.billDate ? r.billDate.split("-").reverse().join("-") : ""}</td>
+                                    <td style={{ ...td, color:"#f59e0b" }}>{r.from}</td>
+                                    <td style={{ ...td, color:"#22c55e" }}>{r.to}</td>
+                                    <td style={{ ...td, color: r.flashParty === null ? "#64748b" : r.flashParty === r.to ? "#22c55e" : "#ef4444" }}>
+                                      {r.flashParty === null ? "not in Flash" : r.flashParty}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                          <div style={{ display:"flex", gap:12, marginTop:16 }}>
+                            <button type="button" disabled={partyReviewBusy || nTick === 0} onClick={applyPartyReview}
+                              style={{ flex:1, background: nTick && !partyReviewBusy ? "#3b82f6" : "#64748b", border:"none", borderRadius:8, padding:12, color:"#fff", fontWeight:700, fontSize:14, cursor: nTick && !partyReviewBusy ? "pointer" : "not-allowed" }}>
+                              {partyReviewBusy ? "Updating…" : `UPDATE ${nTick} BILL${nTick === 1 ? "" : "S"}`}
+                            </button>
+                            <button type="button" disabled={partyReviewBusy} onClick={() => setPartyReview(null)}
+                              style={{ flex:1, background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:12, color:"#94a3b8", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+                              CANCEL
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {partyMismatch.length === 0 ? (
                     <div style={{ padding:16, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>None</div>
                   ) : (
@@ -4155,7 +4281,7 @@ const num = (s) => {
                               <td style={{ ...td, background:"#f5950b22", color:"#f59e0b", fontWeight:600 }}>{data.partyName}</td>
                               <td style={{ ...td, color:"#22c55e" }}>{flash.partyName}</td>
                               <td style={{ ...td, textAlign:"center" }}>
-                                <button onClick={() => handleUpdate(flash, data)} style={{ background:"#3b82f6", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>🔄 Update Party</button>
+                                <button onClick={() => openRowReview(flash, data)} style={{ background:"#3b82f6", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>🔄 Update Party</button>
                               </td>
                             </tr>
                           ))}
@@ -4248,6 +4374,7 @@ const num = (s) => {
       )}
 {subTab === "rename" && (
 <RenamePartyTab
+  purchaseFlashData={purchaseFlashData}
   records={records}
   setRecords={setRecords}
   salesWorkingData={salesWorkingData}
@@ -5629,7 +5756,7 @@ const getLinkedBankStatus = (refNo) => {
 
  const [records, setRecords] = useState([]);
   const [parties, setParties] = useState([]);
-  const [partyPans, setPartyPans] = useState({}); 
+  const [partyPans, setPartyPans] = useState({});
   const [brokers, setBrokers] = useState([]);
   const [deliveries, setDeliveries] = useState([]);
 const [banks, setBanks] = useState([]);
@@ -5734,6 +5861,7 @@ useEffect(() => {
 }, [activeFY]);
 
   const [view, setView] = useState("entry");
+
   const [form, setForm] = useState({ ...EMPTY });
   const [editMode, setEditMode] = useState(false);
   const [editingRef, setEditingRef] = useState("");
@@ -9204,10 +9332,19 @@ if (bankFailed > 0) {
         </div>
 
        {(() => {
+      // Bill order: 1, 1A, 2, 3, 4, 5, 5B, 10 … (number first, then the letter suffix)
+      const refParts = (v) => {
+        const m = /^\s*(\d+)\s*(.*)$/.exec(String(v ?? ""));
+        return m ? [0, parseInt(m[1], 10), m[2].trim().toUpperCase()] : [1, 0, String(v ?? "").trim().toUpperCase()];
+      };
+      const compareRef = (a, b) => {
+        const x = refParts(a), y = refParts(b);
+        return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0);
+      };
       const flashFiltered = salesFlashData.filter(r => !salesSearch ||
         r.refNo.toString().includes(salesSearch) ||
         r.partyName.toLowerCase().includes(salesSearch.toLowerCase())
-      );
+      ).sort((a, b) => compareRef(a.refNo, b.refNo));
       return (
         <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
           {flashFiltered.length > 0 ? (
@@ -10432,6 +10569,15 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
             const suggestions = trimmedInput ? list.filter(item => item.toLowerCase().includes(trimmedInput.toLowerCase())).slice(0, 5) : [];
             const canAdd = trimmedInput && !exists;
             const isParties = title === "PARTIES";
+            // Party names found in the current FY's Purchase Flash (exact match, spaces at the ends ignored)
+            // Bills per party in the SELECTED FY (purchase party + Delivery At + sales working)
+            const partyBillCounts = {};
+            if (isParties) {
+              const bump = (n) => { const k = (n || "").trim(); if (k) partyBillCounts[k] = (partyBillCounts[k] || 0) + 1; };
+              records.forEach(r => { bump(r.partyName); bump(r.deliveryAt); });
+              salesWorkingData.forEach(r => bump(r.partyName));
+            }
+            const flashPartyNames = isParties ? new Set(purchaseFlashData.map(f => (f.partyName || "").trim()).filter(Boolean)) : null;
 
             const handleAdd = async () => {
               if (!canAdd) {
@@ -10477,6 +10623,19 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                     return (
                       <div key={item} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, padding:"8px 10px", background:"#0f1117", borderRadius:6, marginBottom:6 }}>
                         <span style={{ fontSize:12, color:"#e2e8f0", flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{item}</span>
+                        {isParties && (() => {
+                          const total = partyBillCounts[(item || "").trim()] || 0;
+                          return (
+                            <span
+                              style={{ fontSize:9, fontWeight:700, whiteSpace:"nowrap", flexShrink:0, borderRadius:4, padding:"2px 6px",
+                                color: total ? "#f59e0b" : "#64748b", background: total ? "#f59e0b1a" : "transparent", border: `1px solid ${total ? "#f59e0b55" : "#1e2a3a"}` }}>
+                              {total} bill{total === 1 ? "" : "s"}
+                            </span>
+                          );
+                        })()}
+                        {isParties && flashPartyNames.has((item || "").trim()) && (
+                          <span title="This exact name is in the current Purchase Flash" style={{ fontSize:9, fontWeight:700, color:"#22c55e", background:"#22c55e1a", border:"1px solid #22c55e55", borderRadius:4, padding:"2px 6px", whiteSpace:"nowrap", flexShrink:0 }}>As per Flash</span>
+                        )}
 
                         {isParties && (
                           <>
