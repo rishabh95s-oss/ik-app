@@ -1466,14 +1466,17 @@ function calcAll(f, autoTDS = 0, cdRule = "standard") {
   const AD = parseFloat(f.bankAmt2) || 0;
   const AG = parseFloat(f.bankAmt3) || 0;
 
+  // SPOT / ADAT bill: shortage and quality claim are NOT deducted (pay on Bill Qty; claim stays
+  // saved for Sales auto-populate but isn't subtracted). Everything else unchanged.
+  const spot = !!f.isSpot || !!f.isAdat;
   const K = Math.round((I - J) * 100) / 100;
   const M = Math.round((L * J / 100) * 100) / 100;
-  const N = Math.round((J - M - G) * 100) / 100;
+  const N = Math.round(((spot ? I : J) - M - G) * 100) / 100;
   const O = Math.round(N * H);
   const Q = cdRule === "gross"
     ? Math.round(P * J * H / 100)
     : Math.round(((J * H) - R) * P / 100);
-  const V = Math.round(O - Q - R - S - T - MT - DE + U);
+  const V = Math.round(O - Q - (spot ? 0 : R) - S - T - MT - DE + U);
   const X = f.brokerageAmt ? (parseFloat(f.brokerageAmt) || 0) : Math.round(W * J);
   const Z = Math.round(V - X - Y);
   const AJ = Z - AA - AD - AG;
@@ -2147,6 +2150,10 @@ const DataTableRow = React.memo(function DataTableRow({ rec, visibleKeys, fmt, f
         ) : (
           <td key={k} style={{ padding:"6px 6px", color:"#cbd5e1", textAlign: k.includes("Qty") || k.includes("Rate") || k.includes("Amt") || k.includes("Balance") || k.includes("TDS") ? "right" : "left", whiteSpace:"nowrap" }}>
             {(() => {
+              // SPOT bill: shortage and claim are not deducted → show them blank
+              const noDeduct = rec.isSpot || rec.isAdat;
+              if (noDeduct && (k === "_shortage" || k === "qualityClaim")) return "";
+              if (noDeduct && k === "receiveQty") return rec.billQty || "";   // spot/adat: show Bill Qty as received
               const val = rec[k];
               // GUARD: Any object (including null) gets "✓" — prevents crash
               if (val !== null && typeof val === "object") return "✓";
@@ -2158,6 +2165,9 @@ const DataTableRow = React.memo(function DataTableRow({ rec, visibleKeys, fmt, f
               }
               if (k.includes("Date")) {
                 return fmtDate(val);
+              }
+              if (k === "refNo" && noDeduct) {
+                return <>{val}<span title="No shortage / claim deduction" style={{ marginLeft:5, fontSize:8, fontWeight:800, color:"#f59e0b", border:"1px solid #f59e0b", borderRadius:3, padding:"0 3px" }}>{rec.isAdat ? "ADAT" : "SPOT"}</span></>;
               }
               return val || "";
             })()}
@@ -2743,7 +2753,7 @@ const SalesSummaryRow = React.memo(function SalesSummaryRow({ rec, cols }) {
 const EMPTY = {
   refNo:"", deliveryAt:"", truckNo:"", partyName:"", brokerName:"",
   billDate:"", billNo:"", rate:"", billQty:"", receiveQty:"",
-  halfKgValue:"", gunnyWeight:"", cdPct:"", qualityClaim:"", claimCalc:null,
+  halfKgValue:"", gunnyWeight:"", cdPct:"", qualityClaim:"", claimCalc:null, isSpot:false, isAdat:false,
   hammali:"", freight:"", others:"", mandiTax:"", driverExpense:"",
   brokerageRate:"", brokerageAmt:"", tcs:"", note:"",
   bankAmt1:"", bankDate1:"", bankName1:"",
@@ -2946,8 +2956,8 @@ function HisabReceipt({ rec }) {
           </tr>
          <tr style={rh(16)}>
             <td colSpan={2} style={{ borderLeft:thin , whiteSpace:"nowrap", overflow:"hidden" }}></td>
-            <td style={{ fontSize:fs(20), textAlign:"right", verticalAlign:"top", padding:"0px 4px" , whiteSpace:"nowrap", overflow:"hidden" }}>{c.shortage !== 0 ? (-c.shortage).toFixed(2) : ""}</td>
-            <td style={{ fontSize:fs(16), textAlign:"left", padding:"0px 4px" , whiteSpace:"nowrap", overflow:"hidden" }}>{c.shortage !== 0 ? (c.shortage > 0 ? "SHTG" : "EXCESS") : ""}</td>
+            <td style={{ fontSize:fs(20), textAlign:"right", verticalAlign:"top", padding:"0px 4px" , whiteSpace:"nowrap", overflow:"hidden" }}>{c.shortage !== 0 && !(rec.isSpot || rec.isAdat) ? (-c.shortage).toFixed(2) : ""}</td>
+            <td style={{ fontSize:fs(16), textAlign:"left", padding:"0px 4px" , whiteSpace:"nowrap", overflow:"hidden" }}>{c.shortage !== 0 && !(rec.isSpot || rec.isAdat) ? (c.shortage > 0 ? "SHTG" : "EXCESS") : ""}</td>
             <td colSpan={2} style={{ borderRight:thin , whiteSpace:"nowrap", overflow:"hidden" }}></td>
            </tr>
           <tr style={rh(16)}>
@@ -2979,8 +2989,8 @@ function HisabReceipt({ rec }) {
           </tr>
           <tr style={rh(25.8)}>
             <td colSpan={3} style={{ borderLeft:thin, padding:"2px 6px" , whiteSpace:"nowrap", overflow:"hidden" }}></td>
-            <td colSpan={2} style={{ fontSize:fs(20), textAlign:"right", padding:"2px 4px" , whiteSpace:"nowrap", overflow:"hidden" }}>{parseFloat(rec.qualityClaim) > 0 ? "QUALITY CLAIM" : ""}</td>
-            <td style={{ fontSize:fs(20), textAlign:"left", padding:"2px 6px", borderRight:thin , whiteSpace:"nowrap", overflow:"hidden" }}>{parseFloat(rec.qualityClaim) > 0 ? "-"+h(parseFloat(rec.qualityClaim)) : ""}</td>
+            <td colSpan={2} style={{ fontSize:fs(20), textAlign:"right", padding:"2px 4px" , whiteSpace:"nowrap", overflow:"hidden" }}>{parseFloat(rec.qualityClaim) > 0 && !(rec.isSpot || rec.isAdat) ? "QUALITY CLAIM" : ""}</td>
+            <td style={{ fontSize:fs(20), textAlign:"left", padding:"2px 6px", borderRight:thin , whiteSpace:"nowrap", overflow:"hidden" }}>{parseFloat(rec.qualityClaim) > 0 && !(rec.isSpot || rec.isAdat) ? "-"+h(parseFloat(rec.qualityClaim)) : ""}</td>
           </tr>
           <tr style={rh(25.95)}>
             <td rowSpan={7} colSpan={3} style={{ borderLeft:thin, verticalAlign:"top", padding:"4px 6px", fontSize:fs(12), fontStyle:"italic", color:"#000", whiteSpace:"normal", overflow:"hidden" }}>{rec.note ? `Note: ${rec.note}` : ""}</td>
@@ -6881,6 +6891,25 @@ html += `
                     {editMode ? "EDITING MODE — changes will update existing record" : ""}
                   </div>}
                 </div>
+                <div style={{ display:"flex", alignItems:"center", gap:10, marginLeft:"auto", marginRight:12 }}>
+                  {[{ key:"isSpot", label:"SPOT" }, { key:"isAdat", label:"ADAT" }].map(o => {
+                    const on = !!form[o.key];
+                    return (
+                      <label key={o.key} title="Shortage and quality claim will not be deducted"
+                        style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 14px", borderRadius:10, cursor:"pointer", fontWeight:800, fontSize:13, letterSpacing:"0.5px",
+                          border: `1px solid ${on ? "#f59e0b" : "#2a3a50"}`, background: on ? "#f59e0b1f" : "#151b2a", color: on ? "#f59e0b" : "#94a3b8" }}>
+                        <input type="checkbox" checked={on} style={{ width:16, height:16, cursor:"pointer" }}
+                          onChange={e => {
+                            const v = e.target.checked;
+                            // Only one of SPOT / ADAT at a time
+                            setForm(p => ({ ...p, isSpot: o.key === "isSpot" ? v : (v ? false : p.isSpot), isAdat: o.key === "isAdat" ? v : (v ? false : p.isAdat) }));
+                          }} />
+                        {o.label}
+                      </label>
+                    );
+                  })}
+                  {(form.isSpot || form.isAdat) && <span style={{ fontSize:11, color:"#f59e0b" }}>no shortage / claim deduction</span>}
+                </div>
                 {editMode && <button onClick={handleNew} style={{ background:"#1e2a3a", border:"1px solid #2a3a50", borderRadius:10, padding:"9px 18px", color:"#94a3b8", fontWeight:600, fontSize:13, cursor:"pointer" }}>✕ Cancel Edit</button>}
               </div>
 
@@ -7160,13 +7189,13 @@ html += `
                ["Party Bill Amt", "₹ " + fmt(calc.partyBillAmt)],
                  ["Bill Qty", (parseFloat(form.billQty) || 0) ? (parseFloat(form.billQty)).toFixed(2) + " Qt" : null],
                   [calc.shortage < 0 ? "Excess Qty" : "Shortage Qty",
-                    calc.shortage ? (calc.shortage < 0 ? "+ " : "− ") + Math.abs(calc.shortage).toFixed(2) + " Qt" : null],
+                    calc.shortage ? ((form.isSpot || form.isAdat) ? (form.isAdat ? "ADAT" : "SPOT") + " – not deducted (" + Math.abs(calc.shortage).toFixed(2) + " Qt)" : (calc.shortage < 0 ? "+ " : "− ") + Math.abs(calc.shortage).toFixed(2) + " Qt") : null],
                   ["0.5 KG Qty Deduct", calc.halfKgQty ? "− " + Math.abs(calc.halfKgQty).toFixed(2) + " Qt" : null],
                   ["Gunny Deduct", calc.gunnyDeduct ? "− " + Math.abs(calc.gunnyDeduct).toFixed(3) + " Qt" : null],
                   ["Net Qty", calc.netQty.toFixed(2) + " Qt"],
                   ["Gross (Net Qty × Rate)", "₹ " + fmt(calc.netAmt1)],
                   ["CD Amount", calc.cdAmt ? "− ₹" + fmt(calc.cdAmt) : null],
-                  ["Quality Claim", (parseFloat(form.qualityClaim) || 0) ? "− ₹" + fmt(parseFloat(form.qualityClaim)) : null],
+                  ["Quality Claim", (parseFloat(form.qualityClaim) || 0) ? ((form.isSpot || form.isAdat) ? (form.isAdat ? "ADAT" : "SPOT") + " – not deducted (₹" + fmt(parseFloat(form.qualityClaim)) + ")" : "− ₹" + fmt(parseFloat(form.qualityClaim))) : null],
                   ["Hammali", adj(form.hammali, 1)],
                   ["Freight", adj(form.freight, 1)],
                   ["Mandi Exp", adj(form.mandiTax, 1)],
