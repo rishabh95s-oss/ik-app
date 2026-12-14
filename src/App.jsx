@@ -1346,6 +1346,7 @@ const IK_THEME_CSS = `
 :root[data-ik-theme="light"] button[style*="gradient"]{ background:var(--ik-primary) !important; color:#eef1f4 !important; border-color:var(--ik-primary) !important; }
 :root[data-ik-theme="light"] button:not(:disabled):hover{ filter:brightness(0.94); }
 body{ background:var(--ik-bg); }
+.ik-phone-tables table{ display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
 `;
 function ikReadTheme() {
   try { return localStorage.getItem("ik-theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
@@ -6039,12 +6040,12 @@ useEffect(() => {
     mq.addEventListener ? mq.addEventListener("change", on) : mq.addListener(on);
     return () => { mq.removeEventListener ? mq.removeEventListener("change", on) : mq.removeListener(on); };
   }, []);
-  // Phones: the Login page, Hisab Pana and New Entry use the real phone width (mobile layout);
+  // Phones: Login, Hisab Pana, New Entry and Loan use the real phone width (mobile layout);
   // every other tab keeps the zoomed-out desktop view they have today.
   useEffect(() => {
     let meta = document.querySelector('meta[name="viewport"]');
     if (!meta) { meta = document.createElement("meta"); meta.name = "viewport"; document.head.appendChild(meta); }
-    const phoneWidth = !currentUser || view === "hisab" || view === "entry";
+    const phoneWidth = !currentUser || view === "hisab" || view === "entry" || view === "loan";
     meta.setAttribute("content", phoneWidth ? "width=device-width, initial-scale=1" : "width=980");
   }, [view, currentUser]);
   // On login: use the theme saved on this user's account (follows them to any device)
@@ -11271,8 +11272,8 @@ const handleUnignore = async (party) => {
 )}
 
   {view === "loan" && (
-  <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:16 }}>💰 LOAN</h2>
+  <div className={isPhone ? "ik-phone-tables" : undefined} style={isPhone ? { padding:"12px 10px" } : undefined}>
+    <h2 style={{ fontSize: isPhone ? 18 : 20, fontWeight:800, color:"var(--ik-text0)", marginBottom: isPhone ? 12 : 16 }}>💰 LOAN</h2>
 
     {/* Sub-tab navigation */}
     <div style={{ display:"flex", gap:8, marginBottom:20, flexWrap:"wrap" }}>
@@ -11288,7 +11289,7 @@ const handleUnignore = async (party) => {
           key={st.id}
           onClick={() => setLoanSubTab(st.id)}
           style={{
-            padding:"9px 18px", borderRadius:8, border:"none", fontWeight:700, fontSize:13, cursor:"pointer",
+            padding: isPhone ? "9px 12px" : "9px 18px", borderRadius:8, border:"none", fontWeight:700, fontSize:13, cursor:"pointer",
             background: loanSubTab === st.id ? "var(--ik-amber)" : "var(--ik-panel)",
             color: loanSubTab === st.id ? "var(--ik-bg)" : "var(--ik-text3)"
           }}
@@ -11394,7 +11395,7 @@ const handleUnignore = async (party) => {
       );
 
       return (
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(340px, 1fr))", gap:20 }}>
+        <div style={{ display:"grid", gridTemplateColumns: isPhone ? "minmax(0,1fr)" : "repeat(auto-fit, minmax(340px, 1fr))", gap: isPhone ? 14 : 20 }}>
          {renderList({
             title:"LOAN PARTIES", list:loanParties, newVal:newLoanParty, setNewVal:setNewLoanParty,
             addFn:addLoanPartyHandler, nameKey:"partyName",
@@ -11424,7 +11425,7 @@ const handleUnignore = async (party) => {
 
       return (
         <div style={{ maxWidth:900 }}>
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16, marginBottom:20 }}>
+          <div style={{ display:"grid", gridTemplateColumns: isPhone ? "minmax(0,1fr)" : "1fr 1fr", gap: isPhone ? 12 : 16, marginBottom:20 }}>
             <div>
               <label style={lbl}>Loan Party (lender)</label>
               <select style={inp} value={f.partyName} onChange={e => set("partyName", e.target.value)}>
@@ -11510,7 +11511,7 @@ const handleUnignore = async (party) => {
 
               return (
                 <div style={{ maxWidth:700 }}>
-                  <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr", gap:16, marginBottom:16 }}>
+                  <div style={{ display:"grid", gridTemplateColumns: isPhone ? "minmax(0,1fr)" : "2fr 1fr", gap: isPhone ? 12 : 16, marginBottom:16 }}>
                     <div>
                       <label style={lbl}>Select Active Fixed Loan</label>
                       <select style={inp} value={renewLoanId} onChange={e => setRenewLoanId(e.target.value)}>
@@ -11793,7 +11794,7 @@ const handleUnignore = async (party) => {
 
       return (
         <div>
-          <div role="group" aria-label="Loan type" style={{ display:"flex", gap:8, marginBottom:16 }}>
+          <div role="group" aria-label="Loan type" style={{ display:"flex", gap:8, marginBottom:16, flexWrap:"wrap", alignItems:"center" }}>
             {[
               { id:"fixed", label:"Fixed" },
               { id:"open", label:"Open" },
