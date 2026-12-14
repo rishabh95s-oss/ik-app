@@ -45,10 +45,10 @@ function TDSReconcileTab({ salesWorkingData, activeFY, showToast, claimRules = [
     });
   }, [activeFY]);
 
-  const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%" };
-  const lbl = { fontSize:11, fontWeight:600, color:"#64748b", letterSpacing:"0.3px", display:"block", marginBottom:5 };
-  const sec = { background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:14, padding:"20px 22px", marginBottom:20 };
-  const stitle = { fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"#f59e0b", marginBottom:16 };
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%" };
+  const lbl = { fontSize:11, fontWeight:600, color:"var(--ik-muted)", letterSpacing:"0.3px", display:"block", marginBottom:5 };
+  const sec = { background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:14, padding:"20px 22px", marginBottom:20 };
+  const stitle = { fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"var(--ik-amber)", marginBottom:16 };
 
   // ─── Book TDS from sales working ───
   const bookTDS = useMemo(() => {
@@ -542,7 +542,7 @@ const sideBySideRows = useMemo(() => {
 
   return (
     <div>
-      <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>
+      <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>
         🧾 TDS Reconcile (Book vs Income Tax)
       </h2>
 
@@ -554,7 +554,7 @@ const sideBySideRows = useMemo(() => {
             <label style={lbl}>File (.csv only)</label>
             <label style={{
               display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8,
-              background: "#22c55e",
+              background: "var(--ik-green)",
               border:"none", borderRadius:8,
               padding:"10px 20px", color:"#fff", fontWeight:700, fontSize:13,
               cursor:"pointer", width:"100%"
@@ -568,14 +568,14 @@ const sideBySideRows = useMemo(() => {
                 style={{ display:"none" }}
               />
             </label>
-            <div style={{ fontSize:10, color:"#64748b", marginTop:4 }}>
+            <div style={{ fontSize:10, color:"var(--ik-muted)", marginTop:4 }}>
               Form 26AS / AIS files: .csv only. Multiple files supported. Already saved entries are skipped; missing ones are added; stale ones are removed per deductor.
             </div>
           </div>
 
           {itData.length > 0 && (
             <button onClick={exportReconcileCSV} style={{
-              background:"#3b82f6", border:"none", borderRadius:8,
+              background:"var(--ik-blue)", border:"none", borderRadius:8,
               padding:"10px 18px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer",
               height:40
             }}>
@@ -585,20 +585,20 @@ const sideBySideRows = useMemo(() => {
         </div>
 
         {fileName && (
-          <div style={{ fontSize:13, color:"#cbd5e1" }}>
-            Loaded: <strong style={{ color:"#f59e0b" }}>{fileName}</strong> — {itData.length} entries in database
+          <div style={{ fontSize:13, color:"var(--ik-text2)" }}>
+            Loaded: <strong style={{ color:"var(--ik-amber)" }}>{fileName}</strong> — {itData.length} entries in database
           </div>
         )}
       {syncProgress && (
   <div style={{ marginTop:12 }}>
-    <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, color:"#64748b", marginBottom:4 }}>
+    <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, color:"var(--ik-muted)", marginBottom:4 }}>
       <span>Syncing {syncProgress.done} / {syncProgress.total} entries…</span>
       <span>{Math.round(syncProgress.done / syncProgress.total * 100)}%</span>
     </div>
-    <div style={{ height:8, background:"#0f1117", borderRadius:4, border:"1px solid #1e2a3a", overflow:"hidden" }}>
+    <div style={{ height:8, background:"var(--ik-bg)", borderRadius:4, border:"1px solid var(--ik-border)", overflow:"hidden" }}>
       <div style={{
         height:"100%", width:`${(syncProgress.done / syncProgress.total) * 100}%`,
-        background:"linear-gradient(90deg,#f59e0b,#ef4444)",
+        background:"linear-gradient(90deg,var(--ik-amber),var(--ik-red))",
         transition:"width .15s"
       }} />
     </div>
@@ -612,7 +612,7 @@ const sideBySideRows = useMemo(() => {
           <div style={stitle}>Map Book Parties → IT Deductors</div>
           {allBookParties.map(p => (
             <div key={p} style={{ display:"flex", gap:10, alignItems:"center", marginBottom:8 }}>
-              <span style={{ width:240, fontSize:12, color:"#cbd5e1" }}>{p}</span>
+              <span style={{ width:240, fontSize:12, color:"var(--ik-text2)" }}>{p}</span>
               <select
                 value={partyMap[p.trim().toLowerCase()] || ""}
                 onChange={async (e) => {
@@ -642,7 +642,7 @@ const sideBySideRows = useMemo(() => {
               </select>
             </div>
           ))}
-          <div style={{ fontSize:11, color:"#64748b", marginTop:6 }}>
+          <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:6 }}>
             Needed when one deductor covers multiple plants in sales working. Select "— not mapped —" to remove a mapping.
           </div>
         </div>
@@ -651,29 +651,29 @@ const sideBySideRows = useMemo(() => {
       {/* SUMMARY CARDS */}
       {itData.length > 0 && (
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(180px, 1fr))", gap:12, marginBottom:20 }}>
-          <div style={{ background:"#151b2a", borderRadius:8, padding:16, border:"1px solid #1e2a3a" }}>
-            <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginBottom:6 }}>BOOK TDS (Sales Working)</div>
-            <div style={{ fontSize:22, fontWeight:800, color:"#38bdf8" }}>₹{fmt(totalBookTDS)}</div>
-            <div style={{ fontSize:11, color:"#64748b", marginTop:4 }}>{bookTDS.length} entries</div>
+          <div style={{ background:"var(--ik-panel)", borderRadius:8, padding:16, border:"1px solid var(--ik-border)" }}>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:6 }}>BOOK TDS (Sales Working)</div>
+            <div style={{ fontSize:22, fontWeight:800, color:"var(--ik-sky)" }}>₹{fmt(totalBookTDS)}</div>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:4 }}>{bookTDS.length} entries</div>
           </div>
-          <div style={{ background:"#151b2a", borderRadius:8, padding:16, border:"1px solid #1e2a3a" }}>
-            <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginBottom:6 }}>INCOME TAX TDS</div>
-            <div style={{ fontSize:22, fontWeight:800, color:"#f59e0b" }}>₹{fmt(totalITTDS)}</div>
-            <div style={{ fontSize:11, color:"#64748b", marginTop:4 }}>{itData.length} entries</div>
+          <div style={{ background:"var(--ik-panel)", borderRadius:8, padding:16, border:"1px solid var(--ik-border)" }}>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:6 }}>INCOME TAX TDS</div>
+            <div style={{ fontSize:22, fontWeight:800, color:"var(--ik-amber)" }}>₹{fmt(totalITTDS)}</div>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:4 }}>{itData.length} entries</div>
           </div>
-          <div style={{ background:"#151b2a", borderRadius:8, padding:16, border:"1px solid #1e2a3a" }}>
-            <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginBottom:6 }}>MATCHED</div>
-            <div style={{ fontSize:22, fontWeight:800, color:"#22c55e" }}>{matched.length}</div>
-            <div style={{ fontSize:11, color:"#64748b", marginTop:4 }}>
+          <div style={{ background:"var(--ik-panel)", borderRadius:8, padding:16, border:"1px solid var(--ik-border)" }}>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:6 }}>MATCHED</div>
+            <div style={{ fontSize:22, fontWeight:800, color:"var(--ik-green)" }}>{matched.length}</div>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:4 }}>
               Book: ₹{fmt(totalMatchedBook)} | IT: ₹{fmt(totalMatchedIT)}
             </div>
           </div>
-          <div style={{ background:"#151b2a", borderRadius:8, padding:16, border:"1px solid #1e2a3a" }}>
-            <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginBottom:6 }}>DIFFERENCE</div>
-            <div style={{ fontSize:22, fontWeight:800, color: Math.abs(totalBookTDS - totalITTDS) < 1 ? "#22c55e" : "#ef4444" }}>
+          <div style={{ background:"var(--ik-panel)", borderRadius:8, padding:16, border:"1px solid var(--ik-border)" }}>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:6 }}>DIFFERENCE</div>
+            <div style={{ fontSize:22, fontWeight:800, color: Math.abs(totalBookTDS - totalITTDS) < 1 ? "var(--ik-green)" : "var(--ik-red)" }}>
               ₹{fmt(Math.abs(totalBookTDS - totalITTDS))}
             </div>
-            <div style={{ fontSize:11, color:"#64748b", marginTop:4 }}>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:4 }}>
               {totalBookTDS > totalITTDS ? "Book higher" : totalBookTDS < totalITTDS ? "IT higher" : "Balanced"}
             </div>
           </div>
@@ -692,8 +692,8 @@ const sideBySideRows = useMemo(() => {
             <button key={v.key} onClick={() => setViewMode(v.key)}
               style={{
                 padding:"8px 16px", borderRadius:8, border:"none",
-                background: viewMode === v.key ? "#f59e0b" : "#1e2a3a",
-                color: viewMode === v.key ? "#0f1117" : "#94a3b8",
+                background: viewMode === v.key ? "var(--ik-amber)" : "var(--ik-border)",
+                color: viewMode === v.key ? "var(--ik-bg)" : "var(--ik-text3)",
                 fontWeight:700, fontSize:12, cursor:"pointer"
               }}>
               {v.label}
@@ -710,34 +710,34 @@ const sideBySideRows = useMemo(() => {
 
       {/* MATCHED TABLE */}
       {itData.length > 0 && viewMode === "summary" && (
-        <div style={{ border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+        <div style={{ border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
           <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0, fontSize:12 }}>
             <thead>
-              <tr style={{ background:"#151b2a" }}>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Ref No</th>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Party</th>
-                <th style={{ padding:"10px 12px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Book TDS</th>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>IT Party</th>
-                <th style={{ padding:"10px 12px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>IT TDS</th>
-                <th style={{ padding:"10px 12px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Diff</th>
-                <th style={{ padding:"10px 12px", textAlign:"center", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Status</th>
+              <tr style={{ background:"var(--ik-panel)" }}>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Ref No</th>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Party</th>
+                <th style={{ padding:"10px 12px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Book TDS</th>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>IT Party</th>
+                <th style={{ padding:"10px 12px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>IT TDS</th>
+                <th style={{ padding:"10px 12px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Diff</th>
+                <th style={{ padding:"10px 12px", textAlign:"center", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Status</th>
               </tr>
             </thead>
             <tbody>
               {filteredMatched.map((m, i) => (
-                <tr key={`m-${i}`} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a", borderBottom:"1px solid #1e2a3a" }}>
-                  <td style={{ padding:"10px 12px", color:"#cbd5e1", fontWeight:600 }}>{m.book.refNo}</td>
-                  <td style={{ padding:"10px 12px", color:"#cbd5e1" }}>{m.book.partyName}</td>
-                  <td style={{ padding:"10px 12px", color:"#38bdf8", textAlign:"right", fontWeight:700 }}>₹{fmt(m.book.tds)}</td>
-                  <td style={{ padding:"10px 12px", color:"#f59e0b" }}>{m.it.deductorName}</td>
-                  <td style={{ padding:"10px 12px", color:"#f59e0b", textAlign:"right", fontWeight:700 }}>₹{fmt(m.it.tdsAmount)}</td>
-                  <td style={{ padding:"10px 12px", textAlign:"right", color: Math.abs(m.tdsDiff) < 1 ? "#22c55e" : "#ef4444", fontWeight:700 }}>
+                <tr key={`m-${i}`} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)", borderBottom:"1px solid var(--ik-border)" }}>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text2)", fontWeight:600 }}>{m.book.refNo}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text2)" }}>{m.book.partyName}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-sky)", textAlign:"right", fontWeight:700 }}>₹{fmt(m.book.tds)}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-amber)" }}>{m.it.deductorName}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-amber)", textAlign:"right", fontWeight:700 }}>₹{fmt(m.it.tdsAmount)}</td>
+                  <td style={{ padding:"10px 12px", textAlign:"right", color: Math.abs(m.tdsDiff) < 1 ? "var(--ik-green)" : "var(--ik-red)", fontWeight:700 }}>
                     {m.tdsDiff > 0 ? "+" : ""}{fmt(m.tdsDiff)}
                   </td>
                   <td style={{ padding:"10px 12px", textAlign:"center" }}>
                     <span style={{
                       background: Math.abs(m.tdsDiff) < 1 ? "#22c55e33" : Math.abs(m.tdsDiff) < 10 ? "#f59e0b33" : "#ef444433",
-                      color: Math.abs(m.tdsDiff) < 1 ? "#22c55e" : Math.abs(m.tdsDiff) < 10 ? "#f59e0b" : "#ef4444",
+                      color: Math.abs(m.tdsDiff) < 1 ? "var(--ik-green)" : Math.abs(m.tdsDiff) < 10 ? "var(--ik-amber)" : "var(--ik-red)",
                       padding:"3px 10px", borderRadius:4, fontSize:11, fontWeight:700
                     }}>
                       {Math.abs(m.tdsDiff) < 1 ? "✓ MATCHED" : Math.abs(m.tdsDiff) < 10 ? "~ NEAR" : "MISMATCH"}
@@ -746,7 +746,7 @@ const sideBySideRows = useMemo(() => {
                 </tr>
               ))}
               {filteredMatched.length === 0 && (
-                <tr><td colSpan={7} style={{ padding:24, textAlign:"center", color:"#64748b" }}>No matched entries found.</td></tr>
+                <tr><td colSpan={7} style={{ padding:24, textAlign:"center", color:"var(--ik-muted)" }}>No matched entries found.</td></tr>
               )}
             </tbody>
           </table>
@@ -755,35 +755,35 @@ const sideBySideRows = useMemo(() => {
 
       {/* UNMATCHED BOOK TABLE */}
       {itData.length > 0 && viewMode === "unmatched" && (
-        <div style={{ border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+        <div style={{ border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
           <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0, fontSize:12 }}>
             <thead>
-              <tr style={{ background:"#151b2a" }}>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Ref No</th>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Party</th>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Date</th>
-                <th style={{ padding:"10px 12px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Net Amt</th>
-                <th style={{ padding:"10px 12px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>TDS</th>
-                <th style={{ padding:"10px 12px", textAlign:"center", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Issue</th>
+              <tr style={{ background:"var(--ik-panel)" }}>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Ref No</th>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Party</th>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Date</th>
+                <th style={{ padding:"10px 12px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Net Amt</th>
+                <th style={{ padding:"10px 12px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>TDS</th>
+                <th style={{ padding:"10px 12px", textAlign:"center", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Issue</th>
               </tr>
             </thead>
             <tbody>
               {filteredUnmatchedBook.map((u, i) => (
-                <tr key={`ub-${i}`} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a", borderBottom:"1px solid #1e2a3a" }}>
-                  <td style={{ padding:"10px 12px", color:"#cbd5e1", fontWeight:600 }}>{u.book.refNo}</td>
-                  <td style={{ padding:"10px 12px", color:"#cbd5e1" }}>{u.book.partyName}</td>
-                  <td style={{ padding:"10px 12px", color:"#94a3b8" }}>{fmtDate(u.book.date)}</td>
-                  <td style={{ padding:"10px 12px", color:"#cbd5e1", textAlign:"right" }}>₹{fmt(u.book.netAmt)}</td>
-                  <td style={{ padding:"10px 12px", color:"#ef4444", textAlign:"right", fontWeight:700 }}>₹{fmt(u.book.tds)}</td>
+                <tr key={`ub-${i}`} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)", borderBottom:"1px solid var(--ik-border)" }}>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text2)", fontWeight:600 }}>{u.book.refNo}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text2)" }}>{u.book.partyName}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text3)" }}>{fmtDate(u.book.date)}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text2)", textAlign:"right" }}>₹{fmt(u.book.netAmt)}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-red)", textAlign:"right", fontWeight:700 }}>₹{fmt(u.book.tds)}</td>
                   <td style={{ padding:"10px 12px", textAlign:"center" }}>
-                    <span style={{ background:"#ef444433", color:"#ef4444", padding:"3px 10px", borderRadius:4, fontSize:11, fontWeight:700 }}>
+                    <span style={{ background:"#ef444433", color:"var(--ik-red)", padding:"3px 10px", borderRadius:4, fontSize:11, fontWeight:700 }}>
                       NOT IN IT PORTAL
                     </span>
                   </td>
                 </tr>
               ))}
               {filteredUnmatchedBook.length === 0 && (
-                <tr><td colSpan={6} style={{ padding:24, textAlign:"center", color:"#64748b" }}>All book entries are matched! ✓</td></tr>
+                <tr><td colSpan={6} style={{ padding:24, textAlign:"center", color:"var(--ik-muted)" }}>All book entries are matched! ✓</td></tr>
               )}
             </tbody>
           </table>
@@ -792,37 +792,37 @@ const sideBySideRows = useMemo(() => {
 
       {/* UNMATCHED IT TABLE */}
       {itData.length > 0 && viewMode === "itonly" && (
-        <div style={{ border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+        <div style={{ border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
           <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0, fontSize:12 }}>
             <thead>
-              <tr style={{ background:"#151b2a" }}>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Deductor</th>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>PAN</th>
-                <th style={{ padding:"10px 12px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Date</th>
-                <th style={{ padding:"10px 12px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Gross Amt</th>
-                <th style={{ padding:"10px 12px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>TDS</th>
-                <th style={{ padding:"10px 12px", textAlign:"center", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Section</th>
-                <th style={{ padding:"10px 12px", textAlign:"center", color:"#64748b", borderBottom:"1px solid #1e2a3a" }}>Issue</th>
+              <tr style={{ background:"var(--ik-panel)" }}>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Deductor</th>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>PAN</th>
+                <th style={{ padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Date</th>
+                <th style={{ padding:"10px 12px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Gross Amt</th>
+                <th style={{ padding:"10px 12px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>TDS</th>
+                <th style={{ padding:"10px 12px", textAlign:"center", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Section</th>
+                <th style={{ padding:"10px 12px", textAlign:"center", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)" }}>Issue</th>
               </tr>
             </thead>
             <tbody>
               {filteredUnmatchedIT.map((u, i) => (
-                <tr key={`ui-${i}`} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a", borderBottom:"1px solid #1e2a3a" }}>
-                  <td style={{ padding:"10px 12px", color:"#cbd5e1", fontWeight:600 }}>{u.it.deductorName}</td>
-                  <td style={{ padding:"10px 12px", color:"#94a3b8", fontFamily:"monospace", fontSize:11 }}>{u.it.deductorPan}</td>
-                  <td style={{ padding:"10px 12px", color:"#94a3b8" }}>{fmtDate(u.it.date)}</td>
-                  <td style={{ padding:"10px 12px", color:"#cbd5e1", textAlign:"right" }}>₹{fmt(u.it.grossAmount)}</td>
-                  <td style={{ padding:"10px 12px", color:"#22c55e", textAlign:"right", fontWeight:700 }}>₹{fmt(u.it.tdsAmount)}</td>
-                  <td style={{ padding:"10px 12px", textAlign:"center", color:"#cbd5e1" }}>{u.it.sectionCode}</td>
+                <tr key={`ui-${i}`} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)", borderBottom:"1px solid var(--ik-border)" }}>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text2)", fontWeight:600 }}>{u.it.deductorName}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text3)", fontFamily:"monospace", fontSize:11 }}>{u.it.deductorPan}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text3)" }}>{fmtDate(u.it.date)}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-text2)", textAlign:"right" }}>₹{fmt(u.it.grossAmount)}</td>
+                  <td style={{ padding:"10px 12px", color:"var(--ik-green)", textAlign:"right", fontWeight:700 }}>₹{fmt(u.it.tdsAmount)}</td>
+                  <td style={{ padding:"10px 12px", textAlign:"center", color:"var(--ik-text2)" }}>{u.it.sectionCode}</td>
                   <td style={{ padding:"10px 12px", textAlign:"center" }}>
-                    <span style={{ background:"#f59e0b33", color:"#f59e0b", padding:"3px 10px", borderRadius:4, fontSize:11, fontWeight:700 }}>
+                    <span style={{ background:"#f59e0b33", color:"var(--ik-amber)", padding:"3px 10px", borderRadius:4, fontSize:11, fontWeight:700 }}>
                       NOT IN BOOK
                     </span>
                   </td>
                 </tr>
               ))}
               {filteredUnmatchedIT.length === 0 && (
-                <tr><td colSpan={7} style={{ padding:24, textAlign:"center", color:"#64748b" }}>All IT entries are matched! ✓</td></tr>
+                <tr><td colSpan={7} style={{ padding:24, textAlign:"center", color:"var(--ik-muted)" }}>All IT entries are matched! ✓</td></tr>
               )}
             </tbody>
           </table>
@@ -830,7 +830,7 @@ const sideBySideRows = useMemo(() => {
       )}
 
       {itData.length === 0 && (
-        <div style={{ padding:40, textAlign:"center", color:"#64748b", background:"#151b2a", borderRadius:8, border:"1px solid #1e2a3a" }}>
+        <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-panel)", borderRadius:8, border:"1px solid var(--ik-border)" }}>
           <div style={{ fontSize:14, marginBottom:8 }}>No Income Tax data loaded yet.</div>
           <div style={{ fontSize:12 }}>Upload the CSV file from the Income Tax portal to begin reconciliation.</div>
         </div>
@@ -850,34 +850,34 @@ const sideBySideRows = useMemo(() => {
             </select>
           </div>
 
-          <div style={{ border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+          <div style={{ border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
             <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0, fontSize:12 }}>
               <thead>
-                <tr style={{ background:"#151b2a" }}>
-                  <th colSpan={5} style={{ padding:"8px 12px", textAlign:"center", color:"#38bdf8", borderBottom:"1px solid #1e2a3a", borderRight:"2px solid #f59e0b" }}>← BOOK (SALES WORKING)</th>
-                  <th colSpan={4} style={{ padding:"8px 12px", textAlign:"center", color:"#f59e0b", borderBottom:"1px solid #1e2a3a" }}>INCOME TAX PORTAL →</th>
+                <tr style={{ background:"var(--ik-panel)" }}>
+                  <th colSpan={5} style={{ padding:"8px 12px", textAlign:"center", color:"var(--ik-sky)", borderBottom:"1px solid var(--ik-border)", borderRight:"2px solid var(--ik-amber)" }}>← BOOK (SALES WORKING)</th>
+                  <th colSpan={4} style={{ padding:"8px 12px", textAlign:"center", color:"var(--ik-amber)", borderBottom:"1px solid var(--ik-border)" }}>INCOME TAX PORTAL →</th>
                 </tr>
-                <tr style={{ background:"#151b2a" }}>
-                  <th style={{ padding:"8px 10px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a", borderRight:"1px solid #1e2a3a", width:"12%" }}>Date</th>
-                  <th style={{ padding:"8px 10px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a", borderRight:"1px solid #1e2a3a", width:"10%" }}>Ref No</th>
-                  <th style={{ padding:"8px 10px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a", borderRight:"1px solid #1e2a3a", width:"18%" }}>Party</th>
-                  <th style={{ padding:"8px 10px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a", borderRight:"1px solid #1e2a3a", width:"12%" }}>Gross (TDS Base)</th>
-                  <th style={{ padding:"8px 10px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a", borderRight:"2px solid #f59e0b", width:"10%" }}>TDS</th>
-                  <th style={{ padding:"8px 10px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a", borderRight:"1px solid #1e2a3a", width:"12%" }}>Date</th>
-                  <th style={{ padding:"8px 10px", textAlign:"left", color:"#64748b", borderBottom:"1px solid #1e2a3a", borderRight:"1px solid #1e2a3a", width:"16%" }}>Deductor</th>
-                  <th style={{ padding:"8px 10px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a", borderRight:"1px solid #1e2a3a", width:"12%" }}>Gross Amt</th>
-                  <th style={{ padding:"8px 10px", textAlign:"right", color:"#64748b", borderBottom:"1px solid #1e2a3a", width:"10%" }}>TDS</th>
+                <tr style={{ background:"var(--ik-panel)" }}>
+                  <th style={{ padding:"8px 10px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", borderRight:"1px solid var(--ik-border)", width:"12%" }}>Date</th>
+                  <th style={{ padding:"8px 10px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", borderRight:"1px solid var(--ik-border)", width:"10%" }}>Ref No</th>
+                  <th style={{ padding:"8px 10px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", borderRight:"1px solid var(--ik-border)", width:"18%" }}>Party</th>
+                  <th style={{ padding:"8px 10px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", borderRight:"1px solid var(--ik-border)", width:"12%" }}>Gross (TDS Base)</th>
+                  <th style={{ padding:"8px 10px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", borderRight:"2px solid var(--ik-amber)", width:"10%" }}>TDS</th>
+                  <th style={{ padding:"8px 10px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", borderRight:"1px solid var(--ik-border)", width:"12%" }}>Date</th>
+                  <th style={{ padding:"8px 10px", textAlign:"left", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", borderRight:"1px solid var(--ik-border)", width:"16%" }}>Deductor</th>
+                  <th style={{ padding:"8px 10px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", borderRight:"1px solid var(--ik-border)", width:"12%" }}>Gross Amt</th>
+                  <th style={{ padding:"8px 10px", textAlign:"right", color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", width:"10%" }}>TDS</th>
                 </tr>
               </thead>
               <tbody>
                 {sideBySideRows.map((row, i) => (
-                  <tr key={`ss-${i}-${row.type}`} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a", borderBottom:"1px solid #1e2a3a" }}>
-                    <td style={{ padding:"8px 10px", color:"#38bdf8", borderRight:"1px solid #1e2a3a" }}>{row.book ? fmtDate(row.book.date) : ""}</td>
-                    <td style={{ padding:"8px 10px", color:"#cbd5e1", borderRight:"1px solid #1e2a3a" }}>{row.book ? row.book.refNo : <span style={{ color:"#64748b" }}>— no bill —</span>}</td>
-                    <td style={{ padding:"8px 10px", color:"#cbd5e1", borderRight:"1px solid #1e2a3a" }}>{row.book ? row.book.partyName : ""}</td>
-                    <td style={{ padding:"8px 10px", textAlign:"right", color:"#cbd5e1", borderRight:"1px solid #1e2a3a" }}>{row.book ? "₹" + fmt(row.book.grossAmt) : ""}</td>
-                    <td style={{ padding:"8px 10px", textAlign:"right", color:"#38bdf8", fontWeight:700, borderRight:"2px solid #f59e0b" }}>{row.book ? "₹" + fmt(row.book.tds) : ""}</td>
-                    <td style={{ padding:"8px 10px", color:"#f59e0b", borderRight:"1px solid #1e2a3a" }}>
+                  <tr key={`ss-${i}-${row.type}`} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)", borderBottom:"1px solid var(--ik-border)" }}>
+                    <td style={{ padding:"8px 10px", color:"var(--ik-sky)", borderRight:"1px solid var(--ik-border)" }}>{row.book ? fmtDate(row.book.date) : ""}</td>
+                    <td style={{ padding:"8px 10px", color:"var(--ik-text2)", borderRight:"1px solid var(--ik-border)" }}>{row.book ? row.book.refNo : <span style={{ color:"var(--ik-muted)" }}>— no bill —</span>}</td>
+                    <td style={{ padding:"8px 10px", color:"var(--ik-text2)", borderRight:"1px solid var(--ik-border)" }}>{row.book ? row.book.partyName : ""}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", color:"var(--ik-text2)", borderRight:"1px solid var(--ik-border)" }}>{row.book ? "₹" + fmt(row.book.grossAmt) : ""}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", color:"var(--ik-sky)", fontWeight:700, borderRight:"2px solid var(--ik-amber)" }}>{row.book ? "₹" + fmt(row.book.tds) : ""}</td>
+                    <td style={{ padding:"8px 10px", color:"var(--ik-amber)", borderRight:"1px solid var(--ik-border)" }}>
                       {row.it ? (
                         <>
                           {fmtDate(row.it.date)}
@@ -887,36 +887,36 @@ const sideBySideRows = useMemo(() => {
                             if (dBook && dIt && !isNaN(dBook) && !isNaN(dIt)) {
                               const diffDays = Math.round((dIt - dBook) / (1000 * 60 * 60 * 24));
                               const diffText = diffDays === 0 ? "same day" : diffDays > 0 ? `+${diffDays} days` : `${diffDays} days`;
-                              const diffColor = diffDays === 0 ? "#22c55e" : Math.abs(diffDays) <= 2 ? "#f59e0b" : "#ef4444";
+                              const diffColor = diffDays === 0 ? "var(--ik-green)" : Math.abs(diffDays) <= 2 ? "var(--ik-amber)" : "var(--ik-red)";
                               return <div style={{fontSize:10, color: diffColor, marginTop:2, fontWeight:600}}>{diffText}</div>;
                             }
                             return null;
                           })()}
                         </>
                       ) : (
-                        <span style={{ color:"#64748b" }}>— no entry —</span>
+                        <span style={{ color:"var(--ik-muted)" }}>— no entry —</span>
                       )}
                     </td>
-                    <td style={{ padding:"8px 10px", color:"#cbd5e1", borderRight:"1px solid #1e2a3a" }}>{row.it ? row.it.deductorName : ""}</td>
-                    <td style={{ padding:"8px 10px", textAlign:"right", color:"#cbd5e1", borderRight:"1px solid #1e2a3a" }}>{row.it ? "₹" + fmt(row.it.grossAmount) : ""}</td>
-                    <td style={{ padding:"8px 10px", textAlign:"right", color:"#f59e0b", fontWeight:700,
+                    <td style={{ padding:"8px 10px", color:"var(--ik-text2)", borderRight:"1px solid var(--ik-border)" }}>{row.it ? row.it.deductorName : ""}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", color:"var(--ik-text2)", borderRight:"1px solid var(--ik-border)" }}>{row.it ? "₹" + fmt(row.it.grossAmount) : ""}</td>
+                    <td style={{ padding:"8px 10px", textAlign:"right", color:"var(--ik-amber)", fontWeight:700,
                       background: row.tdsDiff === null ? "transparent" : Math.abs(row.tdsDiff) < 1 ? "#22c55e22" : Math.abs(row.tdsDiff) < 10 ? "#f59e0b22" : "#ef444422" }}>
                       {row.it ? "₹" + fmt(row.it.tdsAmount) : ""}
                       {row.tdsDiff !== null && Math.abs(row.tdsDiff) >= 1 && (
-                        <div style={{ fontSize:10, color: Math.abs(row.tdsDiff) < 10 ? "#f59e0b" : "#ef4444" }}>
+                        <div style={{ fontSize:10, color: Math.abs(row.tdsDiff) < 10 ? "var(--ik-amber)" : "var(--ik-red)" }}>
                           Δ {row.tdsDiff > 0 ? "+" : ""}{fmt(row.tdsDiff)}
                         </div>
                       )}
                     </td>
                   </tr>
                 ))}
-                <tr style={{ background:"#151b2a", borderTop:"2px solid #f59e0b" }}>
-                  <td colSpan={4} style={{ padding:"10px", fontWeight:700, color:"#38bdf8" }}>BOOK TOTAL</td>
-                  <td style={{ padding:"10px", textAlign:"right", fontWeight:800, color:"#38bdf8", borderRight:"2px solid #f59e0b" }}>
+                <tr style={{ background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)" }}>
+                  <td colSpan={4} style={{ padding:"10px", fontWeight:700, color:"var(--ik-sky)" }}>BOOK TOTAL</td>
+                  <td style={{ padding:"10px", textAlign:"right", fontWeight:800, color:"var(--ik-sky)", borderRight:"2px solid var(--ik-amber)" }}>
                     ₹{fmt(sideBySideRows.reduce((s, r) => s + (r.book?.tds || 0), 0))}
                   </td>
-                  <td colSpan={3} style={{ padding:"10px", fontWeight:700, color:"#f59e0b" }}>IT TOTAL</td>
-                  <td style={{ padding:"10px", textAlign:"right", fontWeight:800, color:"#f59e0b" }}>
+                  <td colSpan={3} style={{ padding:"10px", fontWeight:700, color:"var(--ik-amber)" }}>IT TOTAL</td>
+                  <td style={{ padding:"10px", textAlign:"right", fontWeight:800, color:"var(--ik-amber)" }}>
                     ₹{fmt(sideBySideRows.reduce((s, r) => s + (r.it?.tdsAmount || 0), 0))}
                   </td>
                 </tr>
@@ -1063,10 +1063,10 @@ const updateClaim = async (id, field, value) => {
   if (setExternalRules) setExternalRules(prev => (prev || []).map(c => c.partyName === updated.partyName ? updated : c));
 };
 
-  const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%", transition:"border-color .15s" };
-  const lbl = { fontSize:11, fontWeight:600, color:"#64748b", letterSpacing:"0.3px", display:"block", marginBottom:5 };
-  const sec = { background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:14, padding:"20px 22px", marginBottom:20 };
-  const stitle = { fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"#f59e0b", marginBottom:16 };
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%", transition:"border-color .15s" };
+  const lbl = { fontSize:11, fontWeight:600, color:"var(--ik-muted)", letterSpacing:"0.3px", display:"block", marginBottom:5 };
+  const sec = { background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:14, padding:"20px 22px", marginBottom:20 };
+  const stitle = { fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"var(--ik-amber)", marginBottom:16 };
 
   return (
     <div style={{ padding:"0" }}>
@@ -1076,9 +1076,9 @@ const updateClaim = async (id, field, value) => {
           marginBottom:20, 
           padding:"12px 16px", 
           background: saveStatus === 'saving' ? "#1a3a5a" : saveStatus === 'success' ? "#1a3a1a" : "#3a1a1a",
-          border: `1px solid ${saveStatus === 'saving' ? "#38bdf8" : saveStatus === 'success' ? "#22c55e" : "#ef4444"}`,
+          border: `1px solid ${saveStatus === 'saving' ? "var(--ik-sky)" : saveStatus === 'success' ? "var(--ik-green)" : "var(--ik-red)"}`,
           borderRadius:8, 
-          color: saveStatus === 'saving' ? "#38bdf8" : saveStatus === 'success' ? "#22c55e" : "#ef4444",
+          color: saveStatus === 'saving' ? "var(--ik-sky)" : saveStatus === 'success' ? "var(--ik-green)" : "var(--ik-red)",
           fontSize:12,
           fontWeight:600
         }}>
@@ -1144,15 +1144,15 @@ const updateClaim = async (id, field, value) => {
   </select>
 </div>        <button
           onClick={addClaim}
-          style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}
+          style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}
         >
           + Add Rule
         </button>
       </div>
 
    {/* Party Rules List */}
-<div style={{ background:"#151b2a", borderRadius:8, border:"1px solid #1e2a3a", overflow:"hidden" }}>
- <div style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr 1fr 1fr 1.2fr 1fr 1.6fr 110px", gap:4, padding:"16px", background:"#0f1117", fontWeight:600, fontSize:12, borderBottom:"1px solid #1e2a3a" }}>
+<div style={{ background:"var(--ik-panel)", borderRadius:8, border:"1px solid var(--ik-border)", overflow:"hidden" }}>
+ <div style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr 1fr 1fr 1.2fr 1fr 1.6fr 110px", gap:4, padding:"16px", background:"var(--ik-bg)", fontWeight:600, fontSize:12, borderBottom:"1px solid var(--ik-border)" }}>
   <div>Party Name</div>
   <div>Claim Rule</div>
   <div>CD Rule</div>
@@ -1163,12 +1163,12 @@ const updateClaim = async (id, field, value) => {
   <div>Action</div>
 </div>
         {claims.length === 0 ? (
-          <div style={{ padding:"20px", textAlign:"center", color:"#64748b" }}>No party rules defined yet</div>
+          <div style={{ padding:"20px", textAlign:"center", color:"var(--ik-muted)" }}>No party rules defined yet</div>
         ) : (
 claims.map((claim) => (
-  <div key={claim.id} style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr 1fr 1fr 1.2fr 1fr 1.6fr 110px", gap:4, padding:"12px 16px", borderBottom:"1px solid #1e2a3a", alignItems:"center", background:"#0f1117" }}>
+  <div key={claim.id} style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr 1fr 1fr 1.2fr 1fr 1.6fr 110px", gap:4, padding:"12px 16px", borderBottom:"1px solid var(--ik-border)", alignItems:"center", background:"var(--ik-bg)" }}>
     {/* Party Name */}
-    <div style={{ fontSize:12, color:"#cbd5e1" }}>{claim.partyName}</div>
+    <div style={{ fontSize:12, color:"var(--ik-text2)" }}>{claim.partyName}</div>
 
     {/* Claim Rule */}
     <div>
@@ -1241,7 +1241,7 @@ claims.map((claim) => (
         onBlur={(e) => {
           const parsed = parseBankChargeSlabs(e.target.value);
           if (parsed === null) {
-            e.target.style.borderColor = "#ef4444";
+            e.target.style.borderColor = "var(--ik-red)";
             setSaveStatus('error');
             setSaveMessage('❌ Bank charge slabs not saved. Use: 100000:5, 200000:14, 500000:24, above:47');
             return;
@@ -1257,7 +1257,7 @@ claims.map((claim) => (
     <div>
       <button
         onClick={() => deleteClaim(claim.id)}
-        style={{ background:"#ef4444", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:600, fontSize:11, cursor:"pointer", width:"100%" }}
+        style={{ background:"var(--ik-red)", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:600, fontSize:11, cursor:"pointer", width:"100%" }}
       >
         Delete
       </button>
@@ -1268,7 +1268,7 @@ claims.map((claim) => (
       </div>
 
       {/* Info */}
-      <div style={{ marginTop:20, background:"#151b2a", padding:"16px", borderRadius:8, border:"1px solid #1e2a3a", fontSize:12, color:"#64748b" }}>
+      <div style={{ marginTop:20, background:"var(--ik-panel)", padding:"16px", borderRadius:8, border:"1px solid var(--ik-border)", fontSize:12, color:"var(--ik-muted)" }}>
         <p style={{ marginBottom:8 }}><strong>Copy as-is:</strong> Sales Claim = Data Claim</p>
         <p style={{ marginBottom:8 }}><strong>Ratio:</strong> Sales Claim = Data Claim × (Sales Rate / Data Rate)</p>
         <p><strong>Total Rules:</strong> {claims.length} party rules saved</p>
@@ -1315,6 +1315,49 @@ function getFYStart(dateStr) {
   const [y, m] = dateStr.split('-').map(Number);
   const fyStartYear = m < 4 ? y - 1 : y;
   return `${fyStartYear}-04-01`; // string, not Date
+}
+
+// ── THEME (dark / light) ─────────────────────────────────────────────
+// Neutral colours + status colours are CSS variables; the ☀️/🌙 button in the top bar switches them.
+// Choice is remembered per browser. Dark is the default.
+const IK_THEME_CSS = `
+:root{
+  --ik-bg:#0f1117; --ik-bg2:#0f1420; --ik-panel:#151b2a; --ik-panel2:#1a2236; --ik-panel3:#1e293b;
+  --ik-border:#1e2a3a; --ik-border2:#2a3a50; --ik-line:#334155;
+  --ik-text0:#f1f5f9; --ik-text1:#e2e8f0; --ik-text2:#cbd5e1; --ik-text3:#94a3b8;
+  --ik-green:#22c55e; --ik-red:#ef4444; --ik-amber:#f59e0b;
+  --ik-muted:#64748b; --ik-sky:#38bdf8; --ik-blue:#3b82f6; --ik-blue2:#0284c7;
+  color-scheme:dark;
+}
+:root[data-ik-theme="light"]{
+  --ik-bg:#dde2e8; --ik-bg2:#d6dce3; --ik-panel:#eef1f4; --ik-panel2:#e6eaef; --ik-panel3:#dce1e8;
+  --ik-border:#c8cfd9; --ik-border2:#b3bdca; --ik-line:#bcc5d1;
+  --ik-text0:#0a0f1a; --ik-text1:#0f1623; --ik-text2:#18202d; --ik-text3:#2f3846;
+  --ik-green:#2f6b4c; --ik-red:#a1352f; --ik-amber:#8f5b14;
+  --ik-muted:#414b59; --ik-sky:#2b6a86; --ik-blue:#2c4a74; --ik-blue2:#2c4a74;
+  --ik-primary:#24405f;
+  color-scheme:light;
+}
+/* Light mode: crisper text — slightly heavier weight and sharper rendering */
+:root[data-ik-theme="light"] body{ font-weight:500; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; text-rendering:optimizeLegibility; }
+:root[data-ik-theme="light"] input, :root[data-ik-theme="light"] select, :root[data-ik-theme="light"] textarea{ font-weight:500; }
+/* Light mode: calm, matte buttons — no gradients or glow */
+:root[data-ik-theme="light"] button{ box-shadow:0 1px 2px rgba(15,23,42,.10) !important; text-shadow:none !important; }
+:root[data-ik-theme="light"] button[style*="gradient"]{ background:var(--ik-primary) !important; color:#eef1f4 !important; border-color:var(--ik-primary) !important; }
+:root[data-ik-theme="light"] button:not(:disabled):hover{ filter:brightness(0.94); }
+body{ background:var(--ik-bg); }
+`;
+function ikReadTheme() {
+  try { return localStorage.getItem("ik-theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
+}
+if (typeof document !== "undefined") {
+  if (!document.getElementById("ik-theme-css")) {
+    const el = document.createElement("style");
+    el.id = "ik-theme-css";
+    el.textContent = IK_THEME_CSS;
+    document.head.appendChild(el);
+  }
+  document.documentElement.dataset.ikTheme = ikReadTheme();   // set before first paint → no flash
 }
 
 // Parties ticked "TDS Exempt" in Manage Parties. Kept in step with partyPans by App on every render.
@@ -1786,7 +1829,7 @@ const WORKING_TABLE_COMPONENTS = {
   ),
   TableRow: ({ style, ...props }) => {
     const i = props["data-index"];
-    return <tr {...props} style={{ ...style, borderBottom: "1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+    return <tr {...props} style={{ ...style, borderBottom: "1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
   },
 };
 
@@ -1840,10 +1883,10 @@ const WORKING_TABLE_COMPONENTS = {
     if (auto === null) return false;
     return Math.abs(parseFloat(record.tdsReceived) - auto) < 0.01;
   };
-  const editStyle = { width:"100%", padding:"2px 4px", background:"#1a2236", border:"1px solid #1e2a3a", borderRadius:3, color:"#cbd5e1", fontSize:10 };
-  const tdEdit = { padding:"3px 3px", borderRight:"1px solid #1e2a3a" };
-  const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
-  const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
+  const editStyle = { width:"100%", padding:"2px 4px", background:"var(--ik-panel2)", border:"1px solid var(--ik-border)", borderRadius:3, color:"var(--ik-text2)", fontSize:10 };
+  const tdEdit = { padding:"3px 3px", borderRight:"1px solid var(--ik-border)" };
+  const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
+  const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
 
   return (
     <>
@@ -2069,7 +2112,7 @@ const WORKING_TABLE_COMPONENTS = {
     style={editStyle} />
 </td>
       <td style={tdR}>₹{calculated.pendingAmt}</td>
-      <td style={{ padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap" }}>{calculated.days}</td>
+      <td style={{ padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap" }}>{calculated.days}</td>
           
 <td style={{ padding:"3px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
   {(() => {
@@ -2120,7 +2163,7 @@ const WORKING_TABLE_COMPONENTS = {
 }}
         title={`Pending mismatch: ₹${pending.toFixed(2)}. Click to absorb into claim.`}
         style={{
-          background: pending > 0 ? "#f59e0b" : "#10b981",
+          background: pending > 0 ? "var(--ik-amber)" : "#10b981",
           border: "none",
           borderRadius: 4,
           padding: "4px 8px",
@@ -2144,11 +2187,11 @@ const DataTableRow = React.memo(function DataTableRow({ rec, visibleKeys, fmt, f
     <>
       {visibleKeys.map(k => (
         k === "_bankLinked" ? (
-          <td key={k} style={{ padding:"6px 6px", fontWeight:700, color: getLinkedBankStatus(rec.refNo).includes("✓") ? "#22c55e" : "#ef4444", textAlign:"center", whiteSpace:"nowrap" }}>
+          <td key={k} style={{ padding:"6px 6px", fontWeight:700, color: getLinkedBankStatus(rec.refNo).includes("✓") ? "var(--ik-green)" : "var(--ik-red)", textAlign:"center", whiteSpace:"nowrap" }}>
             {getLinkedBankStatus(rec.refNo)}
           </td>
         ) : (
-          <td key={k} style={{ padding:"6px 6px", color:"#cbd5e1", textAlign: k.includes("Qty") || k.includes("Rate") || k.includes("Amt") || k.includes("Balance") || k.includes("TDS") ? "right" : "left", whiteSpace:"nowrap" }}>
+          <td key={k} style={{ padding:"6px 6px", color:"var(--ik-text2)", textAlign: k.includes("Qty") || k.includes("Rate") || k.includes("Amt") || k.includes("Balance") || k.includes("TDS") ? "right" : "left", whiteSpace:"nowrap" }}>
             {(() => {
               // SPOT bill: shortage and claim are not deducted → show them blank
               const noDeduct = rec.isSpot || rec.isAdat;
@@ -2167,7 +2210,7 @@ const DataTableRow = React.memo(function DataTableRow({ rec, visibleKeys, fmt, f
                 return fmtDate(val);
               }
               if (k === "refNo" && noDeduct) {
-                return <>{val}<span title="No shortage / claim deduction" style={{ marginLeft:5, fontSize:8, fontWeight:800, color:"#f59e0b", border:"1px solid #f59e0b", borderRadius:3, padding:"0 3px" }}>{rec.isAdat ? "ADAT" : "SPOT"}</span></>;
+                return <>{val}<span title="No shortage / claim deduction" style={{ marginLeft:5, fontSize:8, fontWeight:800, color:"var(--ik-amber)", border:"1px solid var(--ik-amber)", borderRadius:3, padding:"0 3px" }}>{rec.isAdat ? "ADAT" : "SPOT"}</span></>;
               }
               return val || "";
             })()}
@@ -2185,10 +2228,10 @@ const PmtTableRow = React.memo(function PmtTableRow({ rec, visibleKeys, fmt, fmt
       {visibleKeys.map(k => (
         <td key={k} style={{
           padding:"6px 6px",
-          color:"#cbd5e1",
+          color:"var(--ik-text2)",
           textAlign: k.includes("Amt") || k.includes("Balance") ? "right" : "left",
           whiteSpace:"nowrap",
-          borderRight:"1px solid #1e2a3a"
+          borderRight:"1px solid var(--ik-border)"
         }}>
           {k.includes("Amt") || k.includes("Balance")
             ? "₹ " + (k === "_balance" ? "0" : fmt(rec[k]))
@@ -2224,13 +2267,13 @@ const FLASH_TABLE_COMPONENTS = {
   ),
   TableRow: ({ style, ...props }) => {
     const i = props["data-index"];
-    return <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+    return <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
   },
 };
 
 const FlashTableRow = React.memo(function FlashTableRow({ rec }) {
-  const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
-  const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
+  const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
+  const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
   return (
     <>
       <td style={tdL}>{rec.refNo}</td>
@@ -2248,8 +2291,8 @@ const FlashTableRow = React.memo(function FlashTableRow({ rec }) {
 });
 
 const ReconcileAddRow = React.memo(function ReconcileAddRow({ rec, onAdd }) {
-  const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
-  const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
+  const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   return (
     <>
       <td style={tdL}>{rec.refNo}</td>
@@ -2260,7 +2303,7 @@ const ReconcileAddRow = React.memo(function ReconcileAddRow({ rec, onAdd }) {
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
         <button
           onClick={() => onAdd(rec)}
-          style={{ background:"#22c55e", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}
+          style={{ background:"var(--ik-green)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}
         >
           ➕ Add
         </button>
@@ -2270,8 +2313,8 @@ const ReconcileAddRow = React.memo(function ReconcileAddRow({ rec, onAdd }) {
 });
 
 const ReconcileRemoveRow = React.memo(function ReconcileRemoveRow({ rec, onRemove }) {
-  const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
-  const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
+  const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   return (
     <>
       <td style={tdL}>{rec.refNo}</td>
@@ -2282,7 +2325,7 @@ const ReconcileRemoveRow = React.memo(function ReconcileRemoveRow({ rec, onRemov
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
         <button
           onClick={() => onRemove(rec)}
-          style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}
+          style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}
         >
           ❌ Remove
         </button>
@@ -2310,14 +2353,14 @@ const RECONCILE_SIMPLE_COMPONENTS = {
   ),
   TableRow: ({ style, ...props }) => {
     const i = props["data-index"];
-    return <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+    return <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
   },
 };
 
 const RECONCILE_SIMPLE_HEADER = (
-  <tr style={{ background:"#151b2a" }}>
+  <tr style={{ background:"var(--ik-panel)" }}>
     {RECONCILE_SIMPLE_COLS.map((c, i) => (
-      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < RECONCILE_SIMPLE_COLS.length - 1 ? "1px solid #1e2a3a" : "none" }}>
+      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < RECONCILE_SIMPLE_COLS.length - 1 ? "1px solid var(--ik-border)" : "none" }}>
         {c.label}
       </th>
     ))}
@@ -2373,36 +2416,36 @@ function makeTableComponents(width) {
     ),
     TableRow: ({ style, ...props }) => {
       const i = props["data-index"];
-      return <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+      return <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
     },
   };
 }
 
 const PsExactRow = React.memo(function PsExactRow({ item, onLink }) {
-  const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
-  const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
-  const tdG = { padding:"6px 6px", color:"#22c55e", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
-  const tdGR = { padding:"6px 6px", color:"#22c55e", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
+  const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
+  const tdG = { padding:"6px 6px", color:"var(--ik-green)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
+  const tdGR = { padding:"6px 6px", color:"var(--ik-green)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   return (
     <>
       <td style={{ ...tdL, fontWeight:600 }}>{item.purchase.refNo}</td>
       <td style={tdL}>{item.purchase.deliveryAt}</td>
       <td style={tdR}>{item.purchase.receiveQty || "-"}</td>
       <td style={tdR}>₹{item.purchase.rate || "-"}</td>
-      <td style={{ ...tdR, borderRight:"2px solid #1e2a3a", fontWeight:600 }}>₹{item.purchase.qualityClaim || "-"}</td>
+      <td style={{ ...tdR, borderRight:"2px solid var(--ik-border)", fontWeight:600 }}>₹{item.purchase.qualityClaim || "-"}</td>
       <td style={{ ...tdG, fontWeight:600 }}>{item.sales.refNo}</td>
       <td style={tdG}>{item.sales.partyName}</td>
       <td style={tdGR}>{item.sales.qty || "-"}</td>
       <td style={tdGR}>₹{item.sales.rate || "-"}</td>
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
-        <button onClick={() => onLink(item.purchase.refNo)} style={{ background:"#22c55e", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>✓ Link</button>
+        <button onClick={() => onLink(item.purchase.refNo)} style={{ background:"var(--ik-green)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>✓ Link</button>
       </td>
     </>
   );
 });
 
 const PsMismatchRow = React.memo(function PsMismatchRow({ item, onUpdate }) {
-  const tdY = { padding:"6px 6px", color:"#f59e0b", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const tdY = { padding:"6px 6px", color:"var(--ik-amber)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   return (
     <>
       <td style={{ ...tdY, fontWeight:600 }}>{item.purchase.refNo}</td>
@@ -2410,15 +2453,15 @@ const PsMismatchRow = React.memo(function PsMismatchRow({ item, onUpdate }) {
       <td style={{ ...tdY, background:"#f5950b22" }}>{item.sales.partyName}</td>
       <td style={{ ...tdY, textAlign:"right", fontWeight:600 }}>₹{item.purchase.qualityClaim || "-"}</td>
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
-        <button onClick={() => onUpdate(item.purchase.refNo, item.sales.partyName)} style={{ background:"#3b82f6", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>🔄 Update</button>
+        <button onClick={() => onUpdate(item.purchase.refNo, item.sales.partyName)} style={{ background:"var(--ik-blue)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>🔄 Update</button>
       </td>
     </>
   );
 });
 
 const PsOrphanPurchaseRow = React.memo(function PsOrphanPurchaseRow({ rec }) {
-  const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
-  const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
+  const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   return (
     <>
       <td style={{ ...tdL, fontWeight:600 }}>{rec.refNo}</td>
@@ -2430,8 +2473,8 @@ const PsOrphanPurchaseRow = React.memo(function PsOrphanPurchaseRow({ rec }) {
 });
 
 const PsOrphanSalesRow = React.memo(function PsOrphanSalesRow({ rec, onIgnore }) {
-  const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
-  const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
+  const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   const netAmt = calculateSalesFields(rec).netAmt;
   return (
     <>
@@ -2440,21 +2483,21 @@ const PsOrphanSalesRow = React.memo(function PsOrphanSalesRow({ rec, onIgnore })
       <td style={tdR}>{rec.qty || "-"}</td>
       <td style={tdR}>₹{netAmt.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
-        <button onClick={() => onIgnore(rec.partyName)} style={{ background:"#64748b", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>🙈 Ignore</button>
+        <button onClick={() => onIgnore(rec.partyName)} style={{ background:"var(--ik-muted)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>🙈 Ignore</button>
       </td>
     </>
   );
 });
 
 const PsIgnoredRow = React.memo(function PsIgnoredRow({ party, count, onRemove }) {
-  const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", fontWeight:600 };
-  const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", fontWeight:600 };
+  const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   return (
     <>
       <td style={tdL}>{party}</td>
       <td style={tdR}>{count} entries</td>
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
-        <button onClick={() => onRemove(party)} style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>Remove</button>
+        <button onClick={() => onRemove(party)} style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>Remove</button>
       </td>
     </>
   );
@@ -2546,17 +2589,17 @@ function getVisibleSalesCols(rows) {
 
 const BankTransRow = React.memo(function BankTransRow({ trans, isSelected, reconcileMode, onSelect }) {
   const amount = reconcileMode === "pmt" ? trans.withdrawalAmt : trans.depositAmt;
- const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
-const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
+ const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
+const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
   return (
     <>
       <td style={tdL}>{trans.date}</td>
      <td style={{ ...tdL, overflow:"hidden", textOverflow:"ellipsis" }}>{trans.narration}</td>
       <td style={{ ...tdL, fontWeight:600 }}>{trans.chqRef}</td>
       <td style={tdR}>₹{amount ? amount.toLocaleString() : "-"}</td>
-     <td style={{ ...tdL, color: trans.linkedRefNo ? "#22c55e" : "#ef4444", fontWeight:700 }}>
+     <td style={{ ...tdL, color: trans.linkedRefNo ? "var(--ik-green)" : "var(--ik-red)", fontWeight:700 }}>
         {trans.linkedRefNo
-          ? <>✓ {trans.linkedRefNo}{trans.linkedFy ? <span style={{ color:"#64748b", fontWeight:600, fontSize:9, marginLeft:4 }}>({trans.linkedFy})</span> : ""}</>
+          ? <>✓ {trans.linkedRefNo}{trans.linkedFy ? <span style={{ color:"var(--ik-muted)", fontWeight:600, fontSize:9, marginLeft:4 }}>({trans.linkedFy})</span> : ""}</>
           : "-"}
       </td>
       <td style={tdL}>{trans.partyName || "-"}</td>
@@ -2580,14 +2623,14 @@ function makeBankMainComponents(narrationWidth, chqRefWidth, refNoWidth) {
     ),
     TableRow: ({ style, ...props }) => {
       const i = props["data-index"];
-      return <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+      return <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
     },
   };
 }
 const BankMainRow = React.memo(function BankMainRow({ item, bankTab, narrationWidth, onLink, onUnlink }) {
   if (item.type === "separator") {
     return (
-      <td colSpan={12} style={{ padding:"6px 10px", background:"#1a2236", borderTop:"2px solid #f59e0b", borderBottom:"2px solid #f59e0b", color:"#f59e0b", fontWeight:800, fontSize:11, letterSpacing:"1px", textAlign:"center" }}>
+      <td colSpan={12} style={{ padding:"6px 10px", background:"var(--ik-panel2)", borderTop:"2px solid var(--ik-amber)", borderBottom:"2px solid var(--ik-amber)", color:"var(--ik-amber)", fontWeight:800, fontSize:11, letterSpacing:"1px", textAlign:"center" }}>
         ◄ FINANCIAL YEAR {item.fy} ►
       </td>
     );
@@ -2595,7 +2638,7 @@ const BankMainRow = React.memo(function BankMainRow({ item, bankTab, narrationWi
 
   const trans = item.trans;
   const { calculatedCB, isValid } = item;
-  const tdBase = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
+  const tdBase = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
 
   return (
     <>
@@ -2606,21 +2649,21 @@ const BankMainRow = React.memo(function BankMainRow({ item, bankTab, narrationWi
       <td style={{ ...tdBase, textAlign:"right" }}>₹{trans.withdrawalAmt ? trans.withdrawalAmt.toLocaleString() : "-"}</td>
       <td style={{ ...tdBase, textAlign:"right" }}>₹{trans.depositAmt ? trans.depositAmt.toLocaleString() : "-"}</td>
       <td style={{ ...tdBase, textAlign:"right" }}>₹{trans.closingBalance ? trans.closingBalance.toLocaleString() : "-"}</td>
-<td style={{ ...tdBase, textAlign:"right", color: isValid ? "#22c55e" : "#ef4444", fontWeight:700 }}>₹{calculatedCB ? calculatedCB.toLocaleString() : "-"}</td>
+<td style={{ ...tdBase, textAlign:"right", color: isValid ? "var(--ik-green)" : "var(--ik-red)", fontWeight:700 }}>₹{calculatedCB ? calculatedCB.toLocaleString() : "-"}</td>
       <td style={{ ...tdBase, textAlign:"center" }}>
-        <span style={{ color: isValid ? "#22c55e" : "#ef4444", fontWeight:700 }}>{isValid ? "✓" : "✗"}</span>
+        <span style={{ color: isValid ? "var(--ik-green)" : "var(--ik-red)", fontWeight:700 }}>{isValid ? "✓" : "✗"}</span>
       </td>
-      <td style={{ ...tdBase, textAlign:"center", color: trans.linkedRefNo ? "#22c55e" : "#ef4444", fontWeight:700 }}>
+      <td style={{ ...tdBase, textAlign:"center", color: trans.linkedRefNo ? "var(--ik-green)" : "var(--ik-red)", fontWeight:700 }}>
         {trans.linkedRefNo
-          ? <>✓ {trans.linkedRefNo}{trans.linkedFy ? <span style={{ color:"#64748b", fontWeight:600, fontSize:9, marginLeft:4 }}>({trans.linkedFy})</span> : ""}</>
+          ? <>✓ {trans.linkedRefNo}{trans.linkedFy ? <span style={{ color:"var(--ik-muted)", fontWeight:600, fontSize:9, marginLeft:4 }}>({trans.linkedFy})</span> : ""}</>
           : "-"}
       </td>
       <td style={tdBase}>{trans.partyName || "-"}</td>
       <td style={{ ...tdBase, textAlign:"center" }}>
         {trans.linkedRefNo ? (
-          <button onClick={() => onUnlink(trans)} style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Unlink</button>
+          <button onClick={() => onUnlink(trans)} style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Unlink</button>
         ) : (
-          <button onClick={() => onLink(trans)} style={{ background:"#38bdf8", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Link</button>
+          <button onClick={() => onLink(trans)} style={{ background:"var(--ik-sky)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Link</button>
         )}
       </td>
     </>
@@ -2628,10 +2671,10 @@ const BankMainRow = React.memo(function BankMainRow({ item, bankTab, narrationWi
 });
 
 const PmtRightRow = React.memo(function PmtRightRow({ rec, linkedSlots, fmt, fmtDate, onLink, onUnlink }) {
-  const sl = (n) => ({ padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", background: linkedSlots.includes(n) ? "#22c55e33" : "transparent" });
+  const sl = (n) => ({ padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", background: linkedSlots.includes(n) ? "#22c55e33" : "transparent" });
   const slR = (n) => ({ ...sl(n), textAlign:"right" });
- const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
-const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
+ const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
+const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
   return (
     <>
       <td style={tdL}>{rec.refNo}</td>
@@ -2651,9 +2694,9 @@ const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:
       <td style={tdR}>₹ {fmt(rec._balance)}</td>
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
         <div style={{ display:"flex", gap:4, justifyContent:"center" }}>
-          <button onClick={() => onLink(rec)} style={{ background:"#38bdf8", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Link</button>
+          <button onClick={() => onLink(rec)} style={{ background:"var(--ik-sky)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Link</button>
           {((parseFloat(rec.bankAmt1) || 0) > 0 || (parseFloat(rec.bankAmt2) || 0) > 0 || (parseFloat(rec.bankAmt3) || 0) > 0) && (
-            <button onClick={() => onUnlink(rec)} style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Unlink</button>
+            <button onClick={() => onUnlink(rec)} style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Unlink</button>
           )}
         </div>
       </td>
@@ -2662,12 +2705,12 @@ const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:
 });
 
 const SalesRightRow = React.memo(function SalesRightRow({ rec, cols = SALES_RIGHT_COLS, onLink, onUnlink }) {
-const tdL = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
-const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
+const tdL = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
+const tdR = { padding:"6px 6px", color:"var(--ik-text2)", textAlign:"right", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
   const fmtD = (d) => { if (!d) return "-"; const p = d.split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
   const calculated = calculateSalesFields(rec);
   const balance = calculated.netAmt - (rec.bankPmt1 + rec.bankPmt2 + rec.bankPmt3) - calculated.bankCharges;
-  const pmtCell = (id) => <td style={{ ...tdL, color: id ? "#22c55e" : "#ef4444", fontWeight:600 }}>{id || "-"}</td>;
+  const pmtCell = (id) => <td style={{ ...tdL, color: id ? "var(--ik-green)" : "var(--ik-red)", fontWeight:600 }}>{id || "-"}</td>;
   // one cell per column label — only the visible ones are rendered
   const cells = {
     "Ref No":     <td style={tdL}>{rec.refNo}</td>,
@@ -2691,9 +2734,9 @@ const tdR = { padding:"6px 6px", color:"#cbd5e1", textAlign:"right", whiteSpace:
       {cols.filter(c => c.label !== "Action").map(c => <React.Fragment key={c.label}>{cells[c.label]}</React.Fragment>)}
       <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
         <div style={{ display:"flex", gap:4, justifyContent:"center" }}>
-          <button onClick={() => onLink(rec)} style={{ background:"#38bdf8", border:"none", borderRadius:4, padding:"4px 6px", color:"#fff", fontWeight:700, fontSize:9, cursor:"pointer" }}>Link</button>
+          <button onClick={() => onLink(rec)} style={{ background:"var(--ik-sky)", border:"none", borderRadius:4, padding:"4px 6px", color:"#fff", fontWeight:700, fontSize:9, cursor:"pointer" }}>Link</button>
           {(rec.pmtId1 || rec.pmtId2 || rec.pmtId3) && (
-            <button onClick={() => onUnlink(rec)} style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"4px 6px", color:"#fff", fontWeight:700, fontSize:9, cursor:"pointer" }}>Unlink</button>
+            <button onClick={() => onUnlink(rec)} style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 6px", color:"#fff", fontWeight:700, fontSize:9, cursor:"pointer" }}>Unlink</button>
           )}
         </div>
       </td>
@@ -2734,7 +2777,7 @@ const SalesSummaryRow = React.memo(function SalesSummaryRow({ rec, cols }) {
   const calc = calculateSalesFields(rec);
   const money = (v) => (v === 0 || v === "" || v == null) ? "" : "₹" + Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const fmtIso = (d) => { if (!d) return ""; const p = String(d).split('-'); return (p.length === 3 && p[0].length === 4) ? `${p[2]}-${p[1]}-${p[0]}` : d; };
-  const base = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", overflow:"hidden", textOverflow:"ellipsis" };
+  const base = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", overflow:"hidden", textOverflow:"ellipsis" };
   return (
     <>
       {cols.map(col => {
@@ -2834,17 +2877,17 @@ function AutoComplete({ name, value, onChange, options, placeholder, style }) {
         autoComplete="off"
       />
       {open && filtered.list.length > 0 && (
-        <div style={{ position:"absolute", top:"100%", left:0, right:0, background:"#1a2236", border:"1px solid #2a3a50", borderRadius:8, zIndex:1000, maxHeight:200, overflowY:"auto", boxShadow:"0 8px 24px rgba(0,0,0,.5)" }}>
+        <div style={{ position:"absolute", top:"100%", left:0, right:0, background:"var(--ik-panel2)", border:"1px solid var(--ik-border2)", borderRadius:8, zIndex:1000, maxHeight:200, overflowY:"auto", boxShadow:"0 8px 24px rgba(0,0,0,.5)" }}>
           {filtered.list.map(o => (
             <div key={o} onMouseDown={() => pick(o)}
-              style={{ padding:"9px 14px", cursor:"pointer", fontSize:13, color:"#cbd5e1", borderBottom:"1px solid #0f1117" }}
-              onMouseEnter={e => e.target.style.background="#2a3a50"}
+              style={{ padding:"9px 14px", cursor:"pointer", fontSize:13, color:"var(--ik-text2)", borderBottom:"1px solid var(--ik-bg)" }}
+              onMouseEnter={e => e.target.style.background="var(--ik-border2)"}
               onMouseLeave={e => e.target.style.background="transparent"}>
               {o}
             </div>
           ))}
           {filtered.hidden > 0 && (
-            <div style={{ padding:"8px 14px", fontSize:11, color:"#64748b", textAlign:"center", background:"#151b2a" }}>
+            <div style={{ padding:"8px 14px", fontSize:11, color:"var(--ik-muted)", textAlign:"center", background:"var(--ik-panel)" }}>
               +{filtered.hidden} more — keep typing to narrow down
             </div>
           )}
@@ -3164,19 +3207,19 @@ function HisabPana({ records, calcAll, fmt }) {
 
   const thin = "1px solid #000";
   const hair = "1px solid #aaa";
-  const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:200 };
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:200 };
 
   return (
     <div>
       <div className="hisab-controls" style={{ display:"flex", gap:12, marginBottom:28, alignItems:"center" }}>
         <input value={hisabRef} onChange={e => setHisabRef(e.target.value)} onKeyDown={e => e.key==="Enter" && loadHisab()}
           placeholder="Enter Ref No..." style={inp} />
-        <button onClick={loadHisab} style={{ background:"linear-gradient(135deg,#f59e0b,#ef4444)", border:"none", borderRadius:8, padding:"10px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}>Load</button>
+        <button onClick={loadHisab} style={{ background:"linear-gradient(135deg,var(--ik-amber),var(--ik-red))", border:"none", borderRadius:8, padding:"10px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}>Load</button>
         <button onClick={() => loadAtIndex(currentIndex - 1)} disabled={currentIndex <= 0}
-          style={{ background: currentIndex <= 0 ? "#1e2a3a" : "#334155", border:"1px solid #2a3a50", borderRadius:8, padding:"10px 16px", color:"#fff", fontWeight:700, fontSize:14, cursor: currentIndex <= 0 ? "not-allowed" : "pointer" }}>◀</button>
+          style={{ background: currentIndex <= 0 ? "var(--ik-border)" : "var(--ik-line)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 16px", color:"var(--ik-text0)", fontWeight:700, fontSize:14, cursor: currentIndex <= 0 ? "not-allowed" : "pointer" }}>◀</button>
         <button onClick={() => loadAtIndex(currentIndex + 1)} disabled={currentIndex === -1 || currentIndex >= sortedRecords.length - 1}
-          style={{ background: (currentIndex === -1 || currentIndex >= sortedRecords.length - 1) ? "#1e2a3a" : "#334155", border:"1px solid #2a3a50", borderRadius:8, padding:"10px 16px", color:"#fff", fontWeight:700, fontSize:14, cursor: (currentIndex === -1 || currentIndex >= sortedRecords.length - 1) ? "not-allowed" : "pointer" }}>▶</button>
-       {hisabRec && <button onClick={() => window.print()} style={{ background:"#1e2a3a", border:"1px solid #2a3a50", borderRadius:8, padding:"10px 24px", color:"#38bdf8", fontWeight:700, fontSize:14, cursor:"pointer" }}>🖨 Print</button>}
+          style={{ background: (currentIndex === -1 || currentIndex >= sortedRecords.length - 1) ? "var(--ik-border)" : "var(--ik-line)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 16px", color:"var(--ik-text0)", fontWeight:700, fontSize:14, cursor: (currentIndex === -1 || currentIndex >= sortedRecords.length - 1) ? "not-allowed" : "pointer" }}>▶</button>
+       {hisabRec && <button onClick={() => window.print()} style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 24px", color:"var(--ik-sky)", fontWeight:700, fontSize:14, cursor:"pointer" }}>🖨 Print</button>}
         {hisabRec && <button onClick={() => {
           const clean = (s) => String(s || "").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ");
           const parts = [hisabRec.refNo, hisabRec.billNo, hisabRec.partyName, hisabRec.brokerName]
@@ -3187,31 +3230,31 @@ function HisabPana({ records, calcAll, fmt }) {
           const restore = () => { document.title = prevTitle; window.removeEventListener("afterprint", restore); };
           window.addEventListener("afterprint", restore);
           window.print();
-        }} style={{ background:"#1e2a3a", border:"1px solid #2a3a50", borderRadius:8, padding:"10px 24px", color:"#22c55e", fontWeight:700, fontSize:14, cursor:"pointer" }}>📄 Save PDF</button>}
-        {hisabErr && <span style={{ color:"#ef4444", fontWeight:600 }}>{hisabErr}</span>}
-        {hisabRec && <span style={{ color:"#64748b", fontSize:12 }}>{currentIndex + 1} / {sortedRecords.length}</span>}
+        }} style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 24px", color:"var(--ik-green)", fontWeight:700, fontSize:14, cursor:"pointer" }}>📄 Save PDF</button>}
+        {hisabErr && <span style={{ color:"var(--ik-red)", fontWeight:600 }}>{hisabErr}</span>}
+        {hisabRec && <span style={{ color:"var(--ik-muted)", fontSize:12 }}>{currentIndex + 1} / {sortedRecords.length}</span>}
       </div>
 
       {hisabRec && (
         <div>
           {/* Linked refs banner — clickable to jump to each */}
           {linkedCluster.length > 1 && (
-            <div style={{ marginBottom:16, padding:"10px 14px", background:"#151b2a", border:"1px solid #f59e0b", borderRadius:8, display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
-              <span style={{ fontSize:12, color:"#f59e0b", fontWeight:700 }}>🔗 Linked bills:</span>
+            <div style={{ marginBottom:16, padding:"10px 14px", background:"var(--ik-panel)", border:"1px solid var(--ik-amber)", borderRadius:8, display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
+              <span style={{ fontSize:12, color:"var(--ik-amber)", fontWeight:700 }}>🔗 Linked bills:</span>
               {linkedCluster.map(r => (
                 <button
                   key={r.refNo}
                   onClick={() => { setHisabRec(r); setHisabRef(r.refNo); setHisabErr(""); }}
                   style={{
                     padding:"5px 12px", borderRadius:6, border:"none", fontSize:12, fontWeight:700, cursor:"pointer",
-                    background: r.refNo === hisabRec.refNo ? "#f59e0b" : "#1e2a3a",
-                    color: r.refNo === hisabRec.refNo ? "#0f1117" : "#94a3b8"
+                    background: r.refNo === hisabRec.refNo ? "var(--ik-amber)" : "var(--ik-border)",
+                    color: r.refNo === hisabRec.refNo ? "var(--ik-bg)" : "var(--ik-text3)"
                   }}
                 >
                   {r.refNo}
                 </button>
               ))}
-              <span style={{ fontSize:11, color:"#64748b", marginLeft:4 }}>(all print together)</span>
+              <span style={{ fontSize:11, color:"var(--ik-muted)", marginLeft:4 }}>(all print together)</span>
             </div>
           )}
 
@@ -3307,11 +3350,11 @@ const fyStartYear = parseInt((activeFY || "2026-27").split("-")[0], 10); // e.g.
   const grandTotalTDS = monthBills.reduce((s, r) => s + (parseFloat(r._tds) || 0), 0);
   const monthLabel = FY_MONTHS.find(fm => `${fm.y}-${fm.m}` === selectedMonth)?.label || "";
 
-  const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", maxWidth:220 };
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", maxWidth:220 };
   const fmtDate = (d) => d ? d.split("-").reverse().join("-") : "";
-  const th = { padding:"10px 12px", textAlign:"left", color:"#64748b", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const th = { padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   const thR = { ...th, textAlign:"right" };
-  const td = { padding:"8px 12px", color:"#cbd5e1", fontSize:12, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const td = { padding:"8px 12px", color:"var(--ik-text2)", fontSize:12, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   const tdR = { ...td, textAlign:"right" };
 
   const printTable = () => {
@@ -3389,13 +3432,13 @@ const fyStartYear = parseInt((activeFY || "2026-27").split("-")[0], 10); // e.g.
   
   const PanText = ({ party }) => {
     const { pan, verified } = panInfoFor(party);
-    if (!pan) return <span style={{ color:"#ef4444", fontWeight:700 }}>⚠ PAN MISSING</span>;
+    if (!pan) return <span style={{ color:"var(--ik-red)", fontWeight:700 }}>⚠ PAN MISSING</span>;
     return (
       <span>
         {pan}{" "}
         {verified
-          ? <span style={{ color:"#22c55e", fontWeight:700 }}>✓ Verified</span>
-          : <span style={{ color:"#f59e0b", fontWeight:600 }}>(unverified)</span>}
+          ? <span style={{ color:"var(--ik-green)", fontWeight:700 }}>✓ Verified</span>
+          : <span style={{ color:"var(--ik-amber)", fontWeight:600 }}>(unverified)</span>}
       </span>
     );
   };
@@ -3408,18 +3451,18 @@ const fyStartYear = parseInt((activeFY || "2026-27").split("-")[0], 10); // e.g.
           {FY_MONTHS.map(fm => <option key={`${fm.y}-${fm.m}`} value={`${fm.y}-${fm.m}`}>{fm.label}</option>)}
         </select>
 
-        <label style={{ display:"flex", alignItems:"center", gap:6, cursor:"pointer", fontSize:12, color:"#cbd5e1", background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"8px 12px" }}>
+        <label style={{ display:"flex", alignItems:"center", gap:6, cursor:"pointer", fontSize:12, color:"var(--ik-text2)", background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"8px 12px" }}>
           <input type="checkbox" checked={summaryView} onChange={e => setSummaryView(e.target.checked)} style={{ cursor:"pointer", width:15, height:15 }} />
           Summary view
         </label>
 
     {selectedMonth && monthBills.length > 0 && (
           <>
-            <button onClick={printTable} style={{ background:"#3b82f6", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>
+            <button onClick={printTable} style={{ background:"var(--ik-blue)", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>
               🖨️ Print
             </button>
             {summaryView && (
-              <button onClick={exportSummaryCSV} style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>
+              <button onClick={exportSummaryCSV} style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>
                 ⬇️ Export CSV
               </button>
             )}
@@ -3428,16 +3471,16 @@ const fyStartYear = parseInt((activeFY || "2026-27").split("-")[0], 10); // e.g.
       </div>
 
       {!selectedMonth ? (
-        <div style={{ padding:40, textAlign:"center", color:"#64748b", fontSize:14 }}>Select a month to view its TDS entries.</div>
+        <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)", fontSize:14 }}>Select a month to view its TDS entries.</div>
       ) : monthBills.length === 0 ? (
-        <div style={{ padding:40, textAlign:"center", color:"#64748b", fontSize:14 }}>No TDS entries for {monthLabel}.</div>
+        <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)", fontSize:14 }}>No TDS entries for {monthLabel}.</div>
       ) : (
-        <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflow:"hidden" }}>
+        <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflow:"hidden" }}>
           <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
             {summaryView ? (
               <>
                 <thead>
-                  <tr style={{ background:"#151b2a" }}>
+                  <tr style={{ background:"var(--ik-panel)" }}>
                     <th style={th}>Party Name</th>
                     <th style={th}>PAN</th>
                     <th style={{ ...thR, borderRight:"none" }}>TDS</th>
@@ -3445,22 +3488,22 @@ const fyStartYear = parseInt((activeFY || "2026-27").split("-")[0], 10); // e.g.
                 </thead>
                 <tbody>
                   {summaryRows.map((row, i) => (
-                    <tr key={row.partyName} style={{ borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }}>
+                    <tr key={row.partyName} style={{ borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }}>
                       <td style={td}>{row.partyName}</td>
                       <td style={td}><PanText party={row.partyName} /></td>
-                      <td style={{ ...tdR, borderRight:"none", color:"#f59e0b", fontWeight:700 }}>₹{fmt(Math.round(row.tds))}</td>
+                      <td style={{ ...tdR, borderRight:"none", color:"var(--ik-amber)", fontWeight:700 }}>₹{fmt(Math.round(row.tds))}</td>
                     </tr>
                   ))}
-                  <tr style={{ background:"#151b2a", borderTop:"2px solid #f59e0b" }}>
-                    <td colSpan={2} style={{ ...td, fontWeight:700, color:"#f59e0b" }}>GRAND TOTAL</td>
-                    <td style={{ ...tdR, borderRight:"none", fontWeight:800, color:"#f59e0b" }}>₹{fmt(Math.round(grandTotalTDS))}</td>
+                  <tr style={{ background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)" }}>
+                    <td colSpan={2} style={{ ...td, fontWeight:700, color:"var(--ik-amber)" }}>GRAND TOTAL</td>
+                    <td style={{ ...tdR, borderRight:"none", fontWeight:800, color:"var(--ik-amber)" }}>₹{fmt(Math.round(grandTotalTDS))}</td>
                   </tr>
                 </tbody>
               </>
             ) : (
               <>
           <thead>
-                  <tr style={{ background:"#151b2a" }}>
+                  <tr style={{ background:"var(--ik-panel)" }}>
                     <th style={th}>Ref No</th>
                     <th style={th}>Bill No</th>
                     <th style={th}>Date</th>
@@ -3472,7 +3515,7 @@ const fyStartYear = parseInt((activeFY || "2026-27").split("-")[0], 10); // e.g.
                 <tbody>
                   {detailedRows.map((row) => (
                     row.type === "bill" ? (
-                    <tr key={`bill-${row.r.refNo}`} style={{ borderBottom:"1px solid #1e2a3a", background:"#0f1117" }}>
+                    <tr key={`bill-${row.r.refNo}`} style={{ borderBottom:"1px solid var(--ik-border)", background:"var(--ik-bg)" }}>
                         <td style={td}>{row.r.refNo}</td>
                         <td style={td}>{row.r.billNo}</td>
                         <td style={td}>{fmtDate(row.r.billDate)}</td>
@@ -3481,15 +3524,15 @@ const fyStartYear = parseInt((activeFY || "2026-27").split("-")[0], 10); // e.g.
                         <td style={{ ...tdR, borderRight:"none" }}>₹{fmt(Math.round(row.tds))}</td>
                       </tr>
                     ) : (
-                      <tr key={`sub-${row.partyName}`} style={{ background:"#1a2236", borderBottom:"2px solid #1e2a3a" }}>
-                        <td colSpan={5} style={{ ...td, fontWeight:700, color:"#94a3b8" }}>SUBTOTAL — {row.partyName}</td>
-                        <td style={{ ...tdR, borderRight:"none", fontWeight:700, color:"#22c55e" }}>₹{fmt(Math.round(row.tds))}</td>
+                      <tr key={`sub-${row.partyName}`} style={{ background:"var(--ik-panel2)", borderBottom:"2px solid var(--ik-border)" }}>
+                        <td colSpan={5} style={{ ...td, fontWeight:700, color:"var(--ik-text3)" }}>SUBTOTAL — {row.partyName}</td>
+                        <td style={{ ...tdR, borderRight:"none", fontWeight:700, color:"var(--ik-green)" }}>₹{fmt(Math.round(row.tds))}</td>
                       </tr>
                     )
                   ))}
-                  <tr style={{ background:"#151b2a", borderTop:"2px solid #f59e0b" }}>
-                    <td colSpan={5} style={{ ...td, fontWeight:700, color:"#f59e0b" }}>GRAND TOTAL</td>
-                    <td style={{ ...tdR, borderRight:"none", fontWeight:800, color:"#f59e0b" }}>₹{fmt(Math.round(grandTotalTDS))}</td>
+                  <tr style={{ background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)" }}>
+                    <td colSpan={5} style={{ ...td, fontWeight:700, color:"var(--ik-amber)" }}>GRAND TOTAL</td>
+                    <td style={{ ...tdR, borderRight:"none", fontWeight:800, color:"var(--ik-amber)" }}>₹{fmt(Math.round(grandTotalTDS))}</td>
                   </tr>
                 </tbody>
               </>
@@ -3507,8 +3550,8 @@ function RenamePartyTab({ records, setRecords, salesWorkingData, setSalesWorking
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%" };
-  const lbl = { fontSize:11, fontWeight:600, color:"#64748b", letterSpacing:"0.3px", display:"block", marginBottom:5 };
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%" };
+  const lbl = { fontSize:11, fontWeight:600, color:"var(--ik-muted)", letterSpacing:"0.3px", display:"block", marginBottom:5 };
 
   // Source options depend on mode
  // Source list = every name in Manage Parties + every name used on this FY's bills
@@ -3636,15 +3679,15 @@ const impact = useMemo(() => {
         {["purchase", "sales"].map(m => (
           <button key={m} onClick={() => { setMode(m); setSource(""); setTarget(""); }}
             style={{ padding:"8px 18px", borderRadius:8, border:"none",
-              background: mode === m ? "#3b82f6" : "#1e2a3a",
-              color: mode === m ? "#fff" : "#94a3b8", fontWeight:700, cursor:"pointer", fontSize:13 }}>
+              background: mode === m ? "var(--ik-blue)" : "var(--ik-border)",
+              color: mode === m ? "#fff" : "var(--ik-text3)", fontWeight:700, cursor:"pointer", fontSize:13 }}>
             {m === "purchase" ? "Purchase Party (TDS)" : "Sales Party (Delivery At)"}
           </button>
         ))}
       </div>
 
-      <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:"20px 22px", maxWidth:640 }}>
-        <div style={{ fontSize:13, color:"#64748b", marginBottom:16 }}>
+      <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:"20px 22px", maxWidth:640 }}>
+        <div style={{ fontSize:13, color:"var(--ik-muted)", marginBottom:16 }}>
           {mode === "purchase"
             ? "Rename or merge a PURCHASE party. Updates all purchase records and recomputes TDS for the target party."
             : "Rename a SALES party (Delivery At). Updates purchases, sales working, and claim rules."}
@@ -3668,25 +3711,25 @@ const impact = useMemo(() => {
           </datalist>
           {mode === "purchase" && target.trim() && (
             flashNames.has(target.trim())
-              ? <div style={{ marginTop:6, fontSize:11, color:"#22c55e", fontWeight:700 }}>✓ As per Flash</div>
-              : <div style={{ marginTop:6, fontSize:11, color:"#f59e0b", fontWeight:600 }}>Not in current Purchase Flash</div>
+              ? <div style={{ marginTop:6, fontSize:11, color:"var(--ik-green)", fontWeight:700 }}>✓ As per Flash</div>
+              : <div style={{ marginTop:6, fontSize:11, color:"var(--ik-amber)", fontWeight:600 }}>Not in current Purchase Flash</div>
           )}
         </div>
 
         {impact && (
-          <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"12px 14px", marginBottom:16, fontSize:12, color:"#cbd5e1" }}>
+          <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"12px 14px", marginBottom:16, fontSize:12, color:"var(--ik-text2)" }}>
             <div><strong>{impact.purchaseCount}</strong> purchase record(s) use "{source}".</div>
             {mode === "purchase" && impact.targetExists && (
-              <div style={{ color:"#f59e0b", marginTop:6, fontWeight:600 }}>⚠️ "{target}" already exists — this will MERGE the two parties and recompute their combined TDS.</div>
+              <div style={{ color:"var(--ik-amber)", marginTop:6, fontWeight:600 }}>⚠️ "{target}" already exists — this will MERGE the two parties and recompute their combined TDS.</div>
             )}
             {mode === "sales" && impact.targetExists && (
-              <div style={{ color:"#ef4444", marginTop:6, fontWeight:600 }}>⚠️ "{target}" already exists as a sales party — proceeding will merge them.</div>
+              <div style={{ color:"var(--ik-red)", marginTop:6, fontWeight:600 }}>⚠️ "{target}" already exists as a sales party — proceeding will merge them.</div>
             )}
           </div>
         )}
 
         <button onClick={handleRename} disabled={busy}
-          style={{ background: busy ? "#64748b" : "#22c55e", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor: busy ? "not-allowed" : "pointer" }}>
+          style={{ background: busy ? "var(--ik-muted)" : "var(--ik-green)", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor: busy ? "not-allowed" : "pointer" }}>
           {busy ? "Working..." : (mode === "purchase" ? "Rename / Merge Purchase Party" : "Rename Sales Party")}
         </button>
       </div>
@@ -3738,7 +3781,7 @@ function ExternalSourcePurchaseTab({ records, setRecords, calcTDS, calcAll, purc
   const [partyReview, setPartyReview] = useState(null);
   const [partyReviewBusy, setPartyReviewBusy] = useState(false);
 
-  const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%" };
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%" };
 
   // ── FY GUARD ──
   const handleFlashImport = async () => {
@@ -3964,14 +4007,14 @@ const num = (s) => {
 
   return (
     <div>
-      <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>📥 EXTERNAL SOURCE PURCHASE</h2>
+      <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>📥 EXTERNAL SOURCE PURCHASE</h2>
 
      <div style={{ display:"flex", gap:8, marginBottom:20 }}>
         {["excel", "flash", "rename"].map(t => (
           <button key={t} onClick={() => setSubTab(t)}
             style={{ padding:"10px 20px", borderRadius:8, border:"none",
-              background: subTab === t ? "#f59e0b" : "#1e2a3a",
-              color: subTab === t ? "#0f1117" : "#94a3b8", fontWeight:700, cursor:"pointer" }}>
+              background: subTab === t ? "var(--ik-amber)" : "var(--ik-border)",
+              color: subTab === t ? "var(--ik-bg)" : "var(--ik-text3)", fontWeight:700, cursor:"pointer" }}>
             {t === "excel" ? "📊 Excel" : t === "flash" ? "⚡ Flash" : "✏️ Rename Party"}
           </button>
         ))}
@@ -3981,12 +4024,12 @@ const num = (s) => {
         <div>
           <div style={{ display:"flex", gap:12, marginBottom:20, alignItems:"center" }}>
             <button onClick={handleImport}
-              style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}>
+              style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}>
               📋 Paste Excel Data
             </button>
-            {status && <span style={{ fontSize:13, color:"#cbd5e1", fontWeight:600 }}>{status}</span>}
+            {status && <span style={{ fontSize:13, color:"var(--ik-text2)", fontWeight:600 }}>{status}</span>}
           </div>
-          <div style={{ background:"#151b2a", padding:"16px", borderRadius:8, border:"1px solid #1e2a3a", fontSize:12, color:"#64748b", lineHeight:1.6 }}>
+          <div style={{ background:"var(--ik-panel)", padding:"16px", borderRadius:8, border:"1px solid var(--ik-border)", fontSize:12, color:"var(--ik-muted)", lineHeight:1.6 }}>
             <p style={{ marginBottom:8 }}><strong>Expected columns (in order):</strong></p>
             <p>Ref No, Delivery At, Truck No, Party Name, Broker Name, Bill Date, Bill No, Rate, Bill Qty, Receive Qty, 0.5KG Value, CD%, Quality Claim, Hammali, Freight, Others, Brokerage Amount, Bank 1 Amount/Date/Name, Bank 2 Amount/Date/Name, Bank 3 Amount/Date/Name, Note</p>
             <p style={{ marginTop:8 }}>Final Amount and Balance are calculated automatically — do not include them. Dates DD-MM-YYYY. Zeros and 00-01-1900 dates import as blank.</p>
@@ -3998,13 +4041,13 @@ const num = (s) => {
         <div>
           <div style={{ display:"flex", gap:12, marginBottom:20, alignItems:"center" }}>
             <button onClick={handleFlashImport}
-              style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}>
+              style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}>
               📋 Paste Flash Data
             </button>
-            <div style={{ fontSize:12, color:"#64748b", fontWeight:600 }}>
-              Flash rows: <span style={{ color:"#f59e0b" }}>{purchaseFlashData.length}</span>
+            <div style={{ fontSize:12, color:"var(--ik-muted)", fontWeight:600 }}>
+              Flash rows: <span style={{ color:"var(--ik-amber)" }}>{purchaseFlashData.length}</span>
             </div>
-            {status && <span style={{ fontSize:13, color:"#cbd5e1", fontWeight:600 }}>{status}</span>}
+            {status && <span style={{ fontSize:13, color:"var(--ik-text2)", fontWeight:600 }}>{status}</span>}
           </div>
             {(() => {
             // Data is unique on refNo (your discipline) — build a Map for O(1) lookup
@@ -4023,10 +4066,10 @@ const num = (s) => {
             });
             const inDataNotFlash = records.filter(r => !flashRefSet.has(r.refNo.trim().toUpperCase()));
 
-            const th = { padding:"8px 6px", textAlign:"left", color:"#64748b", fontWeight:700, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", fontSize:10 };
-            const td = { padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a", fontSize:10 };
+            const th = { padding:"8px 6px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", fontSize:10 };
+            const td = { padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)", fontSize:10 };
             const secBox = { marginBottom:30 };
-            const secHead = { fontSize:14, fontWeight:700, color:"#cbd5e1", marginBottom:12 };
+            const secHead = { fontSize:14, fontWeight:700, color:"var(--ik-text2)", marginBottom:12 };
 
             // ---- ACTION: Update Data from Flash (pull 9 fields, keep worked values, recompute) ----
             // ── PARTY UPDATE (with review) ──────────────────────────────────────
@@ -4165,14 +4208,14 @@ const num = (s) => {
                 {/* SUMMARY */}
                 <div style={{ display:"flex", gap:16, marginBottom:24, flexWrap:"wrap" }}>
                   {[
-                    { label:"Flash rows", val:purchaseFlashData.length, color:"#f59e0b" },
-                    { label:"Present in both", val:presentBoth.length, color:"#22c55e" },
-                    { label:"Party mismatch", val:partyMismatch.length, color:"#f59e0b" },
-                    { label:"In Flash, not Data", val:inFlashNotData.length, color:"#38bdf8" },
-                    { label:"In Data, not Flash", val:inDataNotFlash.length, color:"#ef4444" },
+                    { label:"Flash rows", val:purchaseFlashData.length, color:"var(--ik-amber)" },
+                    { label:"Present in both", val:presentBoth.length, color:"var(--ik-green)" },
+                    { label:"Party mismatch", val:partyMismatch.length, color:"var(--ik-amber)" },
+                    { label:"In Flash, not Data", val:inFlashNotData.length, color:"var(--ik-sky)" },
+                    { label:"In Data, not Flash", val:inDataNotFlash.length, color:"var(--ik-red)" },
                   ].map(s => (
-                    <div key={s.label} style={{ flex:1, minWidth:140, background:"#151b2a", borderRadius:8, padding:16, border:"1px solid #1e2a3a" }}>
-                      <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginBottom:6 }}>{s.label}</div>
+                    <div key={s.label} style={{ flex:1, minWidth:140, background:"var(--ik-panel)", borderRadius:8, padding:16, border:"1px solid var(--ik-border)" }}>
+                      <div style={{ fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:6 }}>{s.label}</div>
                       <div style={{ fontSize:24, fontWeight:800, color:s.color }}>{s.val}</div>
                     </div>
                   ))}
@@ -4182,11 +4225,11 @@ const num = (s) => {
                 <div style={secBox}>
                   <div style={secHead}>✅ Present in Both (refNo & party match)</div>
                   {presentBoth.length === 0 ? (
-                    <div style={{ padding:16, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>None</div>
+                    <div style={{ padding:16, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>None</div>
                   ) : (
-                    <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto", maxHeight:400, overflowY:"auto" }}>
+                    <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto", maxHeight:400, overflowY:"auto" }}>
                       <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
-                        <thead><tr style={{ background:"#151b2a", position:"sticky", top:0 }}>
+                        <thead><tr style={{ background:"var(--ik-panel)", position:"sticky", top:0 }}>
                           <th style={th}>Ref No</th><th style={th}>Party</th>
                           <th style={th}>Flash Rate</th><th style={th}>Data Rate</th>
                           <th style={th}>Flash Qty</th><th style={th}>Data Qty</th>
@@ -4195,14 +4238,14 @@ const num = (s) => {
                         </tr></thead>
                         <tbody>
                           {presentBoth.map(({ flash, data }) => (
-                            <tr key={`pb-${data.refNo}`} style={{ borderBottom:"1px solid #1e2a3a" }}>
+                            <tr key={`pb-${data.refNo}`} style={{ borderBottom:"1px solid var(--ik-border)" }}>
                               <td style={{ ...td, fontWeight:600 }}>{flash.refNo}</td>
                               <td style={td}>{flash.partyName}</td>
                               <td style={td}>₹{flash.rate}</td><td style={td}>₹{data.rate}</td>
                               <td style={td}>{flash.billQty}</td><td style={td}>{data.billQty}</td>
                               <td style={td}>{flash.billNo}</td><td style={td}>{data.billNo}</td>
                               <td style={{ ...td, textAlign:"center" }}>
-                               <span style={{ color:"#22c55e", fontSize:12, fontWeight:600 }}>✓</span>
+                               <span style={{ color:"var(--ik-green)", fontSize:12, fontWeight:600 }}>✓</span>
                               </td>
                             </tr>
                           ))}
@@ -4217,7 +4260,7 @@ const num = (s) => {
                   <div style={{ ...secHead, display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
                     ⚠️ Party Mismatch (refNo matches, party differs)
                     {partyMismatch.length > 1 && (
-                      <button onClick={openAllReview} style={{ background:"#3b82f6", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer" }}>
+                      <button onClick={openAllReview} style={{ background:"var(--ik-blue)", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer" }}>
                         🔄 Update All ({partyMismatch.length})
                       </button>
                     )}
@@ -4229,35 +4272,35 @@ const num = (s) => {
                     const setAll = (v) => setPartyReview(prev => ({ ...prev, rows: prev.rows.map(r => ({ ...r, checked: v })) }));
                     return (
                       <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999, padding:16 }}>
-                        <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:20, width:"100%", maxWidth:720, maxHeight:"85vh", display:"flex", flexDirection:"column" }}>
-                          <div style={{ fontSize:16, fontWeight:700, color:"#f1f5f9", marginBottom:4 }}>Review party update</div>
-                          <div style={{ fontSize:12, color:"#f59e0b", fontWeight:700, marginBottom:4 }}>{partyReview.title}</div>
-                          <div style={{ fontSize:11, color:"#64748b", marginBottom:12 }}>
+                        <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:20, width:"100%", maxWidth:720, maxHeight:"85vh", display:"flex", flexDirection:"column" }}>
+                          <div style={{ fontSize:16, fontWeight:700, color:"var(--ik-text0)", marginBottom:4 }}>Review party update</div>
+                          <div style={{ fontSize:12, color:"var(--ik-amber)", fontWeight:700, marginBottom:4 }}>{partyReview.title}</div>
+                          <div style={{ fontSize:11, color:"var(--ik-muted)", marginBottom:12 }}>
                             Untick any Ref No you don't want changed. Rows where Flash still shows the old party start unticked.
                           </div>
                           <div style={{ display:"flex", gap:8, marginBottom:10 }}>
-                            <button type="button" onClick={() => setAll(true)} style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:6, padding:"5px 10px", color:"#cbd5e1", fontSize:11, cursor:"pointer" }}>Tick all</button>
-                            <button type="button" onClick={() => setAll(false)} style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:6, padding:"5px 10px", color:"#cbd5e1", fontSize:11, cursor:"pointer" }}>Untick all</button>
-                            <span style={{ marginLeft:"auto", fontSize:12, color:"#cbd5e1", alignSelf:"center" }}>{nTick} of {rows.length} ticked</span>
+                            <button type="button" onClick={() => setAll(true)} style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:6, padding:"5px 10px", color:"var(--ik-text2)", fontSize:11, cursor:"pointer" }}>Tick all</button>
+                            <button type="button" onClick={() => setAll(false)} style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:6, padding:"5px 10px", color:"var(--ik-text2)", fontSize:11, cursor:"pointer" }}>Untick all</button>
+                            <span style={{ marginLeft:"auto", fontSize:12, color:"var(--ik-text2)", alignSelf:"center" }}>{nTick} of {rows.length} ticked</span>
                           </div>
-                          <div style={{ overflowY:"auto", border:"1px solid #1e2a3a", borderRadius:8 }}>
+                          <div style={{ overflowY:"auto", border:"1px solid var(--ik-border)", borderRadius:8 }}>
                             <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
-                              <thead><tr style={{ background:"#0f1117", position:"sticky", top:0 }}>
+                              <thead><tr style={{ background:"var(--ik-bg)", position:"sticky", top:0 }}>
                                 <th style={{ ...th, width:36 }}></th>
                                 <th style={th}>Ref No</th><th style={th}>Bill Date</th>
                                 <th style={th}>Current party</th><th style={th}>Will become</th><th style={th}>Flash shows</th>
                               </tr></thead>
                               <tbody>
                                 {rows.map((r, i) => (
-                                  <tr key={r.refNo} onClick={() => setRow(i, !r.checked)} style={{ cursor:"pointer", opacity: r.checked ? 1 : 0.45, borderBottom:"1px solid #1e2a3a" }}>
+                                  <tr key={r.refNo} onClick={() => setRow(i, !r.checked)} style={{ cursor:"pointer", opacity: r.checked ? 1 : 0.45, borderBottom:"1px solid var(--ik-border)" }}>
                                     <td style={{ ...td, textAlign:"center" }}>
                                       <input type="checkbox" checked={r.checked} onChange={e => setRow(i, e.target.checked)} onClick={e => e.stopPropagation()} />
                                     </td>
                                     <td style={{ ...td, fontWeight:600 }}>{r.refNo}</td>
                                     <td style={td}>{r.billDate ? r.billDate.split("-").reverse().join("-") : ""}</td>
-                                    <td style={{ ...td, color:"#f59e0b" }}>{r.from}</td>
-                                    <td style={{ ...td, color:"#22c55e" }}>{r.to}</td>
-                                    <td style={{ ...td, color: r.flashParty === null ? "#64748b" : r.flashParty === r.to ? "#22c55e" : "#ef4444" }}>
+                                    <td style={{ ...td, color:"var(--ik-amber)" }}>{r.from}</td>
+                                    <td style={{ ...td, color:"var(--ik-green)" }}>{r.to}</td>
+                                    <td style={{ ...td, color: r.flashParty === null ? "var(--ik-muted)" : r.flashParty === r.to ? "var(--ik-green)" : "var(--ik-red)" }}>
                                       {r.flashParty === null ? "not in Flash" : r.flashParty}
                                     </td>
                                   </tr>
@@ -4267,11 +4310,11 @@ const num = (s) => {
                           </div>
                           <div style={{ display:"flex", gap:12, marginTop:16 }}>
                             <button type="button" disabled={partyReviewBusy || nTick === 0} onClick={applyPartyReview}
-                              style={{ flex:1, background: nTick && !partyReviewBusy ? "#3b82f6" : "#64748b", border:"none", borderRadius:8, padding:12, color:"#fff", fontWeight:700, fontSize:14, cursor: nTick && !partyReviewBusy ? "pointer" : "not-allowed" }}>
+                              style={{ flex:1, background: nTick && !partyReviewBusy ? "var(--ik-blue)" : "var(--ik-muted)", border:"none", borderRadius:8, padding:12, color:"#fff", fontWeight:700, fontSize:14, cursor: nTick && !partyReviewBusy ? "pointer" : "not-allowed" }}>
                               {partyReviewBusy ? "Updating…" : `UPDATE ${nTick} BILL${nTick === 1 ? "" : "S"}`}
                             </button>
                             <button type="button" disabled={partyReviewBusy} onClick={() => setPartyReview(null)}
-                              style={{ flex:1, background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:12, color:"#94a3b8", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+                              style={{ flex:1, background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:12, color:"var(--ik-text3)", fontWeight:700, fontSize:14, cursor:"pointer" }}>
                               CANCEL
                             </button>
                           </div>
@@ -4280,22 +4323,22 @@ const num = (s) => {
                     );
                   })()}
                   {partyMismatch.length === 0 ? (
-                    <div style={{ padding:16, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>None</div>
+                    <div style={{ padding:16, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>None</div>
                   ) : (
-                    <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto", maxHeight:400, overflowY:"auto" }}>
+                    <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto", maxHeight:400, overflowY:"auto" }}>
                       <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
-                        <thead><tr style={{ background:"#151b2a", position:"sticky", top:0 }}>
+                        <thead><tr style={{ background:"var(--ik-panel)", position:"sticky", top:0 }}>
                           <th style={th}>Ref No</th><th style={th}>Data Party (current)</th><th style={th}>Flash Party (new)</th>
                           <th style={{ ...th, textAlign:"center" }}>Action</th>
                         </tr></thead>
                         <tbody>
                           {partyMismatch.map(({ flash, data }) => (
-                            <tr key={`pm-${data.refNo}`} style={{ borderBottom:"1px solid #1e2a3a" }}>
+                            <tr key={`pm-${data.refNo}`} style={{ borderBottom:"1px solid var(--ik-border)" }}>
                               <td style={{ ...td, fontWeight:600 }}>{flash.refNo}</td>
-                              <td style={{ ...td, background:"#f5950b22", color:"#f59e0b", fontWeight:600 }}>{data.partyName}</td>
-                              <td style={{ ...td, color:"#22c55e" }}>{flash.partyName}</td>
+                              <td style={{ ...td, background:"#f5950b22", color:"var(--ik-amber)", fontWeight:600 }}>{data.partyName}</td>
+                              <td style={{ ...td, color:"var(--ik-green)" }}>{flash.partyName}</td>
                               <td style={{ ...td, textAlign:"center" }}>
-                                <button onClick={() => openRowReview(flash, data)} style={{ background:"#3b82f6", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>🔄 Update Party</button>
+                                <button onClick={() => openRowReview(flash, data)} style={{ background:"var(--ik-blue)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>🔄 Update Party</button>
                               </td>
                             </tr>
                           ))}
@@ -4313,28 +4356,28 @@ const num = (s) => {
                       <button onClick={() => printList("IN FLASH, NOT IN DATA", inFlashNotData, [
                         { key:"refNo", label:"Ref No" }, { key:"partyName", label:"Party" }, { key:"deliveryAt", label:"Delivery At" },
                         { key:"billDate", label:"Bill Date" }, { key:"billNo", label:"Bill No" }, { key:"rate", label:"Rate" }, { key:"billQty", label:"Qty" }
-                      ])} style={{ background:"#22c55e", border:"none", borderRadius:4, padding:"8px 16px", color:"#fff", fontWeight:600, fontSize:12, cursor:"pointer" }}>🖨️ Print</button>
+                      ])} style={{ background:"var(--ik-green)", border:"none", borderRadius:4, padding:"8px 16px", color:"#fff", fontWeight:600, fontSize:12, cursor:"pointer" }}>🖨️ Print</button>
                     )}
                   </div>
                   {inFlashNotData.length === 0 ? (
-                    <div style={{ padding:16, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>None</div>
+                    <div style={{ padding:16, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>None</div>
                   ) : (
-                    <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto", maxHeight:400, overflowY:"auto" }}>
+                    <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto", maxHeight:400, overflowY:"auto" }}>
                       <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
-                        <thead><tr style={{ background:"#151b2a", position:"sticky", top:0 }}>
+                        <thead><tr style={{ background:"var(--ik-panel)", position:"sticky", top:0 }}>
                           <th style={th}>Ref No</th><th style={th}>Party</th><th style={th}>Delivery At</th>
                           <th style={th}>Bill Date</th><th style={th}>Bill No</th><th style={th}>Rate</th><th style={th}>Qty</th>
                           <th style={{ ...th, textAlign:"center" }}>Action</th>
                         </tr></thead>
                         <tbody>
                           {inFlashNotData.map((f, i) => (
-                            <tr key={`fnd-${f.refNo}-${i}`} style={{ borderBottom:"1px solid #1e2a3a" }}>
+                            <tr key={`fnd-${f.refNo}-${i}`} style={{ borderBottom:"1px solid var(--ik-border)" }}>
                               <td style={{ ...td, fontWeight:600 }}>{f.refNo}</td>
-                              <td style={{ ...td, color: f.partyName ? "#cbd5e1" : "#ef4444" }}>{f.partyName || "(blank)"}</td>
+                              <td style={{ ...td, color: f.partyName ? "var(--ik-text2)" : "var(--ik-red)" }}>{f.partyName || "(blank)"}</td>
                               <td style={td}>{f.deliveryAt}</td><td style={td}>{f.billDate}</td>
                               <td style={td}>{f.billNo}</td><td style={td}>₹{f.rate}</td><td style={td}>{f.billQty}</td>
                               <td style={{ ...td, textAlign:"center" }}>
-                                <button onClick={() => handleAdd(f)} style={{ background:"#22c55e", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>➕ Add</button>
+                                <button onClick={() => handleAdd(f)} style={{ background:"var(--ik-green)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>➕ Add</button>
                               </td>
                             </tr>
                           ))}
@@ -4352,27 +4395,27 @@ const num = (s) => {
                       <button onClick={() => printList("IN DATA, NOT IN FLASH", inDataNotFlash, [
                         { key:"refNo", label:"Ref No" }, { key:"partyName", label:"Party" }, { key:"deliveryAt", label:"Delivery At" },
                         { key:"billNo", label:"Bill No" }, { key:"rate", label:"Rate" }
-                      ])} style={{ background:"#22c55e", border:"none", borderRadius:4, padding:"8px 16px", color:"#fff", fontWeight:600, fontSize:12, cursor:"pointer" }}>🖨️ Print</button>
+                      ])} style={{ background:"var(--ik-green)", border:"none", borderRadius:4, padding:"8px 16px", color:"#fff", fontWeight:600, fontSize:12, cursor:"pointer" }}>🖨️ Print</button>
                     )}
                   </div>
                   {inDataNotFlash.length === 0 ? (
-                    <div style={{ padding:16, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>None</div>
+                    <div style={{ padding:16, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>None</div>
                   ) : (
-                    <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto", maxHeight:400, overflowY:"auto" }}>
+                    <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto", maxHeight:400, overflowY:"auto" }}>
                       <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
-                        <thead><tr style={{ background:"#151b2a", position:"sticky", top:0 }}>
+                        <thead><tr style={{ background:"var(--ik-panel)", position:"sticky", top:0 }}>
                           <th style={th}>Ref No</th><th style={th}>Party</th><th style={th}>Delivery At</th>
                           <th style={th}>Bill No</th><th style={th}>Rate</th>
                           <th style={{ ...th, textAlign:"center" }}>Action</th>
                         </tr></thead>
                         <tbody>
                           {inDataNotFlash.map(d => (
-                            <tr key={`dnf-${d.refNo}`} style={{ borderBottom:"1px solid #1e2a3a" }}>
+                            <tr key={`dnf-${d.refNo}`} style={{ borderBottom:"1px solid var(--ik-border)" }}>
                               <td style={{ ...td, fontWeight:600 }}>{d.refNo}</td>
                               <td style={td}>{d.partyName}</td><td style={td}>{d.deliveryAt}</td>
                               <td style={td}>{d.billNo}</td><td style={td}>₹{d.rate}</td>
                               <td style={{ ...td, textAlign:"center" }}>
-                                <button onClick={() => handleRemove(d)} style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>❌ Remove</button>
+                                <button onClick={() => handleRemove(d)} style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:9, cursor:"pointer" }}>❌ Remove</button>
                               </td>
                             </tr>
                           ))}
@@ -4442,11 +4485,11 @@ function MultiSelectDropdown({ options, selected, onChange, placeholder = "Selec
         onClick={() => setOpen((p) => !p)}
         style={{
           width: "100%",
-          background: "#0f1117",
-          border: "1px solid #1e2a3a",
+          background: "var(--ik-bg)",
+          border: "1px solid var(--ik-border)",
           borderRadius: 8,
           padding: "9px 12px",
-          color: selected.length ? "#e2e8f0" : "#64748b",
+          color: selected.length ? "var(--ik-text1)" : "var(--ik-muted)",
           fontSize: 13,
           fontWeight: 600,
           cursor: "pointer",
@@ -4469,8 +4512,8 @@ function MultiSelectDropdown({ options, selected, onChange, placeholder = "Selec
             top: "calc(100% + 4px)",
             left: 0,
             right: 0,
-            background: "#151b2a",
-            border: "1px solid #1e2a3a",
+            background: "var(--ik-panel)",
+            border: "1px solid var(--ik-border)",
             borderRadius: 8,
             zIndex: 1000,
             maxHeight: 320,
@@ -4484,10 +4527,10 @@ function MultiSelectDropdown({ options, selected, onChange, placeholder = "Selec
               display: "flex",
               gap: 8,
               padding: "8px 12px",
-              borderBottom: "1px solid #1e2a3a",
+              borderBottom: "1px solid var(--ik-border)",
               position: "sticky",
               top: 0,
-              background: "#151b2a",
+              background: "var(--ik-panel)",
               zIndex: 1
             }}
           >
@@ -4495,7 +4538,7 @@ function MultiSelectDropdown({ options, selected, onChange, placeholder = "Selec
               onClick={() => onChange([...options])}
               style={{
                 flex: 1,
-                background: allSelected ? "#22c55e" : "#1e2a3a",
+                background: allSelected ? "var(--ik-green)" : "var(--ik-border)",
                 border: "none",
                 borderRadius: 6,
                 padding: "5px 10px",
@@ -4511,7 +4554,7 @@ function MultiSelectDropdown({ options, selected, onChange, placeholder = "Selec
               onClick={() => onChange([])}
               style={{
                 flex: 1,
-                background: selected.length ? "#ef4444" : "#1e2a3a",
+                background: selected.length ? "var(--ik-red)" : "var(--ik-border)",
                 border: "none",
                 borderRadius: 6,
                 padding: "5px 10px",
@@ -4539,11 +4582,11 @@ function MultiSelectDropdown({ options, selected, onChange, placeholder = "Selec
                   padding: "9px 14px",
                   cursor: "pointer",
                   fontSize: 12,
-                  color: "#cbd5e1",
-                  borderBottom: "1px solid #0f1117",
+                  color: "var(--ik-text2)",
+                  borderBottom: "1px solid var(--ik-bg)",
                   background: isChecked ? "#22c55e11" : "transparent"
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "#1e2a3a")}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "var(--ik-border)")}
                 onMouseLeave={(e) =>
                   (e.currentTarget.style.background = isChecked ? "#22c55e11" : "transparent")
                 }
@@ -4552,7 +4595,7 @@ function MultiSelectDropdown({ options, selected, onChange, placeholder = "Selec
                   type="checkbox"
                   checked={isChecked}
                   readOnly
-                  style={{ width: 14, height: 14, cursor: "pointer", accentColor: "#22c55e" }}
+                  style={{ width: 14, height: 14, cursor: "pointer", accentColor: "var(--ik-green)" }}
                 />
                 <span style={{ fontWeight: isChecked ? 600 : 400 }}>{opt}</span>
               </div>
@@ -5876,6 +5919,11 @@ useEffect(() => {
 }, [activeFY]);
 
   const [view, setView] = useState("entry");
+  const [theme, setTheme] = useState(ikReadTheme);
+  useEffect(() => {
+    document.documentElement.dataset.ikTheme = theme;
+    try { localStorage.setItem("ik-theme", theme); } catch {}
+  }, [theme]);
 
   const [form, setForm] = useState({ ...EMPTY });
   const [editMode, setEditMode] = useState(false);
@@ -6666,26 +6714,26 @@ html += `
     w.document.write(html); w.document.close(); w.print();
   };
   
-  const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%", transition:"border-color .15s" };
-  const lbl = { fontSize:11, fontWeight:600, color:"#64748b", letterSpacing:"0.3px", display:"block", marginBottom:5 };
-  const sec = { background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:14, padding:"20px 22px", marginBottom:20 };
-  const stitle = { fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"#f59e0b", marginBottom:16 };
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%", transition:"border-color .15s" };
+  const lbl = { fontSize:11, fontWeight:600, color:"var(--ik-muted)", letterSpacing:"0.3px", display:"block", marginBottom:5 };
+  const sec = { background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:14, padding:"20px 22px", marginBottom:20 };
+  const stitle = { fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"var(--ik-amber)", marginBottom:16 };
   const grid = { display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:14 };
 
   // LOGIN SCREEN
   if (!currentUser) {
     return (
-      <div style={{ fontFamily:"'DM Sans','Segoe UI',sans-serif", background:"#0f1117", minHeight:"100vh", color:"#e2e8f0", display:"flex", alignItems:"center", justifyContent:"center" }}>
+      <div style={{ fontFamily:"'DM Sans','Segoe UI',sans-serif", background:"var(--ik-bg)", minHeight:"100vh", color:"var(--ik-text1)", display:"flex", alignItems:"center", justifyContent:"center" }}>
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
           *{box-sizing:border-box;margin:0;padding:0}
-          input:focus{border-color:#f59e0b!important}
-          input::placeholder{color:#334155}
+          input:focus{border-color:var(--ik-amber)!important}
+          input::placeholder{color:var(--ik-line)}
         `}</style>
-        <div style={{ width:"100%", maxWidth:450, padding:"40px", background:"#151b2a", borderRadius:14, border:"1px solid #1e2a3a", textAlign:"center" }}>
-        <div style={{ fontSize:28, fontWeight:800, color:"#f1f5f9", marginBottom:32, letterSpacing:"-0.5px" }}>I K ENTERPRISES</div>
+        <div style={{ width:"100%", maxWidth:450, padding:"40px", background:"var(--ik-panel)", borderRadius:14, border:"1px solid var(--ik-border)", textAlign:"center" }}>
+        <div style={{ fontSize:28, fontWeight:800, color:"var(--ik-text0)", marginBottom:32, letterSpacing:"-0.5px" }}>I K ENTERPRISES</div>
         <div style={{ marginBottom:14 }}>
-            <label style={{ fontSize:11, fontWeight:600, color:"#64748b", letterSpacing:"0.3px", display:"block", marginBottom:8 }}>EMAIL</label>
+            <label style={{ fontSize:11, fontWeight:600, color:"var(--ik-muted)", letterSpacing:"0.3px", display:"block", marginBottom:8 }}>EMAIL</label>
             <input
               value={loginUsername}
               onChange={e => setLoginUsername(e.target.value)}
@@ -6695,7 +6743,7 @@ html += `
           </div>
           
           <div style={{ marginBottom:20 }}>
-            <label style={{ fontSize:11, fontWeight:600, color:"#64748b", letterSpacing:"0.3px", display:"block", marginBottom:8 }}>PASSWORD</label>
+            <label style={{ fontSize:11, fontWeight:600, color:"var(--ik-muted)", letterSpacing:"0.3px", display:"block", marginBottom:8 }}>PASSWORD</label>
             <input
               type="password"
               value={loginPassword}
@@ -6708,7 +6756,7 @@ html += `
           
           <button
             onClick={handleLogin}
-            style={{ background:"linear-gradient(135deg,#f59e0b,#ef4444)", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", width:"100%", marginBottom:20 }}
+            style={{ background:"linear-gradient(135deg,var(--ik-amber),var(--ik-red))", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", width:"100%", marginBottom:20 }}
           >
             LOGIN
           </button>
@@ -6717,7 +6765,7 @@ html += `
         </div>
         
         {toast && (
-          <div style={{ position:"fixed", bottom:28, right:28, background:toast.type==="error"?"#ef4444":"#22c55e", color:"#fff", padding:"12px 18px", borderRadius:10, fontWeight:600, fontSize:13, zIndex:9999 }}>
+          <div style={{ position:"fixed", bottom:28, right:28, background:toast.type==="error"?"var(--ik-red)":"var(--ik-green)", color:"#fff", padding:"12px 18px", borderRadius:10, fontWeight:600, fontSize:13, zIndex:9999 }}>
             {toast.msg}
           </div>
         )}
@@ -6726,19 +6774,19 @@ html += `
   }
 
   return (
-    <div style={{ fontFamily:"'DM Sans','Segoe UI',sans-serif", background:"#0f1117", minHeight:"100vh", color:"#e2e8f0" }}>
+    <div style={{ fontFamily:"'DM Sans','Segoe UI',sans-serif", background:"var(--ik-bg)", minHeight:"100vh", color:"var(--ik-text1)" }}>
      
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
         *{box-sizing:border-box;margin:0;padding:0}
-       input:focus,select:focus{border-color:#f59e0b!important}
-        input::placeholder{color:#334155}
+       input:focus,select:focus{border-color:var(--ik-amber)!important}
+        input::placeholder{color:var(--ik-line)}
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
         input[type=number]{-moz-appearance:textfield}
         ::-webkit-scrollbar{width:6px;height:6px}
-        ::-webkit-scrollbar-track{background:#0f1117}
-        ::-webkit-scrollbar-thumb{background:#1e2a3a;border-radius:4px}
+        ::-webkit-scrollbar-track{background:var(--ik-bg)}
+        ::-webkit-scrollbar-thumb{background:var(--ik-border);border-radius:4px}
 
     @media print {
           body * { visibility: hidden !important; }
@@ -6774,10 +6822,10 @@ html += `
         }
       `}</style>
 
-<header style={{ background:"linear-gradient(135deg,#1a1f2e 0%,#0f1117 100%)", borderBottom:"1px solid #1e2a3a", padding:"0 24px" }}>
+<header style={{ background:"linear-gradient(135deg,var(--ik-panel2) 0%,var(--ik-bg) 100%)", borderBottom:"1px solid var(--ik-border)", padding:"0 24px" }}>
   <div style={{ maxWidth:1500, margin:"0 auto", display:"flex", alignItems:"center", justifyContent:"space-between", height:64 }}>
     <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-      <div style={{ width:40, height:40, background:"linear-gradient(135deg,#f59e0b,#ef4444)", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:800, fontSize:16, color:"#fff" }}>IK</div>
+      <div style={{ width:40, height:40, background:"linear-gradient(135deg,var(--ik-amber),var(--ik-red))", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:800, fontSize:16, color:"#fff" }}>IK</div>
     </div>
     
  <div style={{ display:"flex", alignItems:"center", gap:16, flex:1, marginLeft:40, minWidth:0 }}>
@@ -6809,8 +6857,8 @@ html += `
                   cursor:"pointer", 
                   fontSize:13, 
                   fontWeight:600, 
-                  background: view===tab ? "#f59e0b" : "transparent", 
-                  color: view===tab ? "#0f1117" : "#94a3b8", 
+                  background: view===tab ? "var(--ik-amber)" : "transparent", 
+                  color: view===tab ? "var(--ik-bg)" : "var(--ik-text3)", 
                   transition:"all .15s",
                   whiteSpace:"nowrap",
                   flexShrink:0
@@ -6826,8 +6874,8 @@ html += `
           id="navScrollbar" 
           style={{ 
             height:"6px", 
-            background:"#0f1117", 
-            borderTop:"1px solid #1e2a3a",
+            background:"var(--ik-bg)", 
+            borderTop:"1px solid var(--ik-border)",
             overflowX:"auto", 
             overflowY:"hidden",
             borderRadius:"0 0 4px 4px"
@@ -6836,7 +6884,7 @@ html += `
           <div 
             style={{ 
               height:"4px", 
-              background:"#2a3a50", 
+              background:"var(--ik-border2)", 
               borderRadius:"2px", 
               width:`${navScrollWidth}px`,
               margin:"1px",
@@ -6846,20 +6894,29 @@ html += `
         </div>
       </div>
       
+   {/* THEME TOGGLE */}
+      <button
+        onClick={() => setTheme(t => (t === "light" ? "dark" : "light"))}
+        title={theme === "light" ? "Switch to dark" : "Switch to light"}
+        aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+        style={{ marginLeft:16, flexShrink:0, width:38, height:38, borderRadius:10, border:"1px solid var(--ik-border2)", background:"var(--ik-panel)", fontSize:18, cursor:"pointer", lineHeight:1 }}
+      >
+        {theme === "light" ? "🌙" : "☀️"}
+      </button>
    {/* USER INFO & LOGOUT */}
-      <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4, paddingLeft:16, borderLeft:"1px solid #1e2a3a", flexShrink:0 }}>
-        <button onClick={handleLogout} style={{ background:"#ef4444", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", flexShrink:0 }}>
+      <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4, paddingLeft:16, borderLeft:"1px solid var(--ik-border)", flexShrink:0 }}>
+        <button onClick={handleLogout} style={{ background:"var(--ik-red)", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", flexShrink:0 }}>
           LOGOUT
         </button>
-        <div style={{ fontSize:11, color:"#64748b" }}>{currentUser.username}</div>
+        <div style={{ fontSize:11, color:"var(--ik-muted)" }}>{currentUser.username}</div>
       </div>
    {/* FINANCIAL YEAR SELECTOR */}
-      <div style={{ display:"flex", alignItems:"center", gap:8, paddingLeft:16, borderLeft:"1px solid #1e2a3a", flexShrink:0 }}>
-        <span style={{ fontSize:10, color:"#64748b", fontWeight:600, letterSpacing:"0.5px" }}>FY</span>
+      <div style={{ display:"flex", alignItems:"center", gap:8, paddingLeft:16, borderLeft:"1px solid var(--ik-border)", flexShrink:0 }}>
+        <span style={{ fontSize:10, color:"var(--ik-muted)", fontWeight:600, letterSpacing:"0.5px" }}>FY</span>
         <select
           value={activeFY}
           onChange={e => setActiveFY(e.target.value)}
-          style={{ background:"#0f1117", border:"1px solid #f59e0b", borderRadius:8, padding:"6px 10px", color:"#f59e0b", fontSize:13, fontWeight:700, cursor:"pointer", outline:"none" }}
+          style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-amber)", borderRadius:8, padding:"6px 10px", color:"var(--ik-amber)", fontSize:13, fontWeight:700, cursor:"pointer", outline:"none" }}
         >
        {financialYears
   .filter(fyObj => {
@@ -6884,10 +6941,10 @@ html += `
             <div>
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20 }}>
                 <div>
-                  <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9" }}>
+                  <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)" }}>
                     {editMode ? `Editing · Ref #${form.refNo}` : "New Transaction Entry"}
                   </h2>
-                  {form.refNo && <div style={{ fontSize:12, color:"#64748b", marginTop:2 }}>
+                  {form.refNo && <div style={{ fontSize:12, color:"var(--ik-muted)", marginTop:2 }}>
                     {editMode ? "EDITING MODE — changes will update existing record" : ""}
                   </div>}
                 </div>
@@ -6897,7 +6954,7 @@ html += `
                     return (
                       <label key={o.key} title="Shortage and quality claim will not be deducted"
                         style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 14px", borderRadius:10, cursor:"pointer", fontWeight:800, fontSize:13, letterSpacing:"0.5px",
-                          border: `1px solid ${on ? "#f59e0b" : "#2a3a50"}`, background: on ? "#f59e0b1f" : "#151b2a", color: on ? "#f59e0b" : "#94a3b8" }}>
+                          border: `1px solid ${on ? "var(--ik-amber)" : "var(--ik-border2)"}`, background: on ? "#f59e0b1f" : "var(--ik-panel)", color: on ? "var(--ik-amber)" : "var(--ik-text3)" }}>
                         <input type="checkbox" checked={on} style={{ width:16, height:16, cursor:"pointer" }}
                           onChange={e => {
                             const v = e.target.checked;
@@ -6908,9 +6965,9 @@ html += `
                       </label>
                     );
                   })}
-                  {(form.isSpot || form.isAdat) && <span style={{ fontSize:11, color:"#f59e0b" }}>no shortage / claim deduction</span>}
+                  {(form.isSpot || form.isAdat) && <span style={{ fontSize:11, color:"var(--ik-amber)" }}>no shortage / claim deduction</span>}
                 </div>
-                {editMode && <button onClick={handleNew} style={{ background:"#1e2a3a", border:"1px solid #2a3a50", borderRadius:10, padding:"9px 18px", color:"#94a3b8", fontWeight:600, fontSize:13, cursor:"pointer" }}>✕ Cancel Edit</button>}
+                {editMode && <button onClick={handleNew} style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:10, padding:"9px 18px", color:"var(--ik-text3)", fontWeight:600, fontSize:13, cursor:"pointer" }}>✕ Cancel Edit</button>}
               </div>
 
               {/* Section 1: Transaction Details */}
@@ -6919,13 +6976,13 @@ html += `
                 <div style={grid}>
                <div><label style={lbl}>Ref No *</label>
                     <div style={{ display:"flex", gap:8 }}>
-                      <input name="refNo" value={form.refNo} onChange={handleChange} style={{ ...inp, borderColor: form.refNo ? "#f59e0b" : "#1e2a3a", flex:1 }} placeholder="Enter Ref No" />
-                      <button onClick={handleEditByRef} style={{ background:"linear-gradient(135deg,#38bdf8,#0284c7)", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer", whiteSpace:"nowrap" }}>
+                      <input name="refNo" value={form.refNo} onChange={handleChange} style={{ ...inp, borderColor: form.refNo ? "var(--ik-amber)" : "var(--ik-border)", flex:1 }} placeholder="Enter Ref No" />
+                      <button onClick={handleEditByRef} style={{ background:"linear-gradient(135deg,var(--ik-sky),var(--ik-blue2))", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer", whiteSpace:"nowrap" }}>
                         ✏ Edit
                       </button>
                     </div>
                     {!editMode && form.refNo.trim() && records.some(r => r.refNo.trim().toUpperCase() === form.refNo.trim().toUpperCase()) && (
-                      <div style={{ fontSize:11, color:"#ef4444", fontWeight:600, marginTop:4 }}>
+                      <div style={{ fontSize:11, color:"var(--ik-red)", fontWeight:600, marginTop:4 }}>
                         ⚠ Ref No {form.refNo.trim()} already exists
                       </div>
                     )}
@@ -7007,7 +7064,7 @@ html += `
                           }
                           setClaimCalcOpen(true);
                         }}
-                        style={{ background:"#1e2a3a", border:"1px solid #2a3a50", borderRadius:8, padding:"0 12px", color:"#38bdf8", fontWeight:700, fontSize:16, cursor:"pointer" }}
+                        style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"0 12px", color:"var(--ik-sky)", fontWeight:700, fontSize:16, cursor:"pointer" }}
                         title="Claim Calculator">🧮</button>
                     </div>
                   </div>
@@ -7017,8 +7074,8 @@ html += `
                   <div><label style={lbl}>Brokerage Amt (manual override)</label>
                     <input type="number" name="brokerageAmt" value={form.brokerageAmt} onChange={handleChange} style={inp} placeholder="Auto calculated" />
                   </div>
-                  <div><label style={lbl}>TDS/TCS <span style={{ color:"#22c55e", fontWeight:700 }}>AUTO</span></label>
-                    <input disabled value={"₹ " + (autoTDS||0).toLocaleString("en-IN")} style={{ ...inp, color:"#22c55e", fontWeight:700, cursor:"not-allowed", opacity:0.8 }} />
+                  <div><label style={lbl}>TDS/TCS <span style={{ color:"var(--ik-green)", fontWeight:700 }}>AUTO</span></label>
+                    <input disabled value={"₹ " + (autoTDS||0).toLocaleString("en-IN")} style={{ ...inp, color:"var(--ik-green)", fontWeight:700, cursor:"not-allowed", opacity:0.8 }} />
                   </div>
                 </div>
               </div>
@@ -7091,25 +7148,25 @@ html += `
                             </select>
                           </div>
                           <button onClick={addAdjustment}
-                            style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"9px 20px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer", height:38 }}>
+                            style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"9px 20px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer", height:38 }}>
                             + Add
                           </button>
                         </div>
                       )}
 
                       {lines.length === 0 ? (
-                        <div style={{ fontSize:12, color:"#64748b", padding:"8px 0" }}>No adjustments on this bill.</div>
+                        <div style={{ fontSize:12, color:"var(--ik-muted)", padding:"8px 0" }}>No adjustments on this bill.</div>
                       ) : (
                         <div>
                           {lines.map(l => (
-                            <div key={l.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"9px 12px", background:"#0f1117", borderRadius:6, marginBottom:6 }}>
-                              <span style={{ fontSize:12, color:"#e2e8f0", fontWeight:600, minWidth:120 }}>{l.label}</span>
-                              <span style={{ fontSize:12, color: l.isDeduct ? "#ef4444" : "#22c55e", fontWeight:700 }}>
+                            <div key={l.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"9px 12px", background:"var(--ik-bg)", borderRadius:6, marginBottom:6 }}>
+                              <span style={{ fontSize:12, color:"var(--ik-text1)", fontWeight:600, minWidth:120 }}>{l.label}</span>
+                              <span style={{ fontSize:12, color: l.isDeduct ? "var(--ik-red)" : "var(--ik-green)", fontWeight:700 }}>
                                 {l.isDeduct ? "−" : "+"} ₹{l.amount.toLocaleString("en-IN")}
                               </span>
-                              <span style={{ fontSize:10, color:"#64748b" }}>{l.isDeduct ? "Deduct" : "Add"}</span>
+                              <span style={{ fontSize:10, color:"var(--ik-muted)" }}>{l.isDeduct ? "Deduct" : "Add"}</span>
                               <button onClick={() => removeAdjustment(l.field)}
-                                style={{ marginLeft:"auto", background:"#ef4444", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer" }}>
+                                style={{ marginLeft:"auto", background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer" }}>
                                 Remove
                               </button>
                             </div>
@@ -7147,7 +7204,7 @@ html += `
               <div style={sec}>
                 <div style={stitle}>Linked References & Note</div>
                 <div style={grid}>
-                  <div><label style={lbl}>Link Ref A <span style={{ color:"#64748b", fontWeight:400 }}>(multi-location)</span></label>
+                  <div><label style={lbl}>Link Ref A <span style={{ color:"var(--ik-muted)", fontWeight:400 }}>(multi-location)</span></label>
                     <input name="refA" value={form.refA} onChange={handleChange} style={inp} placeholder="Ref No for location A" />
                   </div>
                   <div><label style={lbl}>Link Ref B</label>
@@ -7160,14 +7217,14 @@ html += `
               </div>
 
              <div style={{ display:"flex", gap:12, alignItems:"center" }}>
-                <button onClick={handleSubmit} style={{ background:"linear-gradient(135deg,#f59e0b,#ef4444)", border:"none", borderRadius:10, padding:"13px 32px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", letterSpacing:"0.3px" }}>
+                <button onClick={handleSubmit} style={{ background:"linear-gradient(135deg,var(--ik-amber),var(--ik-red))", border:"none", borderRadius:10, padding:"13px 32px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", letterSpacing:"0.3px" }}>
                   {editMode ? "✔ Update Record" : "✔ Submit Form"}
                 </button>
-                <button onClick={handleNew} style={{ background:"#1e2a3a", border:"1px solid #2a3a50", borderRadius:10, padding:"12px 22px", color:"#94a3b8", fontWeight:600, fontSize:13, cursor:"pointer" }}>
+                <button onClick={handleNew} style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:10, padding:"12px 22px", color:"var(--ik-text3)", fontWeight:600, fontSize:13, cursor:"pointer" }}>
                   Clear Form
                 </button>
                 {editMode && (
-                  <button onClick={handleDeleteEntry} style={{ marginLeft:"auto", background:"#ef4444", border:"none", borderRadius:10, padding:"12px 22px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  <button onClick={handleDeleteEntry} style={{ marginLeft:"auto", background:"var(--ik-red)", border:"none", borderRadius:10, padding:"12px 22px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                     🗑 Delete Record
                   </button>
                 )}
@@ -7175,8 +7232,8 @@ html += `
             </div>
 
             {/* LIVE CALC PANEL */}
-            <div style={{ background:"linear-gradient(135deg,#1a1f2e,#0f1117)", border:"1px solid #2a3a50", borderRadius:14, padding:"20px 22px", position:"sticky", top:20 }}>
-              <div style={{ fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"#38bdf8", marginBottom:16 }}>⚡ Live Calculation</div>
+            <div style={{ background:"linear-gradient(135deg,var(--ik-panel2),var(--ik-bg))", border:"1px solid var(--ik-border2)", borderRadius:14, padding:"20px 22px", position:"sticky", top:20 }}>
+              <div style={{ fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"var(--ik-sky)", marginBottom:16 }}>⚡ Live Calculation</div>
         {(() => {
                 // Adjustment display: sign by intent (deductSign = stored sign meaning "deduct")
                 const adj = (val, deductSign) => {
@@ -7210,18 +7267,18 @@ html += `
                 ];
                 return rows.filter(([, v]) => v !== null);
               })().map(([l,v]) => (
-                <div key={l} style={{ display:"flex", justifyContent:"space-between", padding:"7px 0", borderBottom:"1px solid #1e2a3a", fontSize:13 }}>
-                  <span style={{ color:"#64748b" }}>{l}</span>
-                  <span style={{ fontWeight:600, color:"#e2e8f0", fontVariantNumeric:"tabular-nums" }}>{v}</span>
+                <div key={l} style={{ display:"flex", justifyContent:"space-between", padding:"7px 0", borderBottom:"1px solid var(--ik-border)", fontSize:13 }}>
+                  <span style={{ color:"var(--ik-muted)" }}>{l}</span>
+                  <span style={{ fontWeight:600, color:"var(--ik-text1)", fontVariantNumeric:"tabular-nums" }}>{v}</span>
                 </div>
               ))}
               <div style={{ display:"flex", justifyContent:"space-between", padding:"10px 0", marginTop:4 }}>
-                <span style={{ fontWeight:700, color:"#94a3b8" }}>Balance Due</span>
-                <span style={{ fontWeight:800, fontSize:16, fontVariantNumeric:"tabular-nums", color: calc.balance < 0 ? "#ef4444" : calc.balance === 0 ? "#22c55e" : "#f59e0b" }}>
+                <span style={{ fontWeight:700, color:"var(--ik-text3)" }}>Balance Due</span>
+                <span style={{ fontWeight:800, fontSize:16, fontVariantNumeric:"tabular-nums", color: calc.balance < 0 ? "var(--ik-red)" : calc.balance === 0 ? "var(--ik-green)" : "var(--ik-amber)" }}>
                   ₹ {fmt(calc.balance)}
                 </span>
               </div>
-              <div style={{ marginTop:12, padding:"10px 14px", background:"#0f1117", borderRadius:8, fontSize:12, color:"#64748b" }}>
+              <div style={{ marginTop:12, padding:"10px 14px", background:"var(--ik-bg)", borderRadius:8, fontSize:12, color:"var(--ik-muted)" }}>
                {form.partyName && form.billDate && (() => {
                                    const fyStartYear = parseInt(activeFY.split("-")[0], 10);
                   const FY_START = `${fyStartYear}-04-01`; // April 1 of active FY
@@ -7231,7 +7288,7 @@ html += `
                     return (
                       <div style={{ display:"flex", justifyContent:"space-between" }}>
                         <span>TDS applicable from</span>
-                        <span style={{ color:"#64748b", fontWeight:600 }}>Apr 1, {fyStartYear}</span>
+                        <span style={{ color:"var(--ik-muted)", fontWeight:600 }}>Apr 1, {fyStartYear}</span>
                       </div>
                     );
                   }
@@ -7264,15 +7321,15 @@ html += `
                   return (
                     <div>
                       {isExempt && (
-                        <div style={{ marginBottom:6, color:"#f59e0b", fontWeight:700 }}>TDS EXEMPT party — no TDS deducted</div>
+                        <div style={{ marginBottom:6, color:"var(--ik-amber)", fontWeight:700 }}>TDS EXEMPT party — no TDS deducted</div>
                       )}
                       <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
                         <span>Cumulative till this bill</span>
-                        <span style={{ color: crossed?"#ef4444":"#94a3b8", fontWeight:700 }}>₹ {fmt(cumulative)}</span>
+                        <span style={{ color: crossed?"var(--ik-red)":"var(--ik-text3)", fontWeight:700 }}>₹ {fmt(cumulative)}</span>
                       </div>
                       <div style={{ display:"flex", justifyContent:"space-between" }}>
                         <span>TDS Threshold (₹50L)</span>
-                        <span style={{ color: crossed?"#ef4444":"#22c55e", fontWeight:700 }}>
+                        <span style={{ color: crossed?"var(--ik-red)":"var(--ik-green)", fontWeight:700 }}>
                           {crossed ? "⚠ CROSSED by ₹"+fmt(Math.abs(remaining)) : "₹ "+fmt(remaining)+" left"}
                         </span>
                       </div>
@@ -7285,15 +7342,15 @@ html += `
         )}
 {view === "users" && currentUser.role === "Admin" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>USER MANAGEMENT</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>USER MANAGEMENT</h2>
     
     {currentUser.role === "Admin" && (
   <div
     style={{
       marginBottom: 24,
       padding: "16px 18px",
-      background: "#151b2a",
-      border: "1px solid #1e2a3a",
+      background: "var(--ik-panel)",
+      border: "1px solid var(--ik-border)",
       borderRadius: 10,
     }}
   >
@@ -7301,7 +7358,7 @@ html += `
       style={{
         fontSize: 13,
         fontWeight: 700,
-        color: "#f59e0b",
+        color: "var(--ik-amber)",
         marginBottom: 12,
       }}
     >
@@ -7319,11 +7376,11 @@ html += `
         value={recalcTdsFY}
         onChange={(e) => setRecalcTdsFY(e.target.value)}
         style={{
-          background: "#0f1117",
-          border: "1px solid #1e2a3a",
+          background: "var(--ik-bg)",
+          border: "1px solid var(--ik-border)",
           borderRadius: 8,
           padding: "8px 10px",
-          color: "#e2e8f0",
+          color: "var(--ik-text1)",
           fontSize: 13,
           outline: "none",
         }}
@@ -7337,11 +7394,11 @@ html += `
       <button
         onClick={() => handleBulkRecalcTDS(recalcTdsFY)}
         style={{
-          background: "#f59e0b",
+          background: "var(--ik-amber)",
           border: "none",
           borderRadius: 8,
           padding: "9px 18px",
-          color: "#0f1117",
+          color: "var(--ik-bg)",
           fontWeight: 700,
           fontSize: 13,
           cursor: "pointer",
@@ -7351,7 +7408,7 @@ html += `
       </button>
     </div>
     <div
-      style={{ fontSize: 11, color: "#64748b", marginTop: 10, lineHeight: 1.5 }}
+      style={{ fontSize: 11, color: "var(--ik-muted)", marginTop: 10, lineHeight: 1.5 }}
     >
       Use this after bulk imports, party renames, or claim-rule changes. It
       reloads the selected FY’s records, recomputes TDS for every party, and
@@ -7361,10 +7418,10 @@ html += `
   </div>
 )}
     
-    <div style={{ marginBottom:20, padding:"16px 18px", background:"#151b2a", border:"1px solid #2a3a50", borderRadius:10, display:"flex", alignItems:"center", gap:14, flexWrap:"wrap" }}>
+    <div style={{ marginBottom:20, padding:"16px 18px", background:"var(--ik-panel)", border:"1px solid var(--ik-border2)", borderRadius:10, display:"flex", alignItems:"center", gap:14, flexWrap:"wrap" }}>
                 <div style={{ flex:1, minWidth:200 }}>
-                  <div style={{ fontSize:13, fontWeight:700, color:"#e2e8f0" }}>Full Backup</div>
-                  <div style={{ fontSize:11, color:"#64748b", marginTop:2 }}>Downloads every table as a JSON file. Keep it somewhere safe (Drive/OneDrive).</div>
+                  <div style={{ fontSize:13, fontWeight:700, color:"var(--ik-text1)" }}>Full Backup</div>
+                  <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:2 }}>Downloads every table as a JSON file. Keep it somewhere safe (Drive/OneDrive).</div>
                 </div>
                 <button
                   onClick={async () => {
@@ -7391,13 +7448,13 @@ html += `
                       console.error("Backup failed:", e);
                     }
                   }}
-                  style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"11px 22px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+                  style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"11px 22px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}>
                   ⬇ Backup JSON
                 </button>
               </div>
-    <div style={{ marginBottom:20, padding:"16px 18px", background:"#151b2a", border:"1px solid #f59e0b", borderRadius:10 }}>
-                <div style={{ fontSize:13, fontWeight:700, color:"#f59e0b" }}>Restore from Backup</div>
-                <div style={{ fontSize:11, color:"#64748b", margin:"2px 0 12px" }}>Uploads a backup JSON and merges it into the database (upsert). Existing rows are updated, missing rows re-created.</div>
+    <div style={{ marginBottom:20, padding:"16px 18px", background:"var(--ik-panel)", border:"1px solid var(--ik-amber)", borderRadius:10 }}>
+                <div style={{ fontSize:13, fontWeight:700, color:"var(--ik-amber)" }}>Restore from Backup</div>
+                <div style={{ fontSize:11, color:"var(--ik-muted)", margin:"2px 0 12px" }}>Uploads a backup JSON and merges it into the database (upsert). Existing rows are updated, missing rows re-created.</div>
                 <input
                   type="file"
                   accept="application/json"
@@ -7428,25 +7485,25 @@ html += `
                       console.error("Restore failed:", err);
                     }
                   }}
-                  style={{ fontSize:12, color:"#cbd5e1" }}
+                  style={{ fontSize:12, color:"var(--ik-text2)" }}
                 />
               </div>
     
     
     <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:24 }}>
       {currentUser.role === "Admin" && (
-  <div style={{ marginBottom:24, padding:16, background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:10 }}>
-    <div style={{ fontSize:13, fontWeight:700, color:"#f59e0b", marginBottom:12 }}>➕ CREATE FINANCIAL YEAR</div>
+  <div style={{ marginBottom:24, padding:16, background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:10 }}>
+    <div style={{ fontSize:13, fontWeight:700, color:"var(--ik-amber)", marginBottom:12 }}>➕ CREATE FINANCIAL YEAR</div>
     <div style={{ display:"flex", gap:10, alignItems:"center", flexWrap:"wrap" }}>
-      <span style={{ fontSize:12, color:"#64748b" }}>Start year (April):</span>
+      <span style={{ fontSize:12, color:"var(--ik-muted)" }}>Start year (April):</span>
       <input
         type="number"
         value={newFYStart}
         onChange={e => setNewFYStart(e.target.value)}
         placeholder="e.g. 2025"
-        style={{ width:110, background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"8px 10px", color:"#e2e8f0", fontSize:13, outline:"none" }}
+        style={{ width:110, background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"8px 10px", color:"var(--ik-text1)", fontSize:13, outline:"none" }}
       />
-      <span style={{ fontSize:12, color:"#cbd5e1" }}>
+      <span style={{ fontSize:12, color:"var(--ik-text2)" }}>
         {newFYStart && /^\d{4}$/.test(newFYStart)
           ? `→ FY ${newFYStart}-${String((parseInt(newFYStart,10)+1)%100).padStart(2,'0')}`
           : ""}
@@ -7462,12 +7519,12 @@ html += `
           setNewFYStart("");
           showToast(`Created FY ${res.fy}`, "success");
         }}
-        style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"8px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}
+        style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"8px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}
       >
         Create
       </button>
     </div>
-    <div style={{ fontSize:11, color:"#64748b", marginTop:10 }}>
+    <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:10 }}>
       Existing: {financialYears.map(f => f.fy).join(", ") || "none"}
     </div>
   </div>
@@ -7502,7 +7559,7 @@ html += `
         
         <div style={{ marginBottom:16 }}>
           <label style={{...lbl, marginBottom:10}}>Tab Access</label>
-          <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:12 }}>
+          <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:12 }}>
             {allTabs.map(tab => (
               <label key={tab} style={{ display:"flex", alignItems:"center", marginBottom:10, cursor:"pointer" }}>
                 <input
@@ -7511,7 +7568,7 @@ html += `
                   onChange={() => editingUserId ? handleEditToggleTab(tab) : handleToggleTab(tab)}
                   style={{ marginRight:8, cursor:"pointer", width:16, height:16 }}
                 />
-                <span style={{ fontSize:12, color:"#cbd5e1" }}>{tabLabels[tab]}</span>
+                <span style={{ fontSize:12, color:"var(--ik-text2)" }}>{tabLabels[tab]}</span>
               </label>
             ))}
           </div>
@@ -7519,9 +7576,9 @@ html += `
         
         <div style={{ marginBottom:16 }}>
           <label style={{...lbl, marginBottom:10}}>Financial Year Access</label>
-          <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:12 }}>
+          <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:12 }}>
             {financialYears.length === 0 ? (
-              <span style={{ fontSize:11, color:"#64748b" }}>No financial years created yet.</span>
+              <span style={{ fontSize:11, color:"var(--ik-muted)" }}>No financial years created yet.</span>
             ) : financialYears.map(fyObj => {
               const fy = fyObj.fy;
               return (
@@ -7532,11 +7589,11 @@ html += `
                     onChange={() => editingUserId ? handleEditToggleFY(fy) : handleToggleFY(fy)}
                     style={{ marginRight:8, cursor:"pointer", width:16, height:16 }}
                   />
-                  <span style={{ fontSize:12, color:"#cbd5e1" }}>{fy}</span>
+                  <span style={{ fontSize:12, color:"var(--ik-text2)" }}>{fy}</span>
                 </label>
               );
             })}
-            <div style={{ fontSize:10, color:"#64748b", marginTop:4 }}>
+            <div style={{ fontSize:10, color:"var(--ik-muted)", marginTop:4 }}>
               Leave all unchecked to allow all years.
             </div>
           </div>
@@ -7545,14 +7602,14 @@ html += `
         <div style={{ display:"flex", gap:12 }}>
           <button
             onClick={editingUserId ? handleSaveEdit : handleAddUser}
-            style={{ flex:1, background: editingUserId ? "linear-gradient(135deg,#3b82f6,#0284c7)" : "linear-gradient(135deg,#22c55e,#16a34a)", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+            style={{ flex:1, background: editingUserId ? "linear-gradient(135deg,var(--ik-blue),var(--ik-blue2))" : "linear-gradient(135deg,var(--ik-green),#16a34a)", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
           >
             {editingUserId ? "✔ SAVE CHANGES" : "+ ADD USER"}
           </button>
           {editingUserId && (
             <button
               onClick={handleCancelEdit}
-              style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+              style={{ flex:1, background:"var(--ik-red)", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
             >
               ✕ CANCEL
             </button>
@@ -7571,17 +7628,17 @@ html += `
                 display:"flex", 
                 flexDirection:"column", 
                 padding:"14px", 
-                background:"#0f1117", 
+                background:"var(--ik-bg)", 
                 borderRadius:8, 
                 marginBottom:12, 
-                border: editingUserId === user.id ? "2px solid #22c55e" : "1px solid #1e2a3a",
+                border: editingUserId === user.id ? "2px solid var(--ik-green)" : "1px solid var(--ik-border)",
                 transition:"all 0.2s"
               }}
             >
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"start", marginBottom:10 }}>
                 <div>
-                  <div style={{ fontSize:13, fontWeight:600, color:"#e2e8f0" }}>{user.username}</div>
-                  <div style={{ fontSize:10, color:"#64748b", marginTop:4 }}>
+                  <div style={{ fontSize:13, fontWeight:600, color:"var(--ik-text1)" }}>{user.username}</div>
+                  <div style={{ fontSize:10, color:"var(--ik-muted)", marginTop:4 }}>
                     <span style={{ background: user.role === "Admin" ? "#ef444466" : "#f59e0b66", padding:"2px 6px", borderRadius:4, marginRight:6 }}>
                       {user.role}
                     </span>
@@ -7594,7 +7651,7 @@ html += `
                       <button
                         onClick={() => handleStartEdit(user)}
                         style={{ 
-                          background: editingUserId === user.id ? "#22c55e" : "#3b82f6", 
+                          background: editingUserId === user.id ? "var(--ik-green)" : "var(--ik-blue)", 
                           border:"none", 
                           borderRadius:6, 
                           padding:"4px 10px", 
@@ -7609,18 +7666,18 @@ html += `
                       </button>
                       <button
                         onClick={() => handleDeleteUser(user.id)}
-                        style={{ background:"#ef4444", border:"none", borderRadius:6, padding:"4px 10px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer" }}
+                        style={{ background:"var(--ik-red)", border:"none", borderRadius:6, padding:"4px 10px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer" }}
                       >
                         DEL
                       </button>
                     </>
                   ) : (
-                    <span style={{ fontSize:10, color:"#64748b", fontStyle:"italic" }}>Current User</span>
+                    <span style={{ fontSize:10, color:"var(--ik-muted)", fontStyle:"italic" }}>Current User</span>
                   )}
                 </div>
               </div>
               
-              <div style={{ fontSize:9, color:"#94a3b8", padding:8, background:"#151b2a", borderRadius:6, display:"flex", flexWrap:"wrap", gap:6 }}>
+              <div style={{ fontSize:9, color:"var(--ik-text3)", padding:8, background:"var(--ik-panel)", borderRadius:6, display:"flex", flexWrap:"wrap", gap:6 }}>
                 {user.tabs && user.tabs.map(tab => (
                   <span key={tab} style={{ background:"#22c55e66", padding:"2px 6px", borderRadius:3, whiteSpace:"nowrap" }}>
                     ✓ {tabLabels[tab]}
@@ -7636,7 +7693,7 @@ html += `
 )}
 {view === "banking" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>🏦 BANKING RECONCILIATION</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>🏦 BANKING RECONCILIATION</h2>
     
     {/* Bank Sub-Tabs */}
     <div style={{ display:"flex", gap:8, marginBottom:20 }}>
@@ -7648,8 +7705,8 @@ html += `
             padding:"10px 20px",
             borderRadius:8,
             border:"none",
-            background: selectedBankTab === bank ? "#f59e0b" : "#1e2a3a",
-            color: selectedBankTab === bank ? "#0f1117" : "#94a3b8",
+            background: selectedBankTab === bank ? "var(--ik-amber)" : "var(--ik-border)",
+            color: selectedBankTab === bank ? "var(--ik-bg)" : "var(--ik-text3)",
             fontWeight:700,
             cursor:"pointer"
           }}
@@ -7660,14 +7717,14 @@ html += `
     </div>
       {/* SUMMARY CARDS */}
 <div style={{ display:"flex", gap:12, marginBottom:20, flexWrap:"wrap" }}>
-  <div style={{ flex:1, background:"#151b2a", borderRadius:8, padding:16, border:"1px solid #1e2a3a", minWidth:"200px" }}>
-    <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginBottom:6 }}>TOTAL TRANSACTIONS</div>
-    <div style={{ fontSize:24, fontWeight:800, color:"#f59e0b" }}>{bankingData[selectedBankTab].length}</div>
+  <div style={{ flex:1, background:"var(--ik-panel)", borderRadius:8, padding:16, border:"1px solid var(--ik-border)", minWidth:"200px" }}>
+    <div style={{ fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:6 }}>TOTAL TRANSACTIONS</div>
+    <div style={{ fontSize:24, fontWeight:800, color:"var(--ik-amber)" }}>{bankingData[selectedBankTab].length}</div>
   </div>
   
-  <div style={{ flex:1, background:"#151b2a", borderRadius:8, padding:16, border:"1px solid #1e2a3a", minWidth:"200px" }}>
-    <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginBottom:6 }}>LATEST STATEMENT DATE</div>
-    <div style={{ fontSize:24, fontWeight:800, color:"#22c55e" }}>
+  <div style={{ flex:1, background:"var(--ik-panel)", borderRadius:8, padding:16, border:"1px solid var(--ik-border)", minWidth:"200px" }}>
+    <div style={{ fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:6 }}>LATEST STATEMENT DATE</div>
+    <div style={{ fontSize:24, fontWeight:800, color:"var(--ik-green)" }}>
   {(() => {
     if (bankingData[selectedBankTab].length === 0) return "—";
     
@@ -7693,7 +7750,7 @@ html += `
     <div style={{ display:"flex", gap:12, marginBottom:20, flexWrap:"wrap" }}>
       <button
         onClick={() => handlePasteBankData(selectedBankTab)}
-        style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
+        style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
       >
         📋 Paste Bank Data
       </button>
@@ -7712,7 +7769,7 @@ html += `
     </div>
 
    {/* Bank Data Table with Validation (virtualized) */}
-    <div style={{ width:"100vw", marginLeft:"calc(50% - 50vw)", borderRadius:8, border:"1px solid #1e2a3a", height:"700px", padding:"0 20px", boxSizing:"border-box" }}>
+    <div style={{ width:"100vw", marginLeft:"calc(50% - 50vw)", borderRadius:8, border:"1px solid var(--ik-border)", height:"700px", padding:"0 20px", boxSizing:"border-box" }}>
       {(() => {
  const toComparable = (dateStr) => {
   const parts = String(dateStr || "").split('-');
@@ -7820,7 +7877,7 @@ html += `
         const cols = BANK_MAIN_COLS.map(c => c.key === "narration" ? { ...c, w: narrationWidth } : c);
 
         if (filtered.length === 0) {
-          return <div style={{ padding:20, textAlign:"center", color:"#64748b" }}>No matching transactions.</div>;
+          return <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)" }}>No matching transactions.</div>;
         }
 
         return (
@@ -7830,16 +7887,16 @@ html += `
             computeItemKey={(_, item) => item.key}
             components={makeBankMainComponents(narrationWidth, chqRefWidth, refNoWidth)}
             fixedHeaderContent={() => (
-              <tr style={{ background:"#151b2a" }}>
+              <tr style={{ background:"var(--ik-panel)" }}>
                     {cols.map((c, i) => (
       <th key={i} style={{ 
         padding:"8px 6px", 
         textAlign:c.align, 
-        color:"#64748b", 
+        color:"var(--ik-muted)", 
         fontWeight:700, 
         whiteSpace:"nowrap", 
-        background:"#151b2a", 
-        borderRight: i < cols.length - 1 ? "1px solid #1e2a3a" : "none", 
+        background:"var(--ik-panel)", 
+        borderRight: i < cols.length - 1 ? "1px solid var(--ik-border)" : "none", 
             position: (c.key === "narration" || c.key === "chqRef" || c.key === "refNo") ? "relative" : undefined, 
     userSelect: (c.key === "narration" || c.key === "chqRef" || c.key === "refNo") ? "none" : undefined 
       }}>
@@ -7861,7 +7918,7 @@ html += `
               document.addEventListener("mousemove", onMove);
               document.addEventListener("mouseup", onUp);
             }}
-            style={{ position:"absolute", right:0, top:0, width:"5px", height:"100%", cursor:"col-resize", background:"#f59e0b", opacity:0, transition:"opacity .2s" }}
+            style={{ position:"absolute", right:0, top:0, width:"5px", height:"100%", cursor:"col-resize", background:"var(--ik-amber)", opacity:0, transition:"opacity .2s" }}
             onMouseEnter={(e) => e.currentTarget.style.opacity = "0.8"}
             onMouseLeave={(e) => e.currentTarget.style.opacity = "0"}
           />
@@ -7883,7 +7940,7 @@ html += `
               document.addEventListener("mousemove", onMove);
               document.addEventListener("mouseup", onUp);
             }}
-            style={{ position:"absolute", right:0, top:0, width:"5px", height:"100%", cursor:"col-resize", background:"#f59e0b", opacity:0, transition:"opacity .2s" }}
+            style={{ position:"absolute", right:0, top:0, width:"5px", height:"100%", cursor:"col-resize", background:"var(--ik-amber)", opacity:0, transition:"opacity .2s" }}
             onMouseEnter={(e) => e.currentTarget.style.opacity = "0.8"}
             onMouseLeave={(e) => e.currentTarget.style.opacity = "0"}
           />
@@ -7904,7 +7961,7 @@ html += `
       document.addEventListener("mousemove", onMove);
       document.addEventListener("mouseup", onUp);
     }}
-    style={{ position:"absolute", right:0, top:0, width:"5px", height:"100%", cursor:"col-resize", background:"#f59e0b", opacity:0, transition:"opacity .2s" }}
+    style={{ position:"absolute", right:0, top:0, width:"5px", height:"100%", cursor:"col-resize", background:"var(--ik-amber)", opacity:0, transition:"opacity .2s" }}
     onMouseEnter={(e) => e.currentTarget.style.opacity = "0.8"}
     onMouseLeave={(e) => e.currentTarget.style.opacity = "0"}
   />
@@ -7923,13 +7980,13 @@ html += `
       })()}
     </div>    
     {bankingData[selectedBankTab].length === 0 && (
-      <div style={{ padding:20, textAlign:"center", color:"#64748b" }}>No bank data. Click "Paste Bank Data" to import.</div>
+      <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)" }}>No bank data. Click "Paste Bank Data" to import.</div>
     )}
   </div>
 )}
 {view === "reconcile" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>🔗 RECONCILIATION</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>🔗 RECONCILIATION</h2>
     
     {/* MODE TOGGLE */}
     <div style={{ display:"flex", gap:8, marginBottom:20 }}>
@@ -7939,8 +7996,8 @@ html += `
           padding:"10px 20px",
           borderRadius:8,
           border:"none",
-          background: reconcileMode === "pmt" ? "#f59e0b" : "#1e2a3a",
-          color: reconcileMode === "pmt" ? "#0f1117" : "#94a3b8",
+          background: reconcileMode === "pmt" ? "var(--ik-amber)" : "var(--ik-border)",
+          color: reconcileMode === "pmt" ? "var(--ik-bg)" : "var(--ik-text3)",
           fontWeight:700,
           cursor:"pointer"
         }}
@@ -7953,8 +8010,8 @@ html += `
           padding:"10px 20px",
           borderRadius:8,
           border:"none",
-          background: reconcileMode === "sales" ? "#f59e0b" : "#1e2a3a",
-          color: reconcileMode === "sales" ? "#0f1117" : "#94a3b8",
+          background: reconcileMode === "sales" ? "var(--ik-amber)" : "var(--ik-border)",
+          color: reconcileMode === "sales" ? "var(--ik-bg)" : "var(--ik-text3)",
           fontWeight:700,
           cursor:"pointer"
         }}
@@ -7973,8 +8030,8 @@ html += `
             padding:"10px 20px",
             borderRadius:8,
             border:"none",
-            background: selectedReconcileBank === bank ? "#f59e0b" : "#1e2a3a",
-            color: selectedReconcileBank === bank ? "#0f1117" : "#94a3b8",
+            background: selectedReconcileBank === bank ? "var(--ik-amber)" : "var(--ik-border)",
+            color: selectedReconcileBank === bank ? "var(--ik-bg)" : "var(--ik-text3)",
             fontWeight:700,
             cursor:"pointer"
           }}
@@ -8026,15 +8083,15 @@ html += `
         const cols = baseCols.map(c => c.label === "Narration" ? { ...c, w: reconcileNarrationWidth } : c);
         const colsWidth = cols.reduce((s, c) => s + c.w, 0);
         return (
-       <div style={{ border:"1px solid #1e2a3a", display:"flex", flexDirection:"column", overflow:"hidden" }}>
-            <div style={{ padding:"12px 16px", background:"#151b2a", borderBottom:"1px solid #1e2a3a", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"space-between", gap:10 }}>
-              <span style={{ fontWeight:700, color:"#f59e0b", fontSize:12 }}>BANK TRANSACTIONS ({selectedReconcileBank})</span>
+       <div style={{ border:"1px solid var(--ik-border)", display:"flex", flexDirection:"column", overflow:"hidden" }}>
+            <div style={{ padding:"12px 16px", background:"var(--ik-panel)", borderBottom:"1px solid var(--ik-border)", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"space-between", gap:10 }}>
+              <span style={{ fontWeight:700, color:"var(--ik-amber)", fontSize:12 }}>BANK TRANSACTIONS ({selectedReconcileBank})</span>
               <input
                 type="date"
                 value={reconcileFromDate}
                 onChange={(e) => setReconcileFromDate(e.target.value)}
                 title="Show bank transactions from this date onward"
-                style={{ background:"#0f1420", border:"1px solid #1e2a3a", borderRadius:6, padding:"4px 8px", color:"#e2e8f0", fontSize:11, fontWeight:600 }}
+                style={{ background:"var(--ik-bg2)", border:"1px solid var(--ik-border)", borderRadius:6, padding:"4px 8px", color:"var(--ik-text1)", fontSize:11, fontWeight:600 }}
               />
             </div>
             <div style={{ flex:1, overflowX:"auto", overflowY:"hidden" }}>
@@ -8053,13 +8110,13 @@ html += `
                     const t = bankFiltered[props["data-index"]];
                     const isSelected = t && selectedBankTransId === t.id;
                     return <tr {...props} onClick={() => t && setSelectedBankTransId(t.id)}
-                      style={{ ...style, borderBottom:"1px solid #1e2a3a", background: isSelected ? "#f59e0b33" : props["data-index"] % 2 === 0 ? "#0f1117" : "#151b2a", cursor:"pointer", outline: isSelected ? "2px solid #f59e0b" : "none" }} />;
+                      style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: isSelected ? "#f59e0b33" : props["data-index"] % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)", cursor:"pointer", outline: isSelected ? "2px solid var(--ik-amber)" : "none" }} />;
                   },
                 }}
             fixedHeaderContent={() => (
-                  <tr style={{ background:"#151b2a" }}>
+                  <tr style={{ background:"var(--ik-panel)" }}>
                     {cols.map((c, i) => (
-                      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < cols.length - 1 ? "1px solid #1e2a3a" : "none", position: c.label === "Narration" ? "relative" : undefined, userSelect: c.label === "Narration" ? "none" : undefined }}>
+                      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < cols.length - 1 ? "1px solid var(--ik-border)" : "none", position: c.label === "Narration" ? "relative" : undefined, userSelect: c.label === "Narration" ? "none" : undefined }}>
                         {c.label}
                         {c.label === "Narration" && (
                           <div
@@ -8076,7 +8133,7 @@ html += `
                               document.addEventListener("mousemove", onMove);
                               document.addEventListener("mouseup", onUp);
                             }}
-                            style={{ position:"absolute", right:0, top:0, width:"5px", height:"100%", cursor:"col-resize", background:"#f59e0b", opacity:0, transition:"opacity .2s" }}
+                            style={{ position:"absolute", right:0, top:0, width:"5px", height:"100%", cursor:"col-resize", background:"var(--ik-amber)", opacity:0, transition:"opacity .2s" }}
                             onMouseEnter={(e) => e.currentTarget.style.opacity = "0.8"}
                             onMouseLeave={(e) => e.currentTarget.style.opacity = "0"}
                           />
@@ -8116,9 +8173,9 @@ html += `
           document.addEventListener("mousemove", onMove);
           document.addEventListener("mouseup", onUp);
         }}
-        style={{ cursor:"col-resize", background:"#1e2a3a", borderRadius:3, transition:"background .15s" }}
-        onMouseEnter={(e) => e.currentTarget.style.background = "#f59e0b"}
-        onMouseLeave={(e) => e.currentTarget.style.background = "#1e2a3a"}
+        style={{ cursor:"col-resize", background:"var(--ik-border)", borderRadius:3, transition:"background .15s" }}
+        onMouseEnter={(e) => e.currentTarget.style.background = "var(--ik-amber)"}
+        onMouseLeave={(e) => e.currentTarget.style.background = "var(--ik-border)"}
       />
 
       {/* RIGHT — PMT or SALES */}
@@ -8144,8 +8201,8 @@ const pmtFiltered = filtered
             return pa.num !== pb.num ? pa.num - pb.num : pa.suf.localeCompare(pb.suf);
           });
         return (
-          <div style={{ border:"1px solid #1e2a3a", display:"flex", flexDirection:"column", overflow:"hidden" }}>
-            <div style={{ padding:"12px 16px", background:"#151b2a", borderBottom:"1px solid #1e2a3a", fontWeight:700, color:"#f59e0b", fontSize:12, flexShrink:0 }}>
+          <div style={{ border:"1px solid var(--ik-border)", display:"flex", flexDirection:"column", overflow:"hidden" }}>
+            <div style={{ padding:"12px 16px", background:"var(--ik-panel)", borderBottom:"1px solid var(--ik-border)", fontWeight:700, color:"var(--ik-amber)", fontSize:12, flexShrink:0 }}>
               PAYMENT RECORDS
             </div>
             <div style={{ flex:1, overflowX:"auto", overflowY:"hidden" }}>
@@ -8161,13 +8218,13 @@ const pmtFiltered = filtered
                     </table>
                   ),
                   TableRow: ({ style, ...props }) => (
-                    <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: props["data-index"] % 2 === 0 ? "#0f1117" : "#151b2a" }} />
+                    <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: props["data-index"] % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />
                   ),
                 }}
                 fixedHeaderContent={() => (
-                  <tr style={{ background:"#151b2a" }}>
+                  <tr style={{ background:"var(--ik-panel)" }}>
                     {PMT_RIGHT_COLS.map((c, i) => (
-                      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < PMT_RIGHT_COLS.length - 1 ? "1px solid #1e2a3a" : "none" }}>
+                      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < PMT_RIGHT_COLS.length - 1 ? "1px solid var(--ik-border)" : "none" }}>
                         {c.label}
                       </th>
                     ))}
@@ -8240,9 +8297,9 @@ const pmtFiltered = filtered
         const salesCols = getVisibleSalesCols(salesFiltered);
         const salesColsWidth = salesCols.reduce((s, c) => s + c.w, 0);
         return (
-          <div style={{ border:"1px solid #1e2a3a", display:"flex", flexDirection:"column", overflow:"hidden" }}>
-                      <div style={{ padding:"10px 16px", background:"#151b2a", borderBottom:"1px solid #1e2a3a", flexShrink:0, display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-              <span style={{ fontWeight:700, color:"#f59e0b", fontSize:12, whiteSpace:"nowrap" }}>SALES WORKING RECORDS</span>
+          <div style={{ border:"1px solid var(--ik-border)", display:"flex", flexDirection:"column", overflow:"hidden" }}>
+                      <div style={{ padding:"10px 16px", background:"var(--ik-panel)", borderBottom:"1px solid var(--ik-border)", flexShrink:0, display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
+              <span style={{ fontWeight:700, color:"var(--ik-amber)", fontSize:12, whiteSpace:"nowrap" }}>SALES WORKING RECORDS</span>
               <select
                 value={reconcileSalesParty}
                 onChange={e => { setReconcileSalesParty(e.target.value); setReconcileSalesBroker(""); }}
@@ -8262,7 +8319,7 @@ const pmtFiltered = filtered
               {(reconcileSalesParty || reconcileSalesBroker) && (
                 <button
                   onClick={() => { setReconcileSalesParty(""); setReconcileSalesBroker(""); }}
-                  style={{ background:"transparent", border:"none", color:"#ef4444", fontSize:10, fontWeight:700, cursor:"pointer" }}
+                  style={{ background:"transparent", border:"none", color:"var(--ik-red)", fontSize:10, fontWeight:700, cursor:"pointer" }}
                 >
                   Reset
                 </button>
@@ -8287,13 +8344,13 @@ const pmtFiltered = filtered
                     </table>
                   ),
                   TableRow: ({ style, ...props }) => (
-                    <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: props["data-index"] % 2 === 0 ? "#0f1117" : "#151b2a" }} />
+                    <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: props["data-index"] % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />
                   ),
                 }}
                 fixedHeaderContent={() => (
-                  <tr style={{ background:"#151b2a" }}>
+                  <tr style={{ background:"var(--ik-panel)" }}>
                     {salesCols.map((c, i) => (
-                      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < salesCols.length - 1 ? "1px solid #1e2a3a" : "none" }}>
+                      <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < salesCols.length - 1 ? "1px solid var(--ik-border)" : "none" }}>
                         {c.label}
                       </th>
                     ))}
@@ -8351,19 +8408,19 @@ setAllFYSalesWorking(combined);
     {/* PMT LINKING MODAL */}
     {linkingModal && reconcileMode === "pmt" && (
       <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-        <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:"24px", width:"100%", maxWidth:400, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
-          <h3 style={{ fontSize:16, fontWeight:700, color:"#f1f5f9", marginBottom:20 }}>LINK PAYMENT</h3>
+        <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:"24px", width:"100%", maxWidth:400, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
+          <h3 style={{ fontSize:16, fontWeight:700, color:"var(--ik-text0)", marginBottom:20 }}>LINK PAYMENT</h3>
           
           <div style={{ marginBottom:16 }}>
             <label style={lbl}>Ref No</label>
-            <div style={{ padding:"10px 12px", background:"#0f1117", borderRadius:8, border:"1px solid #1e2a3a", color:"#cbd5e1", fontSize:13 }}>
+            <div style={{ padding:"10px 12px", background:"var(--ik-bg)", borderRadius:8, border:"1px solid var(--ik-border)", color:"var(--ik-text2)", fontSize:13 }}>
               {linkingModal.refNo}
             </div>
           </div>
 
           <div style={{ marginBottom:16 }}>
             <label style={lbl}>Party Name</label>
-            <div style={{ padding:"10px 12px", background:"#0f1117", borderRadius:8, border:"1px solid #1e2a3a", color:"#cbd5e1", fontSize:13 }}>
+            <div style={{ padding:"10px 12px", background:"var(--ik-bg)", borderRadius:8, border:"1px solid var(--ik-border)", color:"var(--ik-text2)", fontSize:13 }}>
               {linkingModal.partyName}
             </div>
           </div>
@@ -8380,21 +8437,21 @@ setAllFYSalesWorking(combined);
 
           <div style={{ marginBottom:16 }}>
             <label style={lbl}>Amount</label>
-            <div style={{ padding:"10px 12px", background:"#0f1117", borderRadius:8, border:"1px solid #1e2a3a", color:"#cbd5e1", fontSize:13 }}>
+            <div style={{ padding:"10px 12px", background:"var(--ik-bg)", borderRadius:8, border:"1px solid var(--ik-border)", color:"var(--ik-text2)", fontSize:13 }}>
               ₹ {linkingModal.bankAmount.toLocaleString()}
             </div>
           </div>
 
           <div style={{ marginBottom:16 }}>
             <label style={lbl}>Date</label>
-            <div style={{ padding:"10px 12px", background:"#0f1117", borderRadius:8, border:"1px solid #1e2a3a", color:"#cbd5e1", fontSize:13 }}>
+            <div style={{ padding:"10px 12px", background:"var(--ik-bg)", borderRadius:8, border:"1px solid var(--ik-border)", color:"var(--ik-text2)", fontSize:13 }}>
               {linkingModal.bankDate}
             </div>
           </div>
 
           <div style={{ marginBottom:20 }}>
             <label style={lbl}>Bank Name</label>
-            <div style={{ padding:"10px 12px", background:"#0f1117", borderRadius:8, border:"1px solid #1e2a3a", color:"#cbd5e1", fontSize:13 }}>
+            <div style={{ padding:"10px 12px", background:"var(--ik-bg)", borderRadius:8, border:"1px solid var(--ik-border)", color:"var(--ik-text2)", fontSize:13 }}>
               {selectedReconcileBank}
             </div>
           </div>
@@ -8466,13 +8523,13 @@ setAllFYSalesWorking(combined);
   setLinkingModal(null);
   setSelectedBankTransId(null);
 }}
-              style={{ flex:1, background:"#22c55e", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+              style={{ flex:1, background:"var(--ik-green)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
             >
               LINK
             </button>
             <button
               onClick={() => setLinkingModal(null)}
-              style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+              style={{ flex:1, background:"var(--ik-red)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
             >
               CANCEL
             </button>
@@ -8492,15 +8549,15 @@ setAllFYSalesWorking(combined);
 
       return (
         <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-          <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:"24px", width:"100%", maxWidth:440, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
-            <h3 style={{ fontSize:16, fontWeight:700, color:"#f1f5f9", marginBottom:6 }}>UNLINK PAYMENTS</h3>
-            <div style={{ fontSize:13, color:"#f59e0b", fontWeight:700, marginBottom:16 }}>Ref No {m.refNo}</div>
-            <div style={{ fontSize:12, color:"#94a3b8", marginBottom:12 }}>This clears all bank payment slots on this record and un-links their bank transactions:</div>
+          <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:"24px", width:"100%", maxWidth:440, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
+            <h3 style={{ fontSize:16, fontWeight:700, color:"var(--ik-text0)", marginBottom:6 }}>UNLINK PAYMENTS</h3>
+            <div style={{ fontSize:13, color:"var(--ik-amber)", fontWeight:700, marginBottom:16 }}>Ref No {m.refNo}</div>
+            <div style={{ fontSize:12, color:"var(--ik-text3)", marginBottom:12 }}>This clears all bank payment slots on this record and un-links their bank transactions:</div>
 
-            <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"12px 14px", marginBottom:20 }}>
+            <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"12px 14px", marginBottom:20 }}>
               {slots.map(s => (
-                <div key={s.n} style={{ display:"flex", justifyContent:"space-between", fontSize:12, padding:"4px 0", color:"#cbd5e1" }}>
-                  <span style={{ color:"#64748b" }}>Slot {s.n} — {s.name || "—"}</span>
+                <div key={s.n} style={{ display:"flex", justifyContent:"space-between", fontSize:12, padding:"4px 0", color:"var(--ik-text2)" }}>
+                  <span style={{ color:"var(--ik-muted)" }}>Slot {s.n} — {s.name || "—"}</span>
                   <span style={{ fontWeight:600 }}>{money(s.amt)}</span>
                 </div>
               ))}
@@ -8547,11 +8604,11 @@ setAllFYSalesWorking(combined);
                   setPmtUnlinkModal(null);
                   showToast(`Unlinked all slots on Ref No ${m.refNo}`);
                 }}
-                style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+                style={{ flex:1, background:"var(--ik-red)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
               >
                 UNLINK ALL
               </button>
-              <button onClick={() => setPmtUnlinkModal(null)} style={{ flex:1, background:"#64748b", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+              <button onClick={() => setPmtUnlinkModal(null)} style={{ flex:1, background:"var(--ik-muted)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}>
                 CANCEL
               </button>
             </div>
@@ -8563,30 +8620,30 @@ setAllFYSalesWorking(combined);
     {/* SALES LINKING MODAL */}
    {salesLinkingModal && reconcileMode === "sales" && (
   <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-    <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:"24px", width:"100%", maxWidth:600, boxShadow:"0 10px 40px rgba(0,0,0,.5)", maxHeight:"90vh", overflowY:"auto" }}>
+    <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:"24px", width:"100%", maxWidth:600, boxShadow:"0 10px 40px rgba(0,0,0,.5)", maxHeight:"90vh", overflowY:"auto" }}>
       
       {/* HEADER */}
-      <h3 style={{ fontSize:16, fontWeight:700, color:"#f1f5f9", marginBottom:20 }}>ALLOCATE BANK DEPOSIT</h3>
+      <h3 style={{ fontSize:16, fontWeight:700, color:"var(--ik-text0)", marginBottom:20 }}>ALLOCATE BANK DEPOSIT</h3>
 
       {/* BANK INFO ROW */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12, marginBottom:20 }}>
         <div>
-          <div style={{ fontSize:10, color:"#64748b", fontWeight:600, marginBottom:4 }}>PMT ID (CHQ/REF)</div>
-          <div style={{ padding:"8px 12px", background:"#0f1117", borderRadius:8, border:"1px solid #1e2a3a", color:"#f59e0b", fontSize:13, fontWeight:700 }}>{salesLinkingModal.chqRef}</div>
+          <div style={{ fontSize:10, color:"var(--ik-muted)", fontWeight:600, marginBottom:4 }}>PMT ID (CHQ/REF)</div>
+          <div style={{ padding:"8px 12px", background:"var(--ik-bg)", borderRadius:8, border:"1px solid var(--ik-border)", color:"var(--ik-amber)", fontSize:13, fontWeight:700 }}>{salesLinkingModal.chqRef}</div>
         </div>
         <div>
-          <div style={{ fontSize:10, color:"#64748b", fontWeight:600, marginBottom:4 }}>DEPOSIT AMOUNT</div>
-          <div style={{ padding:"8px 12px", background:"#0f1117", borderRadius:8, border:"1px solid #1e2a3a", color:"#22c55e", fontSize:13, fontWeight:700 }}>₹{salesLinkingModal.depositAmt?.toLocaleString()}</div>
+          <div style={{ fontSize:10, color:"var(--ik-muted)", fontWeight:600, marginBottom:4 }}>DEPOSIT AMOUNT</div>
+          <div style={{ padding:"8px 12px", background:"var(--ik-bg)", borderRadius:8, border:"1px solid var(--ik-border)", color:"var(--ik-green)", fontSize:13, fontWeight:700 }}>₹{salesLinkingModal.depositAmt?.toLocaleString()}</div>
         </div>
         <div>
-          <div style={{ fontSize:10, color:"#64748b", fontWeight:600, marginBottom:4 }}>DEPOSIT DATE</div>
-          <div style={{ padding:"8px 12px", background:"#0f1117", borderRadius:8, border:"1px solid #1e2a3a", color:"#cbd5e1", fontSize:13 }}>{salesLinkingModal.depositDate}</div>
+          <div style={{ fontSize:10, color:"var(--ik-muted)", fontWeight:600, marginBottom:4 }}>DEPOSIT DATE</div>
+          <div style={{ padding:"8px 12px", background:"var(--ik-bg)", borderRadius:8, border:"1px solid var(--ik-border)", color:"var(--ik-text2)", fontSize:13 }}>{salesLinkingModal.depositDate}</div>
         </div>
       </div>
 
       {/* MODE DROPDOWN */}
       <div style={{ marginBottom:20 }}>
-        <div style={{ fontSize:10, color:"#64748b", fontWeight:600, marginBottom:6 }}>MODE</div>
+        <div style={{ fontSize:10, color:"var(--ik-muted)", fontWeight:600, marginBottom:6 }}>MODE</div>
         <select
           value={salesLinkingModal.mode || "single"}
           onChange={e => setSalesLinkingModal(prev => ({
@@ -8606,7 +8663,7 @@ setAllFYSalesWorking(combined);
       {/* SINGLE BILL MODE */}
       {(!salesLinkingModal.mode || salesLinkingModal.mode === "single") && (() => {
         const bill = salesLinkingModal.selectedBills?.[0];
-        if (!bill) return <div style={{ color:"#ef4444", fontSize:12 }}>No bill selected.</div>;
+        if (!bill) return <div style={{ color:"var(--ik-red)", fontSize:12 }}>No bill selected.</div>;
         const calc = calculateSalesFields(bill);
         const alreadyPaid = (bill.bankPmt1 || 0) + (bill.bankPmt2 || 0) + (bill.bankPmt3 || 0);
         const pending = calc.netAmt - alreadyPaid - (calc.bankCharges || 0);
@@ -8621,28 +8678,28 @@ setAllFYSalesWorking(combined);
 
         return (
           <div>
-            <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"14px 16px", marginBottom:16 }}>
+            <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"14px 16px", marginBottom:16 }}>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:10, marginBottom:10 }}>
                 <div>
-                  <div style={{ fontSize:9, color:"#64748b", marginBottom:3 }}>REF NO</div>
-                  <div style={{ fontSize:12, fontWeight:700, color:"#cbd5e1" }}>{bill.refNo}</div>
+                  <div style={{ fontSize:9, color:"var(--ik-muted)", marginBottom:3 }}>REF NO</div>
+                  <div style={{ fontSize:12, fontWeight:700, color:"var(--ik-text2)" }}>{bill.refNo}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize:9, color:"#64748b", marginBottom:3 }}>PARTY</div>
-                  <div style={{ fontSize:12, color:"#cbd5e1" }}>{bill.partyName}</div>
+                  <div style={{ fontSize:9, color:"var(--ik-muted)", marginBottom:3 }}>PARTY</div>
+                  <div style={{ fontSize:12, color:"var(--ik-text2)" }}>{bill.partyName}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize:9, color:"#64748b", marginBottom:3 }}>NET AMT</div>
-                  <div style={{ fontSize:12, color:"#cbd5e1" }}>₹{calc.netAmt.toLocaleString()}</div>
+                  <div style={{ fontSize:9, color:"var(--ik-muted)", marginBottom:3 }}>NET AMT</div>
+                  <div style={{ fontSize:12, color:"var(--ik-text2)" }}>₹{calc.netAmt.toLocaleString()}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize:9, color:"#64748b", marginBottom:3 }}>PENDING</div>
-                  <div style={{ fontSize:12, fontWeight:700, color: pending <= 0 ? "#22c55e" : "#f59e0b" }}>₹{pending.toLocaleString()}</div>
+                  <div style={{ fontSize:9, color:"var(--ik-muted)", marginBottom:3 }}>PENDING</div>
+                  <div style={{ fontSize:12, fontWeight:700, color: pending <= 0 ? "var(--ik-green)" : "var(--ik-amber)" }}>₹{pending.toLocaleString()}</div>
                 </div>
               </div>
 
               <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-                <div style={{ fontSize:10, color:"#64748b", fontWeight:600 }}>ALLOCATE TO SLOT:</div>
+                <div style={{ fontSize:10, color:"var(--ik-muted)", fontWeight:600 }}>ALLOCATE TO SLOT:</div>
                 {[1,2,3].map(s => {
                   const occupied = occupiedSlots.includes(s);
                   const selected = slot === String(s);
@@ -8652,9 +8709,9 @@ setAllFYSalesWorking(combined);
                       disabled={occupied}
                       onClick={() => setSalesLinkingModal(prev => ({ ...prev, slotForSingle: String(s) }))}
                       style={{
-                        padding:"6px 16px", borderRadius:6, border: selected ? "2px solid #22c55e" : "1px solid #1e2a3a",
-                        background: occupied ? "#0f1117" : selected ? "#22c55e22" : "#151b2a",
-                        color: occupied ? "#334155" : selected ? "#22c55e" : "#cbd5e1",
+                        padding:"6px 16px", borderRadius:6, border: selected ? "2px solid var(--ik-green)" : "1px solid var(--ik-border)",
+                        background: occupied ? "var(--ik-bg)" : selected ? "#22c55e22" : "var(--ik-panel)",
+                        color: occupied ? "var(--ik-line)" : selected ? "var(--ik-green)" : "var(--ik-text2)",
                         fontWeight:700, fontSize:12, cursor: occupied ? "not-allowed" : "pointer"
                       }}
                     >
@@ -8666,11 +8723,11 @@ setAllFYSalesWorking(combined);
             </div>
 
             {/* STATUS */}
-            <div style={{ background:"#1a2236", borderRadius:8, padding:"10px 14px", marginBottom:20, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-              <span style={{ fontSize:12, color:"#64748b" }}>Deposit vs Pending:</span>
+            <div style={{ background:"var(--ik-panel2)", borderRadius:8, padding:"10px 14px", marginBottom:20, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+              <span style={{ fontSize:12, color:"var(--ik-muted)" }}>Deposit vs Pending:</span>
               <span style={{ fontSize:13, fontWeight:700, color:
-                salesLinkingModal.depositAmt === pending ? "#22c55e" :
-                salesLinkingModal.depositAmt > pending ? "#f59e0b" : "#ef4444"
+                salesLinkingModal.depositAmt === pending ? "var(--ik-green)" :
+                salesLinkingModal.depositAmt > pending ? "var(--ik-amber)" : "var(--ik-red)"
               }}>
                 {salesLinkingModal.depositAmt === pending ? "✓ EXACT MATCH" :
                  salesLinkingModal.depositAmt > pending ? `SURPLUS ₹${(salesLinkingModal.depositAmt - pending).toLocaleString()}` :
@@ -8753,15 +8810,15 @@ filteredBills.forEach(bill => {
 const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === activeFY);
            return (
           <div>
-            <div style={{ fontSize:11, color:"#64748b", marginBottom:10 }}>
-              Showing bills matching search: <strong style={{ color:"#f59e0b" }}>"{reconcileSearchSales || "all"}"</strong> — check bills to allocate
+            <div style={{ fontSize:11, color:"var(--ik-muted)", marginBottom:10 }}>
+              Showing bills matching search: <strong style={{ color:"var(--ik-amber)" }}>"{reconcileSearchSales || "all"}"</strong> — check bills to allocate
             </div>
 
-            <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden", marginBottom:16 }}>
+            <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden", marginBottom:16 }}>
               {/* TABLE HEADER */}
-              <div style={{ display:"grid", gridTemplateColumns:"28px 70px 1fr 90px 90px 90px 100px", gap:0, padding:"8px 12px", background:"#151b2a", borderBottom:"1px solid #1e2a3a" }}>
+              <div style={{ display:"grid", gridTemplateColumns:"28px 70px 1fr 90px 90px 90px 100px", gap:0, padding:"8px 12px", background:"var(--ik-panel)", borderBottom:"1px solid var(--ik-border)" }}>
                 {["","Ref No","Party","Net Amt","Pending","Allot","Slot"].map((h,i) => (
-                  <div key={i} style={{ fontSize:9, fontWeight:700, color:"#64748b" }}>{h}</div>
+                  <div key={i} style={{ fontSize:9, fontWeight:700, color:"var(--ik-muted)" }}>{h}</div>
                 ))}
               </div>
 
@@ -8774,9 +8831,9 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
                     return (
                       <div style={{
                         padding:"6px 12px",
-                        background:"#1e2a3a",
-                        borderBottom:"1px solid #1e2a3a",
-                        fontSize:10, fontWeight:700, color:"#f59e0b", letterSpacing:"1px"
+                        background:"var(--ik-border)",
+                        borderBottom:"1px solid var(--ik-border)",
+                        fontSize:10, fontWeight:700, color:"var(--ik-amber)", letterSpacing:"1px"
                       }}>
                         FY {item.fy}
                       </div>
@@ -8800,7 +8857,7 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
                     <div style={{
                       display:"grid",
                       gridTemplateColumns:"28px 70px 1fr 90px 90px 90px 100px",
-                      gap:0, padding:"8px 12px", borderBottom:"1px solid #1e2a3a",
+                      gap:0, padding:"8px 12px", borderBottom:"1px solid var(--ik-border)",
                       background: isChecked ? "#22c55e0d" : "transparent",
                       alignItems:"center"
                     }}>
@@ -8816,10 +8873,10 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
 }))}
                         style={{ cursor:"pointer", width:14, height:14 }}
                       />
-                      <div style={{ fontSize:11, fontWeight:700, color:"#cbd5e1" }}>{bill.refNo}</div>
-                      <div style={{ fontSize:11, color:"#94a3b8", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{bill.partyName}</div>
-                      <div style={{ fontSize:11, color:"#cbd5e1" }}>₹{calc.netAmt.toLocaleString()}</div>
-                      <div style={{ fontSize:11, color: pending <= 0 ? "#22c55e" : "#f59e0b", fontWeight:600 }}>₹{pending.toLocaleString()}</div>
+                      <div style={{ fontSize:11, fontWeight:700, color:"var(--ik-text2)" }}>{bill.refNo}</div>
+                      <div style={{ fontSize:11, color:"var(--ik-text3)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{bill.partyName}</div>
+                      <div style={{ fontSize:11, color:"var(--ik-text2)" }}>₹{calc.netAmt.toLocaleString()}</div>
+                      <div style={{ fontSize:11, color: pending <= 0 ? "var(--ik-green)" : "var(--ik-amber)", fontWeight:600 }}>₹{pending.toLocaleString()}</div>
                       <div>
                         {isChecked ? (
                           <input
@@ -8835,10 +8892,10 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
                                 }
                               }
                             }))}
-                            style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:6, padding:"4px 6px", color:"#22c55e", fontSize:11, width:"100%", fontWeight:700 }}
+                            style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:6, padding:"4px 6px", color:"var(--ik-green)", fontSize:11, width:"100%", fontWeight:700 }}
                           />
                         ) : (
-                          <span style={{ color:"#334155", fontSize:11 }}>—</span>
+                          <span style={{ color:"var(--ik-line)", fontSize:11 }}>—</span>
                         )}
                       </div>
                       <div>
@@ -8852,7 +8909,7 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
                                 [bill.id]: { ...(prev.multiBillSelections?.[bill.id] || {}), slot: e.target.value }
                               }
                             }))}
-                            style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:6, padding:"4px 6px", color:"#cbd5e1", fontSize:11, width:"100%" }}
+                            style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:6, padding:"4px 6px", color:"var(--ik-text2)", fontSize:11, width:"100%" }}
                           >
                             <option value="">Slot</option>
                             {[1,2,3].map(s => (
@@ -8870,22 +8927,22 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
             </div>
 
             {/* STATUS BAR */}
-            <div style={{ background:"#1a2236", borderRadius:8, padding:"10px 14px", marginBottom:20 }}>
+            <div style={{ background:"var(--ik-panel2)", borderRadius:8, padding:"10px 14px", marginBottom:20 }}>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, fontSize:11 }}>
-                <span style={{ color:"#64748b" }}>Bills selected:</span>
-                <span style={{ color:"#cbd5e1", fontWeight:600 }}>{selectedCount}</span>
+                <span style={{ color:"var(--ik-muted)" }}>Bills selected:</span>
+                <span style={{ color:"var(--ik-text2)", fontWeight:600 }}>{selectedCount}</span>
               </div>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, fontSize:11 }}>
-                <span style={{ color:"#64748b" }}>Total allocated:</span>
-                <span style={{ color:"#cbd5e1", fontWeight:600 }}>₹{totalAllocated.toLocaleString()}</span>
+                <span style={{ color:"var(--ik-muted)" }}>Total allocated:</span>
+                <span style={{ color:"var(--ik-text2)", fontWeight:600 }}>₹{totalAllocated.toLocaleString()}</span>
               </div>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, fontSize:11 }}>
-                <span style={{ color:"#64748b" }}>Deposit amount:</span>
-                <span style={{ color:"#cbd5e1", fontWeight:600 }}>₹{depositAmt.toLocaleString()}</span>
+                <span style={{ color:"var(--ik-muted)" }}>Deposit amount:</span>
+                <span style={{ color:"var(--ik-text2)", fontWeight:600 }}>₹{depositAmt.toLocaleString()}</span>
               </div>
               <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, fontWeight:700 }}>
-  <span style={{ color:"#64748b" }}>Deposit:</span>
-  <span style={{ color: remaining === 0 ? "#22c55e" : "#ef4444" }}>
+  <span style={{ color:"var(--ik-muted)" }}>Deposit:</span>
+  <span style={{ color: remaining === 0 ? "var(--ik-green)" : "var(--ik-red)" }}>
     {remaining === 0 ? "✓ FULLY ALLOCATED" : `OVER by ₹${Math.abs(remaining).toLocaleString()}`}
   </span>
 </div>
@@ -8903,8 +8960,8 @@ const activeFyIndex = flatBills.findIndex(i => i.kind === "header" && i.fy === a
   const billsShortBy = totalBillsPending - totalAllocated;
   return billsShortBy > 0 ? (
     <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, fontWeight:700, marginTop:6 }}>
-      <span style={{ color:"#64748b" }}>Bills short by:</span>
-      <span style={{ color:"#f59e0b" }}>₹{billsShortBy.toLocaleString()} UNALLOCATED</span>
+      <span style={{ color:"var(--ik-muted)" }}>Bills short by:</span>
+      <span style={{ color:"var(--ik-amber)" }}>₹{billsShortBy.toLocaleString()} UNALLOCATED</span>
     </div>
   ) : null;
 })()}
@@ -9129,14 +9186,14 @@ setBankingData(prev => ({
       showToast("Save crashed — check console", "error");
     }
   }}
-  style={{ flex:1, background:"#22c55e", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+  style={{ flex:1, background:"var(--ik-green)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
 >
   ALLOCATE
 </button>
           
         <button
           onClick={() => { setSalesLinkingModal(null); setSelectedSalesBills([]); }}
-          style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+          style={{ flex:1, background:"var(--ik-red)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
         >
           CANCEL
         </button>
@@ -9161,21 +9218,21 @@ setBankingData(prev => ({
 
       return (
         <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-          <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:"24px", width:"100%", maxWidth:440, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
-            <h3 style={{ fontSize:16, fontWeight:700, color:"#f1f5f9", marginBottom:6 }}>UNLINK PAYMENTS</h3>
-            <div style={{ fontSize:13, color:"#f59e0b", fontWeight:700, marginBottom:16 }}>Ref No {m.billNo}</div>
+          <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:"24px", width:"100%", maxWidth:440, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
+            <h3 style={{ fontSize:16, fontWeight:700, color:"var(--ik-text0)", marginBottom:6 }}>UNLINK PAYMENTS</h3>
+            <div style={{ fontSize:13, color:"var(--ik-amber)", fontWeight:700, marginBottom:16 }}>Ref No {m.billNo}</div>
 
-            <div style={{ fontSize:12, color:"#94a3b8", marginBottom:12 }}>
+            <div style={{ fontSize:12, color:"var(--ik-text3)", marginBottom:12 }}>
               Tick the payments to unlink from this bill:
             </div>
 
-            <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"12px 14px", marginBottom:20 }}>
+            <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"12px 14px", marginBottom:20 }}>
               {slots.length === 0 ? (
-                <div style={{ fontSize:12, color:"#64748b" }}>No linked slots found.</div>
+                <div style={{ fontSize:12, color:"var(--ik-muted)" }}>No linked slots found.</div>
               ) : slots.map(s => (
-                <label key={s.n} style={{ display:"flex", alignItems:"center", gap:10, fontSize:12, padding:"6px 0", color:"#cbd5e1", cursor:"pointer", opacity: isSel(s.n) ? 1 : 0.5 }}>
+                <label key={s.n} style={{ display:"flex", alignItems:"center", gap:10, fontSize:12, padding:"6px 0", color:"var(--ik-text2)", cursor:"pointer", opacity: isSel(s.n) ? 1 : 0.5 }}>
                   <input type="checkbox" checked={isSel(s.n)} onChange={() => toggleSel(s.n)} />
-                  <span style={{ color:"#64748b", flex:1 }}>Slot {s.n} — PMT {s.pmtId || "—"}</span>
+                  <span style={{ color:"var(--ik-muted)", flex:1 }}>Slot {s.n} — PMT {s.pmtId || "—"}</span>
                   <span style={{ fontWeight:600 }}>{money(s.amt)}</span>
                 </label>
               ))}
@@ -9250,13 +9307,13 @@ if (bankFailed > 0) {
                     ? `Unlinked all slots on Ref No ${m.billNo}`
                     : `Unlinked slot ${chosen.map(c => c.n).join(", ")} on Ref No ${m.billNo}`);
                 }}
-                style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", opacity: chosen.length ? 1 : 0.5 }}
+                style={{ flex:1, background:"var(--ik-red)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", opacity: chosen.length ? 1 : 0.5 }}
               >
                 {unlinkingAll ? "UNLINK ALL" : `UNLINK SELECTED (${chosen.length})`}
               </button>
               <button
                 onClick={() => setUnlinkSlotModal(null)}
-                style={{ flex:1, background:"#64748b", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+                style={{ flex:1, background:"var(--ik-muted)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
               >
                 CANCEL
               </button>
@@ -9270,7 +9327,7 @@ if (bankFailed > 0) {
 )} 
     {view === "sales" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>💰 SALES</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>💰 SALES</h2>
     
   {/* Sales Sub-Tabs */}
     <div style={{ display:"flex", gap:8, marginBottom:20 }}>
@@ -9282,8 +9339,8 @@ if (bankFailed > 0) {
             padding:"10px 20px",
             borderRadius:8,
             border:"none",
-            background: selectedSalesTab === tab ? "#f59e0b" : "#1e2a3a",
-            color: selectedSalesTab === tab ? "#0f1117" : "#94a3b8",
+            background: selectedSalesTab === tab ? "var(--ik-amber)" : "var(--ik-border)",
+            color: selectedSalesTab === tab ? "var(--ik-bg)" : "var(--ik-text3)",
             fontWeight:700,
             cursor:"pointer"
           }}
@@ -9302,8 +9359,8 @@ if (bankFailed > 0) {
             padding:"10px 20px",
             borderRadius:8,
             border:"none",
-            background: selectedSalesTab === tab ? "#f59e0b" : "#1e2a3a",
-            color: selectedSalesTab === tab ? "#0f1117" : "#94a3b8",
+            background: selectedSalesTab === tab ? "var(--ik-amber)" : "var(--ik-border)",
+            color: selectedSalesTab === tab ? "var(--ik-bg)" : "var(--ik-text3)",
             fontWeight:700,
             cursor:"pointer"
           }}
@@ -9354,7 +9411,7 @@ if (bankFailed > 0) {
 
               showToast(`${parsed.length} entries imported. ${newDeliveries.length} new sales parties added to Manage.`);
             }}
-            style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
+            style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
           >
             📋 Paste FLASH Data
           </button>
@@ -9364,8 +9421,8 @@ if (bankFailed > 0) {
             value={salesSearch}
             onChange={e => setSalesSearch(e.target.value)}
           />
-          <div style={{ fontSize:12, color:"#64748b", fontWeight:600 }}>
-            Total: <span style={{ color:"#f59e0b" }}>{salesFlashData.length}</span> entries
+          <div style={{ fontSize:12, color:"var(--ik-muted)", fontWeight:600 }}>
+            Total: <span style={{ color:"var(--ik-amber)" }}>{salesFlashData.length}</span> entries
           </div>
         </div>
 
@@ -9384,7 +9441,7 @@ if (bankFailed > 0) {
         r.partyName.toLowerCase().includes(salesSearch.toLowerCase())
       ).sort((a, b) => compareRef(a.refNo, b.refNo));
       return (
-        <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+        <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
           {flashFiltered.length > 0 ? (
             <TableVirtuoso
               style={{ height:600 }}
@@ -9392,9 +9449,9 @@ if (bankFailed > 0) {
               computeItemKey={(_, rec) => rec.id}
               components={FLASH_TABLE_COMPONENTS}
               fixedHeaderContent={() => (
-                <tr style={{ background:"#151b2a" }}>
+                <tr style={{ background:"var(--ik-panel)" }}>
                   {FLASH_COLS.map((c, i) => (
-                    <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < FLASH_COLS.length - 1 ? "1px solid #1e2a3a" : "none" }}>
+                    <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < FLASH_COLS.length - 1 ? "1px solid var(--ik-border)" : "none" }}>
                       {c.label}
                     </th>
                   ))}
@@ -9403,7 +9460,7 @@ if (bankFailed > 0) {
               itemContent={(_, rec) => <FlashTableRow rec={rec} />}
             />
           ) : (
-            <div style={{ padding:20, textAlign:"center", color:"#64748b" }}>No data. Click "Paste FLASH Data" to import.</div>
+            <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)" }}>No data. Click "Paste FLASH Data" to import.</div>
           )}
         </div>
       );
@@ -9448,7 +9505,7 @@ if (bankFailed > 0) {
     setSalesWorkingData(prev => [...prev, ...newRecords]);
     showToast(`${newRecords.length} new entries imported into working.`);
   }}
-  style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
+  style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
 >
   📥 Import from Flash
 </button>
@@ -9581,14 +9638,14 @@ if (bankFailed > 0) {
     showToast(`✅ Updated ${updated} | ⏭️ Skipped ${skipped}${bankChgFilled ? ` | 🏦 Bank chg ${bankChgFilled}` : ""}`, "success");
   }
 }}
-  style={{ background:"#3b82f6", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
+  style={{ background:"var(--ik-blue)", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
 >
   🔄 Auto-Populate Claims
 </button>
    
    <button
         onClick={exportSalesWorkingCSV}
-        style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
+        style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"10px 20px", color:"#fff", fontWeight:700, cursor:"pointer" }}
       >
         ⬇️ CSV
       </button>
@@ -9599,13 +9656,13 @@ if (bankFailed > 0) {
         value={salesSearch}
         onChange={e => setSalesSearch(e.target.value)}
       />
-      <div style={{ fontSize:12, color:"#64748b", fontWeight:600 }}>
-        Total: <span style={{ color:"#f59e0b" }}>{salesWorkingData.length}</span> entries
+      <div style={{ fontSize:12, color:"var(--ik-muted)", fontWeight:600 }}>
+        Total: <span style={{ color:"var(--ik-amber)" }}>{salesWorkingData.length}</span> entries
       </div>
     </div>
 
     {/* TABLE (virtualized) */}
-<div style={{ width:"100vw", marginLeft:"calc(50% - 50vw)", borderRadius:8, border:"1px solid #1e2a3a", overflow:"hidden", padding:"0 20px", boxSizing:"border-box" }}>
+<div style={{ width:"100vw", marginLeft:"calc(50% - 50vw)", borderRadius:8, border:"1px solid var(--ik-border)", overflow:"hidden", padding:"0 20px", boxSizing:"border-box" }}>
   {(() => {
     const parseRef = (ref) => {
       const s = String(ref || "").trim();
@@ -9638,9 +9695,9 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
         computeItemKey={(index, rec) => rec.id}
         components={WORKING_TABLE_COMPONENTS}
         fixedHeaderContent={() => (
-          <tr style={{ background:"#151b2a" }}>
+          <tr style={{ background:"var(--ik-panel)" }}>
             {WORKING_COLS.map((c, i) => (
-              <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < WORKING_COLS.length - 1 ? "1px solid #1e2a3a" : "none" }}>{c.label}</th>
+              <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < WORKING_COLS.length - 1 ? "1px solid var(--ik-border)" : "none" }}>{c.label}</th>
             ))}
           </tr>
         )}
@@ -9655,7 +9712,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
     );
   })()}
 </div>
-    {salesWorkingData.length === 0 && <div style={{ padding:20, textAlign:"center", color:"#64748b" }}>No data. Click "Import from Flash" to add entries.</div>}
+    {salesWorkingData.length === 0 && <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)" }}>No data. Click "Import from Flash" to add entries.</div>}
   </div>
 )}
 
@@ -9663,22 +9720,22 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 {selectedSalesTab === "reconcile" && (
   <div>
     <div style={{ display:"flex", gap:20, marginBottom:30 }}>
-      <div style={{ flex:1, background:"#151b2a", borderRadius:8, padding:20, border:"1px solid #1e2a3a" }}>
-        <div style={{ fontSize:12, color:"#64748b", fontWeight:600, marginBottom:8 }}>📊 Flash Tab (Source)</div>
-        <div style={{ fontSize:28, fontWeight:800, color:"#f59e0b" }}>{salesFlashData.length}</div>
-        <div style={{ fontSize:11, color:"#64748b", marginTop:4 }}>Total entries</div>
+      <div style={{ flex:1, background:"var(--ik-panel)", borderRadius:8, padding:20, border:"1px solid var(--ik-border)" }}>
+        <div style={{ fontSize:12, color:"var(--ik-muted)", fontWeight:600, marginBottom:8 }}>📊 Flash Tab (Source)</div>
+        <div style={{ fontSize:28, fontWeight:800, color:"var(--ik-amber)" }}>{salesFlashData.length}</div>
+        <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:4 }}>Total entries</div>
       </div>
-      <div style={{ flex:1, background:"#151b2a", borderRadius:8, padding:20, border:"1px solid #1e2a3a" }}>
-        <div style={{ fontSize:12, color:"#64748b", fontWeight:600, marginBottom:8 }}>✏️ Working Tab</div>
-        <div style={{ fontSize:28, fontWeight:800, color:"#22c55e" }}>{salesWorkingData.length}</div>
-        <div style={{ fontSize:11, color:"#64748b", marginTop:4 }}>Total entries</div>
+      <div style={{ flex:1, background:"var(--ik-panel)", borderRadius:8, padding:20, border:"1px solid var(--ik-border)" }}>
+        <div style={{ fontSize:12, color:"var(--ik-muted)", fontWeight:600, marginBottom:8 }}>✏️ Working Tab</div>
+        <div style={{ fontSize:28, fontWeight:800, color:"var(--ik-green)" }}>{salesWorkingData.length}</div>
+        <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:4 }}>Total entries</div>
       </div>
-      <div style={{ flex:1, background:"#151b2a", borderRadius:8, padding:20, border:"1px solid #1e2a3a" }}>
-        <div style={{ fontSize:12, color:"#64748b", fontWeight:600, marginBottom:8 }}>🔗 Status</div>
-        <div style={{ fontSize:28, fontWeight:800, color: salesFlashData.length === salesWorkingData.length ? "#22c55e" : "#ef4444" }}>
+      <div style={{ flex:1, background:"var(--ik-panel)", borderRadius:8, padding:20, border:"1px solid var(--ik-border)" }}>
+        <div style={{ fontSize:12, color:"var(--ik-muted)", fontWeight:600, marginBottom:8 }}>🔗 Status</div>
+        <div style={{ fontSize:28, fontWeight:800, color: salesFlashData.length === salesWorkingData.length ? "var(--ik-green)" : "var(--ik-red)" }}>
           {salesFlashData.length === salesWorkingData.length ? "✅ Synced" : "⚠️ Out of Sync"}
         </div>
-        <div style={{ fontSize:11, color:"#64748b", marginTop:4 }}>
+        <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:4 }}>
           {Math.abs(salesFlashData.length - salesWorkingData.length)} entries to sync
         </div>
       </div>
@@ -9686,7 +9743,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
     {/* ── SECTION 1: In Flash but NOT in Working ── */}
     <div style={{ marginBottom:30 }}>
-      <h3 style={{ fontSize:14, fontWeight:700, color:"#cbd5e1", marginBottom:15 }}>
+      <h3 style={{ fontSize:14, fontWeight:700, color:"var(--ik-text2)", marginBottom:15 }}>
         ➕ In Flash but NOT in Working (Add these)
       </h3>
       {(() => {
@@ -9708,9 +9765,9 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
 };
         return flashNotInWorking.length === 0 ? (
-          <div style={{ padding:20, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>✅ No missing entries</div>
+          <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>✅ No missing entries</div>
         ) : (
-          <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+          <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
             <TableVirtuoso
               style={{ height: Math.min(flashNotInWorking.length * 35 + 40, 500) }}
               data={flashNotInWorking}
@@ -9726,7 +9783,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
     {/* ── SECTION 2: Changed entries ── */}
     <div style={{ marginBottom:30 }}>
-      <h3 style={{ fontSize:14, fontWeight:700, color:"#cbd5e1", marginBottom:15 }}>
+      <h3 style={{ fontSize:14, fontWeight:700, color:"var(--ik-text2)", marginBottom:15 }}>
         🔄 Changed in Flash (Update or Keep Current)
       </h3>
       {(() => {
@@ -9758,9 +9815,9 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
         });
 
         return changedEntries.length === 0 ? (
-          <div style={{ padding:20, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>✅ No changed entries</div>
+          <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>✅ No changed entries</div>
         ) : (
-          <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+          <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
             <TableVirtuoso
               style={{ height: Math.min(changeRows.length * 35 + 40, 600) }}
               data={changeRows}
@@ -9780,13 +9837,13 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                 ),
                 TableRow: ({ style, ...props }) => {
                   const i = props["data-index"];
-                  return <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+                  return <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
                 },
               }}
               fixedHeaderContent={() => (
-                <tr style={{ background:"#151b2a" }}>
+                <tr style={{ background:"var(--ik-panel)" }}>
                   {["Ref No","Field","Current (Working)","New (Flash)","Action"].map((label, i, arr) => (
-                    <th key={label} style={{ padding:"8px 6px", textAlign: i === 4 ? "center" : "left", color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < arr.length - 1 ? "1px solid #1e2a3a" : "none" }}>
+                    <th key={label} style={{ padding:"8px 6px", textAlign: i === 4 ? "center" : "left", color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < arr.length - 1 ? "1px solid var(--ik-border)" : "none" }}>
                       {label}
                     </th>
                   ))}
@@ -9794,10 +9851,10 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
               )}
               itemContent={(_, row) => (
                 <>
-                  <td style={{ padding:"6px 6px", color:"#cbd5e1", fontWeight:600, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" }}>{row.isFirst ? row.refNo : ""}</td>
-                  <td style={{ padding:"6px 6px", color:"#f59e0b", fontWeight:600, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" }}>{row.field}</td>
-                  <td style={{ padding:"6px 6px", color:"#cbd5e1", whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" }}>{row.current}</td>
-                  <td style={{ padding:"6px 6px", color:"#22c55e", fontWeight:600, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" }}>{row.new}</td>
+                  <td style={{ padding:"6px 6px", color:"var(--ik-text2)", fontWeight:600, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" }}>{row.isFirst ? row.refNo : ""}</td>
+                  <td style={{ padding:"6px 6px", color:"var(--ik-amber)", fontWeight:600, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" }}>{row.field}</td>
+                  <td style={{ padding:"6px 6px", color:"var(--ik-text2)", whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" }}>{row.current}</td>
+                  <td style={{ padding:"6px 6px", color:"var(--ik-green)", fontWeight:600, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" }}>{row.new}</td>
                   <td style={{ padding:"6px 6px", textAlign:"center", whiteSpace:"nowrap" }}>
                     {row.isFirst && (
                       <div style={{ display:"flex", gap:6, justifyContent:"center" }}>
@@ -9818,13 +9875,13 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                               showToast(`Ref No ${row.flashRec.refNo} updated from Flash`);
                             }
                           }}
-                          style={{ background:"#3b82f6", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:8, cursor:"pointer" }}
+                          style={{ background:"var(--ik-blue)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:8, cursor:"pointer" }}
                         >
                           🔄 Update
                         </button>
                         <button
                           onClick={() => showToast(`Ref No ${row.flashRec.refNo} kept as-is`)}
-                          style={{ background:"#64748b", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:8, cursor:"pointer" }}
+                          style={{ background:"var(--ik-muted)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:600, fontSize:8, cursor:"pointer" }}
                         >
                           ✓ Keep
                         </button>
@@ -9841,7 +9898,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
     {/* ── SECTION 3: In Working but NOT in Flash ── */}
     <div>
-      <h3 style={{ fontSize:14, fontWeight:700, color:"#cbd5e1", marginBottom:15 }}>
+      <h3 style={{ fontSize:14, fontWeight:700, color:"var(--ik-text2)", marginBottom:15 }}>
         ❌ In Working but NOT in Flash (Remove these)
       </h3>
       {(() => {
@@ -9856,9 +9913,9 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
 };
         return workingNotInFlash.length === 0 ? (
-          <div style={{ padding:20, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>✅ No orphaned entries in Working</div>
+          <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>✅ No orphaned entries in Working</div>
         ) : (
-          <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+          <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
             <TableVirtuoso
               style={{ height: Math.min(workingNotInFlash.length * 35 + 40, 500) }}
               data={workingNotInFlash}
@@ -9969,35 +10026,35 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
               </>
             )}
 
-            <div style={{ display:"flex", gap:12, alignItems:"center", background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"8px 12px" }}>
-              <span style={{ fontSize:11, color:"#64748b", fontWeight:600 }}>PENDING:</span>
+            <div style={{ display:"flex", gap:12, alignItems:"center", background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"8px 12px" }}>
+              <span style={{ fontSize:11, color:"var(--ik-muted)", fontWeight:600 }}>PENDING:</span>
               {[["neg","< 0"],["zero","0"],["pos","> 0"]].map(([k, label]) => (
-                <label key={k} style={{ display:"flex", alignItems:"center", gap:5, cursor:"pointer", fontSize:12, color:"#cbd5e1" }}>
+                <label key={k} style={{ display:"flex", alignItems:"center", gap:5, cursor:"pointer", fontSize:12, color:"var(--ik-text2)" }}>
                   <input type="checkbox" checked={salesPending[k]} onChange={e => setSalesPending(prev => ({ ...prev, [k]: e.target.checked }))} style={{ cursor:"pointer", width:15, height:15 }} />
                   {label}
                 </label>
             ))}
             </div>
             
-            <label style={{ display:"flex", alignItems:"center", gap:6, cursor:"pointer", fontSize:12, color:"#cbd5e1", background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"8px 12px" }}>
+            <label style={{ display:"flex", alignItems:"center", gap:6, cursor:"pointer", fontSize:12, color:"var(--ik-text2)", background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"8px 12px" }}>
               <input type="checkbox" checked={salesHidePmt} onChange={e => setSalesHidePmt(e.target.checked)} style={{ cursor:"pointer", width:15, height:15 }} />
               Hide PMT details
             </label>
 
             {!needsSelection && rows.length > 0 && (
-              <button onClick={() => printSalesSummary(rowsWithCalc, visibleCols, mode, primaryVal, mode === "party" ? salesFilterBroker : salesFilterParty)} style={{ background:"#3b82f6", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+              <button onClick={() => printSalesSummary(rowsWithCalc, visibleCols, mode, primaryVal, mode === "party" ? salesFilterBroker : salesFilterParty)} style={{ background:"var(--ik-blue)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
                 🖨️ Print
               </button>
             )}
           </div>
 
-          <div style={{ width:"100vw", marginLeft:"calc(50% - 50vw)", borderRadius:8, border:"1px solid #1e2a3a", overflow:"hidden", padding:"0 20px", boxSizing:"border-box" }}>
+          <div style={{ width:"100vw", marginLeft:"calc(50% - 50vw)", borderRadius:8, border:"1px solid var(--ik-border)", overflow:"hidden", padding:"0 20px", boxSizing:"border-box" }}>
             {needsSelection ? (
-              <div style={{ padding:40, textAlign:"center", color:"#64748b", fontSize:14 }}>
+              <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)", fontSize:14 }}>
                 {mode === "party" ? "Select a party to view its records." : "Select a broker to view its records."}
               </div>
             ) : rows.length === 0 ? (
-              <div style={{ padding:20, textAlign:"center", color:"#64748b" }}>NO RECORDS</div>
+              <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)" }}>NO RECORDS</div>
             ) : (
               <>
                 <TableVirtuoso
@@ -10012,13 +10069,13 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                     ),
                     TableRow: ({ style, ...props }) => {
                       const i = props["data-index"];
-                      return <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+                      return <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
                     },
                   }}
                   fixedHeaderContent={() => (
-                    <tr style={{ background:"#151b2a" }}>
+                    <tr style={{ background:"var(--ik-panel)" }}>
                       {visibleCols.map((col, i) => (
-                        <th key={col.key} style={{ padding:"8px 6px", textAlign: col.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < visibleCols.length - 1 ? "1px solid #1e2a3a" : "none", fontSize:10 }}>
+                        <th key={col.key} style={{ padding:"8px 6px", textAlign: col.align, color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < visibleCols.length - 1 ? "1px solid var(--ik-border)" : "none", fontSize:10 }}>
                           {col.label.toUpperCase()}
                         </th>
                       ))}
@@ -10026,11 +10083,11 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                   )}
                   itemContent={(_, rec) => <SalesSummaryRow rec={rec} cols={visibleCols} />}
                 />
-                <div style={{ display:"flex", flexWrap:"wrap", gap:16, padding:"12px 16px", background:"#151b2a", borderTop:"2px solid #f59e0b", fontSize:11 }}>
-                  <span style={{ color:"#f59e0b", fontWeight:700, marginRight:8 }}>TOTALS ({rows.length})</span>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:16, padding:"12px 16px", background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)", fontSize:11 }}>
+                  <span style={{ color:"var(--ik-amber)", fontWeight:700, marginRight:8 }}>TOTALS ({rows.length})</span>
                   {visibleCols.filter(col => SALES_SUMMARY_TOTAL_KEYS.has(col.key)).map(col => (
-                    <span key={col.key} style={{ color:"#cbd5e1" }}>
-                      <span style={{ color:"#64748b" }}>{col.label.toUpperCase()}:</span>{" "}
+                    <span key={col.key} style={{ color:"var(--ik-text2)" }}>
+                      <span style={{ color:"var(--ik-muted)" }}>{col.label.toUpperCase()}:</span>{" "}
                       <strong>₹{Number(totalFor(col.key)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong>
                     </span>
                   ))}
@@ -10104,9 +10161,9 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const allParties = [...new Set(salesWorkingData.map(r => r.partyName).filter(Boolean))].sort();
 
   const money = (v) => "₹" + Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-  const th = { padding:"8px 10px", textAlign:"left", color:"#64748b", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const th = { padding:"8px 10px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   const thR = { ...th, textAlign:"right" };
-  const td = { padding:"8px 10px", color:"#cbd5e1", fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+  const td = { padding:"8px 10px", color:"var(--ik-text2)", fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
   const tdR = { ...td, textAlign:"right" };
 
   const handlePrintGroups = () => {
@@ -10143,7 +10200,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   };
 
   if (rawGroupList.length === 0) {
-    return <div style={{ padding:40, textAlign:"center", color:"#64748b" }}>No linked PMTs yet.</div>;
+    return <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)" }}>No linked PMTs yet.</div>;
   }
 
   return (
@@ -10164,11 +10221,11 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                 key={p}
                 style={{
                   background: "#22c55e22",
-                  border: "1px solid #22c55e",
+                  border: "1px solid var(--ik-green)",
                   borderRadius: 6,
                   padding: "4px 10px",
                   fontSize: 11,
-                  color: "#22c55e",
+                  color: "var(--ik-green)",
                   fontWeight: 600
                 }}
               >
@@ -10176,7 +10233,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
               </span>
             ))}
             {groupByPmtSelectedParties.length > 5 && (
-              <span style={{ fontSize: 11, color: "#64748b" }}>
+              <span style={{ fontSize: 11, color: "var(--ik-muted)" }}>
                 +{groupByPmtSelectedParties.length - 5} more
               </span>
             )}
@@ -10185,7 +10242,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#ef4444",
+                color: "var(--ik-red)",
                 fontSize: 11,
                 fontWeight: 700,
                 cursor: "pointer",
@@ -10200,7 +10257,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
         <button
           onClick={handlePrintGroups}
           style={{
-            background: "#3b82f6",
+            background: "var(--ik-blue)",
             border: "none",
             borderRadius: 8,
             padding: "9px 18px",
@@ -10216,23 +10273,23 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
       </div>
 
       {filteredGroupList.length === 0 && (
-        <div style={{ padding:40, textAlign:"center", color:"#64748b" }}>No records match the selected filters.</div>
+        <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)" }}>No records match the selected filters.</div>
       )}
 
       {filteredGroupList.map(g => (
-        <div key={g.pid} style={{ marginBottom:28, border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
-          <div style={{ padding:"12px 16px", background:"#151b2a", borderBottom:"1px solid #1e2a3a", display:"flex", gap:16, alignItems:"center", flexWrap:"wrap" }}>
-            <span style={{ fontWeight:800, color:"#f59e0b", fontSize:14 }}>PMT {g.pid}</span>
-            <span style={{ color:"#cbd5e1", fontSize:12 }}>Bank Deposit <strong>{money(g.bankAmt)}</strong></span>
-            <span style={{ color:"#64748b", fontSize:12 }}>{fmtDisplayDate(g.bankDate) || "—"}</span>
-            <span style={{ marginLeft:"auto", fontSize:12, fontWeight:700, color: g.diff === 0 ? "#22c55e" : "#ef4444" }}>
+        <div key={g.pid} style={{ marginBottom:28, border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
+          <div style={{ padding:"12px 16px", background:"var(--ik-panel)", borderBottom:"1px solid var(--ik-border)", display:"flex", gap:16, alignItems:"center", flexWrap:"wrap" }}>
+            <span style={{ fontWeight:800, color:"var(--ik-amber)", fontSize:14 }}>PMT {g.pid}</span>
+            <span style={{ color:"var(--ik-text2)", fontSize:12 }}>Bank Deposit <strong>{money(g.bankAmt)}</strong></span>
+            <span style={{ color:"var(--ik-muted)", fontSize:12 }}>{fmtDisplayDate(g.bankDate) || "—"}</span>
+            <span style={{ marginLeft:"auto", fontSize:12, fontWeight:700, color: g.diff === 0 ? "var(--ik-green)" : "var(--ik-red)" }}>
               {g.diff === 0 ? "✓ Matched" : (g.diff > 0 ? `Over ${money(g.diff)}` : `Short ${money(-g.diff)}`)}
             </span>
           </div>
           <div style={{ overflowX:"auto" }}>
             <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0, fontSize:11 }}>
               <thead>
-                <tr style={{ background:"#0f1117" }}>
+                <tr style={{ background:"var(--ik-bg)" }}>
                   <th style={th}>Ref No</th>
                   <th style={th}>Date</th>
                   <th style={th}>Party</th>
@@ -10248,7 +10305,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                 {g.rows.map((r, i) => {
                   const c = calculateSalesFields(r.bill);
                   return (
-                    <tr key={`${g.pid}-${r.bill.id}-${r.slot}`} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a", borderBottom:"1px solid #1e2a3a" }}>
+                    <tr key={`${g.pid}-${r.bill.id}-${r.slot}`} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)", borderBottom:"1px solid var(--ik-border)" }}>
                       <td style={td}>{r.bill.refNo}</td>
                       <td style={td}>{fmtDisplayDate(r.bill.date)}</td>
                       <td style={td}>{r.bill.partyName}</td>
@@ -10261,7 +10318,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                     </tr>
                   );
                 })}
-                <tr style={{ background:"#151b2a", borderTop:"2px solid #f59e0b", fontWeight:700 }}>
+                <tr style={{ background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)", fontWeight:700 }}>
                   <td style={td} colSpan={5}>TOTAL ({g.rows.length})</td>
                   <td style={tdR}>{money(g.billsTotal)}</td>
                   <td style={tdR}>{money(g.rows.reduce((s, r) => s + (parseFloat(r.bill.bankCharges) || 0), 0))}</td>
@@ -10280,7 +10337,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 )}
       {view === "data" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>DATA REGISTER</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>DATA REGISTER</h2>
     <div style={{ display:"flex", gap:12, marginBottom:20, alignItems:"center" }}>
       {/* SEARCH — disabled in summary modes until primary is selected */}
       <input
@@ -10337,16 +10394,16 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
       )}
 
       <div style={{ display:"flex", gap:8 }}>
-        <button onClick={() => { setSummaryType(summaryType === "party" ? "none" : "party"); setFilterParty(""); setFilterBroker(""); setSearch(""); }} style={{ background: summaryType === "party" ? "#f59e0b" : "#64748b", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+        <button onClick={() => { setSummaryType(summaryType === "party" ? "none" : "party"); setFilterParty(""); setFilterBroker(""); setSearch(""); }} style={{ background: summaryType === "party" ? "var(--ik-amber)" : "var(--ik-muted)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
           👥 Party Summary
         </button>
-        <button onClick={() => { setSummaryType(summaryType === "broker" ? "none" : "broker"); setFilterParty(""); setFilterBroker(""); setSearch(""); }} style={{ background: summaryType === "broker" ? "#f59e0b" : "#64748b", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+        <button onClick={() => { setSummaryType(summaryType === "broker" ? "none" : "broker"); setFilterParty(""); setFilterBroker(""); setSearch(""); }} style={{ background: summaryType === "broker" ? "var(--ik-amber)" : "var(--ik-muted)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
           🏢 Broker Summary
         </button>
-     <button onClick={() => printTable(filtered, "DATA REGISTER")} style={{ background:"#3b82f6", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+     <button onClick={() => printTable(filtered, "DATA REGISTER")} style={{ background:"var(--ik-blue)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
           🖨️ Print
         </button>
-        <button onClick={exportDataCSV} style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+        <button onClick={exportDataCSV} style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
           ⬇️ CSV
         </button>
       </div>
@@ -10391,14 +10448,14 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
         ),
         TableRow: ({ style, ...props }) => {
           const i = props["data-index"];
-          return <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+          return <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
         },
       };
 
     return (
-        <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+        <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
           {needsSelection ? (
-            <div style={{ padding:40, textAlign:"center", color:"#64748b", fontSize:14 }}>
+            <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)", fontSize:14 }}>
               {summaryType === "party" ? "Select a party to view its records." : "Select a broker to view its records."}
             </div>
           ) : filtered.length > 0 ? (
@@ -10408,9 +10465,9 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
               computeItemKey={(_, rec) => rec.refNo}
               components={DATA_TABLE_COMPONENTS}
               fixedHeaderContent={() => (
-                <tr style={{ background:"#151b2a" }}>
+                <tr style={{ background:"var(--ik-panel)" }}>
                   {finalKeys.map(k => (
-                    <th key={k} style={{ padding:"8px 6px", textAlign:"left", color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight:"1px solid #1e2a3a", fontSize:10 }}>
+                    <th key={k} style={{ padding:"8px 6px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight:"1px solid var(--ik-border)", fontSize:10 }}>
                       {k.replace(/([A-Z])/g, ' $1').toUpperCase()}
                     </th>
                   ))}
@@ -10427,14 +10484,14 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
               )}
             />
           ) : (
-            <div style={{ padding:20, textAlign:"center", color:"#64748b" }}>NO RECORDS</div>
+            <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)" }}>NO RECORDS</div>
           )}
           {isSummaryMode && !needsSelection && filtered.length > 0 && (
-            <div style={{ display:"flex", flexWrap:"wrap", gap:16, padding:"12px 16px", background:"#151b2a", borderTop:"2px solid #f59e0b", fontSize:11 }}>
-              <span style={{ color:"#f59e0b", fontWeight:700, marginRight:8 }}>TOTALS ({filtered.length})</span>
+            <div style={{ display:"flex", flexWrap:"wrap", gap:16, padding:"12px 16px", background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)", fontSize:11 }}>
+              <span style={{ color:"var(--ik-amber)", fontWeight:700, marginRight:8 }}>TOTALS ({filtered.length})</span>
               {finalKeys.filter(k => NUMERIC_TOTAL_KEYS.has(k)).map(k => (
-                <span key={k} style={{ color:"#cbd5e1" }}>
-                  <span style={{ color:"#64748b" }}>{k.replace(/_/g,"").replace(/([A-Z])/g," $1").trim().toUpperCase()}:</span>{" "}
+                <span key={k} style={{ color:"var(--ik-text2)" }}>
+                  <span style={{ color:"var(--ik-muted)" }}>{k.replace(/_/g,"").replace(/([A-Z])/g," $1").trim().toUpperCase()}:</span>{" "}
                   <strong>₹{fmt(Math.round(sumCol(filtered, k)))}</strong>
                 </span>
               ))}
@@ -10447,14 +10504,14 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 )}
         {view === "hisab" && (
           <div>
-            <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>HISAB PANA (RECEIPT)</h2>
+            <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>HISAB PANA (RECEIPT)</h2>
             <HisabPana records={records} calcAll={calcAll} fmt={fmt} />
           </div>
         )}
 
        {view === "pmt" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>PAYMENT SUMMARY</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>PAYMENT SUMMARY</h2>
    <div style={{ display:"flex", gap:12, marginBottom:20, alignItems:"center", flexWrap:"wrap" }}>
       <input
         style={{ ...inp, opacity: (summaryType === "party" && !filterParty) || (summaryType === "broker" && !filterBroker) ? 0.4 : 1 }}
@@ -10498,13 +10555,13 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
       )}
 
       <div style={{ display:"flex", gap:8 }}>
-        <button onClick={() => { setSummaryType(summaryType === "party" ? "none" : "party"); setFilterParty(""); setFilterBroker(""); setSearch(""); }} style={{ background: summaryType === "party" ? "#f59e0b" : "#64748b", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+        <button onClick={() => { setSummaryType(summaryType === "party" ? "none" : "party"); setFilterParty(""); setFilterBroker(""); setSearch(""); }} style={{ background: summaryType === "party" ? "var(--ik-amber)" : "var(--ik-muted)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
           👥 Party Summary
         </button>
-        <button onClick={() => { setSummaryType(summaryType === "broker" ? "none" : "broker"); setFilterParty(""); setFilterBroker(""); setSearch(""); }} style={{ background: summaryType === "broker" ? "#f59e0b" : "#64748b", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+        <button onClick={() => { setSummaryType(summaryType === "broker" ? "none" : "broker"); setFilterParty(""); setFilterBroker(""); setSearch(""); }} style={{ background: summaryType === "broker" ? "var(--ik-amber)" : "var(--ik-muted)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
           🏢 Broker Summary
         </button>
-      <button onClick={() => printPmtTable(filtered, "PAYMENT SUMMARY")} style={{ background:"#3b82f6", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
+      <button onClick={() => printPmtTable(filtered, "PAYMENT SUMMARY")} style={{ background:"var(--ik-blue)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" }}>
           🖨️ Print
         </button>
       </div>
@@ -10540,14 +10597,14 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
         ),
         TableRow: ({ style, ...props }) => {
           const i = props["data-index"];
-          return <tr {...props} style={{ ...style, borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }} />;
+          return <tr {...props} style={{ ...style, borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }} />;
         },
       };
 
       return (
-        <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+        <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
           {needsSelection ? (
-            <div style={{ padding:40, textAlign:"center", color:"#64748b", fontSize:14 }}>
+            <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)", fontSize:14 }}>
               {summaryType === "party" ? "Select a party to view its records." : "Select a broker to view its records."}
             </div>
           ) : filtered.length > 0 ? (
@@ -10557,9 +10614,9 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
               computeItemKey={(_, rec) => rec.refNo}
               components={PMT_TABLE_COMPONENTS}
               fixedHeaderContent={() => (
-                <tr style={{ background:"#151b2a" }}>
+                <tr style={{ background:"var(--ik-panel)" }}>
                   {visibleKeys.map(k => (
-                    <th key={k} style={{ padding:"8px 6px", textAlign:"left", color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight:"1px solid #1e2a3a", fontSize:10 }}>
+                    <th key={k} style={{ padding:"8px 6px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight:"1px solid var(--ik-border)", fontSize:10 }}>
                       {k.replace(/([A-Z])/g, ' $1').toUpperCase()}
                     </th>
                   ))}
@@ -10575,14 +10632,14 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
               )}
             />
           ) : (
-            <div style={{ padding:20, textAlign:"center", color:"#64748b" }}>NO RECORDS</div>
+            <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)" }}>NO RECORDS</div>
           )}
           {summaryType !== "none" && !needsSelection && filtered.length > 0 && (
-            <div style={{ display:"flex", flexWrap:"wrap", gap:16, padding:"12px 16px", background:"#151b2a", borderTop:"2px solid #f59e0b", fontSize:11 }}>
-              <span style={{ color:"#f59e0b", fontWeight:700, marginRight:8 }}>TOTALS ({filtered.length})</span>
+            <div style={{ display:"flex", flexWrap:"wrap", gap:16, padding:"12px 16px", background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)", fontSize:11 }}>
+              <span style={{ color:"var(--ik-amber)", fontWeight:700, marginRight:8 }}>TOTALS ({filtered.length})</span>
               {visibleKeys.filter(k => PMT_TOTAL_KEYS.has(k)).map(k => (
-                <span key={k} style={{ color:"#cbd5e1" }}>
-                  <span style={{ color:"#64748b" }}>{k.replace(/_/g,"").replace(/([A-Z])/g," $1").trim().toUpperCase()}:</span>{" "}
+                <span key={k} style={{ color:"var(--ik-text2)" }}>
+                  <span style={{ color:"var(--ik-muted)" }}>{k.replace(/_/g,"").replace(/([A-Z])/g," $1").trim().toUpperCase()}:</span>{" "}
                   <strong>₹{fmt(Math.round(sumCol(filtered, k)))}</strong>
                 </span>
               ))}
@@ -10638,11 +10695,11 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                   <div style={{ flex:1, position:"relative" }}>
                     <input value={newItem} onChange={e => setNewItem(e.target.value)} onKeyDown={e => { if (e.key === "Enter") handleAdd(); }} style={inp} placeholder={"Add " + title.toLowerCase() + "..."} />
                     {suggestions.length > 0 && (
-                      <div style={{ position:"absolute", top:"100%", left:0, right:0, background:"#1a2236", border:"1px solid #2a3a50", borderRadius:8, zIndex:1000, maxHeight:150, overflowY:"auto", marginTop:4, boxShadow:"0 4px 12px rgba(0,0,0,.3)" }}>
+                      <div style={{ position:"absolute", top:"100%", left:0, right:0, background:"var(--ik-panel2)", border:"1px solid var(--ik-border2)", borderRadius:8, zIndex:1000, maxHeight:150, overflowY:"auto", marginTop:4, boxShadow:"0 4px 12px rgba(0,0,0,.3)" }}>
                         {suggestions.map(sugg => (
                           <div key={sugg} onMouseDown={() => { setNewItem(sugg); }}
-                            style={{ padding:"8px 12px", cursor:"pointer", fontSize:12, color:"#cbd5e1", borderBottom:"1px solid #0f1117", transition:"background .1s" }}
-                            onMouseEnter={e => e.target.style.background="#2a3a50"}
+                            style={{ padding:"8px 12px", cursor:"pointer", fontSize:12, color:"var(--ik-text2)", borderBottom:"1px solid var(--ik-bg)", transition:"background .1s" }}
+                            onMouseEnter={e => e.target.style.background="var(--ik-border2)"}
                             onMouseLeave={e => e.target.style.background="transparent"}>
                             {sugg}
                           </div>
@@ -10650,7 +10707,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                       </div>
                     )}
                   </div>
-                  <button onClick={handleAdd} style={{ background: canAdd ? "#22c55e" : "#64748b", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor: canAdd ? "pointer" : "not-allowed", whiteSpace:"nowrap", transition:"background .15s" }}>+ ADD</button>
+                  <button onClick={handleAdd} style={{ background: canAdd ? "var(--ik-green)" : "var(--ik-muted)", border:"none", borderRadius:8, padding:"9px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor: canAdd ? "pointer" : "not-allowed", whiteSpace:"nowrap", transition:"background .15s" }}>+ ADD</button>
                 </div>
                 <div style={{ maxHeight:250, overflowY:"auto" }}>
                 {list.map(item => {
@@ -10659,20 +10716,20 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                     const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
                     return (
-                      <div key={item} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, padding:"8px 10px", background:"#0f1117", borderRadius:6, marginBottom:6 }}>
-                        <span style={{ fontSize:12, color:"#e2e8f0", flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{item}</span>
+                      <div key={item} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, padding:"8px 10px", background:"var(--ik-bg)", borderRadius:6, marginBottom:6 }}>
+                        <span style={{ fontSize:12, color:"var(--ik-text1)", flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{item}</span>
                         {isParties && (() => {
                           const total = partyBillCounts[(item || "").trim()] || 0;
                           return (
                             <span
                               style={{ fontSize:9, fontWeight:700, whiteSpace:"nowrap", flexShrink:0, borderRadius:4, padding:"2px 6px",
-                                color: total ? "#f59e0b" : "#64748b", background: total ? "#f59e0b1a" : "transparent", border: `1px solid ${total ? "#f59e0b55" : "#1e2a3a"}` }}>
+                                color: total ? "var(--ik-amber)" : "var(--ik-muted)", background: total ? "#f59e0b1a" : "transparent", border: `1px solid ${total ? "#f59e0b55" : "var(--ik-border)"}` }}>
                               {total} bill{total === 1 ? "" : "s"}
                             </span>
                           );
                         })()}
                         {isParties && flashPartyNames.has((item || "").trim()) && (
-                          <span title="This exact name is in the current Purchase Flash" style={{ fontSize:9, fontWeight:700, color:"#22c55e", background:"#22c55e1a", border:"1px solid #22c55e55", borderRadius:4, padding:"2px 6px", whiteSpace:"nowrap", flexShrink:0 }}>As per Flash</span>
+                          <span title="This exact name is in the current Purchase Flash" style={{ fontSize:9, fontWeight:700, color:"var(--ik-green)", background:"#22c55e1a", border:"1px solid #22c55e55", borderRadius:4, padding:"2px 6px", whiteSpace:"nowrap", flexShrink:0 }}>As per Flash</span>
                         )}
 
                         {isParties && (
@@ -10693,15 +10750,15 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                                 showToast(`PAN saved for ${item}`);
                               }}
                               style={{
-                                width:130, background: isVerified ? "#0f1117" : "#151b2a",
-                                border:"1px solid #1e2a3a", borderRadius:4, padding:"4px 6px",
-                                color: isVerified ? "#64748b" : "#e2e8f0", fontSize:11,
+                                width:130, background: isVerified ? "var(--ik-bg)" : "var(--ik-panel)",
+                                border:"1px solid var(--ik-border)", borderRadius:4, padding:"4px 6px",
+                                color: isVerified ? "var(--ik-muted)" : "var(--ik-text1)", fontSize:11,
                                 textTransform:"uppercase", outline:"none", flexShrink:0,
                                 cursor: isVerified ? "not-allowed" : "text"
                               }}
                             />
 
-                            <label style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color: isVerified ? "#22c55e" : "#64748b", cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
+                            <label style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color: isVerified ? "var(--ik-green)" : "var(--ik-muted)", cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
                               <input
                                 type="checkbox"
                                 checked={isVerified}
@@ -10724,7 +10781,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                               />
                               Verified
                             </label>
-                            <label title="No TDS will be deducted on this party's purchase bills" style={{ display:"flex", alignItems:"center", gap:3, fontSize:10, color: panInfo.tdsExempt ? "#f59e0b" : "#94a3b8", fontWeight: panInfo.tdsExempt ? 700 : 400, cursor:"pointer", whiteSpace:"nowrap", flexShrink:0 }}>
+                            <label title="No TDS will be deducted on this party's purchase bills" style={{ display:"flex", alignItems:"center", gap:3, fontSize:10, color: panInfo.tdsExempt ? "var(--ik-amber)" : "var(--ik-text3)", fontWeight: panInfo.tdsExempt ? 700 : 400, cursor:"pointer", whiteSpace:"nowrap", flexShrink:0 }}>
                               <input
                                 type="checkbox"
                                 checked={!!panInfo.tdsExempt}
@@ -10758,7 +10815,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                           }
                           setList(list.filter(x => x !== item));
                           showToast(title.slice(0,-1) + " DELETED!", "error");
-                        }} style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"3px 8px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer", flexShrink:0 }}>DEL</button>
+                        }} style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"3px 8px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer", flexShrink:0 }}>DEL</button>
                       </div>
                     );
                   })}
@@ -10772,7 +10829,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
           return (
             <div>
-              <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>MANAGE LISTS</h2>
+              <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>MANAGE LISTS</h2>
 
               {/* Parties — full width */}
               <div style={{ marginBottom:20 }}>
@@ -10863,9 +10920,9 @@ const handleUnignore = async (party) => {
 };
 
   const H = (label) => (cols) => (
-    <tr style={{ background:"#151b2a" }}>
+    <tr style={{ background:"var(--ik-panel)" }}>
       {cols.map((c, i) => (
-        <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < cols.length - 1 ? "1px solid #1e2a3a" : "none", fontSize:9 }}>
+        <th key={i} style={{ padding:"8px 6px", textAlign:c.align, color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < cols.length - 1 ? "1px solid var(--ik-border)" : "none", fontSize:9 }}>
           {c.label}
         </th>
       ))}
@@ -10874,7 +10931,7 @@ const handleUnignore = async (party) => {
 
   return (
     <div>
-      <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>🔗 PURCHASE-SALES RECONCILE</h2>
+      <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>🔗 PURCHASE-SALES RECONCILE</h2>
 
       <div style={{ marginBottom:20 }}>
         <input style={{...inp, maxWidth:"400px"}} placeholder="Search by Ref No, Party, Delivery..." value={purchaseSalesSearch} onChange={e => setPurchaseSalesSearch(e.target.value)} />
@@ -10883,35 +10940,35 @@ const handleUnignore = async (party) => {
       {/* SUMMARY CARDS */}
       <div style={{ display:"flex", gap:20, marginBottom:30 }}>
         {[
-          { label:"📋 Purchases (Data)", val:records.length, color:"#f59e0b", sub:"Total entries" },
-          { label:"💰 Sales",            val:salesWorkingData.length, color:"#22c55e", sub:"Total entries" },
-          { label:"✅ Exact Match",      val:exactMatches.length, color:"#22c55e", sub:"Both refNo & party match" },
-          { label:"⚠️ Party Mismatch",  val:partyMismatch.length, color:"#f59e0b", sub:"RefNo matches, party doesn't" },
+          { label:"📋 Purchases (Data)", val:records.length, color:"var(--ik-amber)", sub:"Total entries" },
+          { label:"💰 Sales",            val:salesWorkingData.length, color:"var(--ik-green)", sub:"Total entries" },
+          { label:"✅ Exact Match",      val:exactMatches.length, color:"var(--ik-green)", sub:"Both refNo & party match" },
+          { label:"⚠️ Party Mismatch",  val:partyMismatch.length, color:"var(--ik-amber)", sub:"RefNo matches, party doesn't" },
         ].map(({ label, val, color, sub }) => (
-          <div key={label} style={{ flex:1, background:"#151b2a", borderRadius:8, padding:20, border:"1px solid #1e2a3a" }}>
-            <div style={{ fontSize:12, color:"#64748b", fontWeight:600, marginBottom:8 }}>{label}</div>
+          <div key={label} style={{ flex:1, background:"var(--ik-panel)", borderRadius:8, padding:20, border:"1px solid var(--ik-border)" }}>
+            <div style={{ fontSize:12, color:"var(--ik-muted)", fontWeight:600, marginBottom:8 }}>{label}</div>
             <div style={{ fontSize:28, fontWeight:800, color }}>{val}</div>
-            <div style={{ fontSize:11, color:"#64748b", marginTop:4 }}>{sub}</div>
+            <div style={{ fontSize:11, color:"var(--ik-muted)", marginTop:4 }}>{sub}</div>
           </div>
         ))}
       </div>
 
       {/* SECTION 1: EXACT MATCHES */}
       <div style={{ marginBottom:40 }}>
-        <h3 style={{ fontSize:14, fontWeight:700, color:"#cbd5e1", marginBottom:15 }}>✅ EXACT MATCH (RefNo & Party both match)</h3>
+        <h3 style={{ fontSize:14, fontWeight:700, color:"var(--ik-text2)", marginBottom:15 }}>✅ EXACT MATCH (RefNo & Party both match)</h3>
         {exactMatches.length === 0 ? (
-          <div style={{ padding:20, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>No exact matches found</div>
+          <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>No exact matches found</div>
         ) : (
-          <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+          <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
             <TableVirtuoso
               style={{ height: Math.min(exactMatches.length * 35 + 40, 600) }}
               data={exactMatches}
               computeItemKey={(_, item) => item.purchase.refNo}
               components={makeTableComponents(PS_EXACT_WIDTH)}
               fixedHeaderContent={() => (
-                <tr style={{ background:"#151b2a" }}>
-                  <th colSpan={5} style={{ padding:"12px 6px", textAlign:"center", color:"#22c55e", fontWeight:700, borderRight:"2px solid #1e2a3a", background:"#0f1117", fontSize:9 }}>PURCHASE (Data)</th>
-                  <th colSpan={5} style={{ padding:"12px 6px", textAlign:"center", color:"#22c55e", fontWeight:700, background:"#0f1117", fontSize:9 }}>SALES</th>
+                <tr style={{ background:"var(--ik-panel)" }}>
+                  <th colSpan={5} style={{ padding:"12px 6px", textAlign:"center", color:"var(--ik-green)", fontWeight:700, borderRight:"2px solid var(--ik-border)", background:"var(--ik-bg)", fontSize:9 }}>PURCHASE (Data)</th>
+                  <th colSpan={5} style={{ padding:"12px 6px", textAlign:"center", color:"var(--ik-green)", fontWeight:700, background:"var(--ik-bg)", fontSize:9 }}>SALES</th>
                 </tr>
               )}
               itemContent={(_, item) => <PsExactRow item={item} onLink={handleLink} />}
@@ -10922,11 +10979,11 @@ const handleUnignore = async (party) => {
 
       {/* SECTION 2: PARTY MISMATCH */}
       <div style={{ marginBottom:40 }}>
-        <h3 style={{ fontSize:14, fontWeight:700, color:"#cbd5e1", marginBottom:15 }}>⚠️ PARTY MISMATCH (RefNo matches, party differs)</h3>
+        <h3 style={{ fontSize:14, fontWeight:700, color:"var(--ik-text2)", marginBottom:15 }}>⚠️ PARTY MISMATCH (RefNo matches, party differs)</h3>
         {partyMismatch.length === 0 ? (
-          <div style={{ padding:20, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>✅ No party mismatches</div>
+          <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>✅ No party mismatches</div>
         ) : (
-          <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+          <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
             <TableVirtuoso
               style={{ height: Math.min(partyMismatch.length * 35 + 40, 600) }}
               data={partyMismatch}
@@ -10942,7 +10999,7 @@ const handleUnignore = async (party) => {
       {/* SECTION 3: ORPHANED PURCHASES */}
       <div style={{ marginBottom:40 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:15 }}>
-          <h3 style={{ fontSize:14, fontWeight:700, color:"#cbd5e1" }}>❌ ORPHANED PURCHASES (In Data but NOT in Sales)</h3>
+          <h3 style={{ fontSize:14, fontWeight:700, color:"var(--ik-text2)" }}>❌ ORPHANED PURCHASES (In Data but NOT in Sales)</h3>
           <button
             onClick={() => {
               const w = window.open('', '', 'height=600,width=800');
@@ -10951,13 +11008,13 @@ const handleUnignore = async (party) => {
               html += `</tbody></table><p>Total: ${orphanedPurchases.length}</p>`;
               w.document.write(html); w.document.close(); w.print();
             }}
-            style={{ background:"#22c55e", border:"none", borderRadius:4, padding:"8px 16px", color:"#fff", fontWeight:600, fontSize:12, cursor:"pointer" }}
+            style={{ background:"var(--ik-green)", border:"none", borderRadius:4, padding:"8px 16px", color:"#fff", fontWeight:600, fontSize:12, cursor:"pointer" }}
           >🖨️ Print</button>
         </div>
         {orphanedPurchases.length === 0 ? (
-          <div style={{ padding:20, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>✅ No orphaned purchases</div>
+          <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>✅ No orphaned purchases</div>
         ) : (
-          <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+          <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
             <TableVirtuoso
               style={{ height: Math.min(orphanedPurchases.length * 35 + 40, 500) }}
               data={orphanedPurchases}
@@ -10973,7 +11030,7 @@ const handleUnignore = async (party) => {
       {/* SECTION 4: ORPHANED SALES */}
       <div style={{ marginBottom:40 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:15 }}>
-          <h3 style={{ fontSize:14, fontWeight:700, color:"#cbd5e1" }}>❌ ORPHANED SALES (In Sales but NOT in Data)</h3>
+          <h3 style={{ fontSize:14, fontWeight:700, color:"var(--ik-text2)" }}>❌ ORPHANED SALES (In Sales but NOT in Data)</h3>
           <button
             onClick={() => {
               const w = window.open('', '', 'height=600,width=800');
@@ -10982,13 +11039,13 @@ const handleUnignore = async (party) => {
               html += `</tbody></table><p>Total: ${orphanedSales.length}</p>`;
               w.document.write(html); w.document.close(); w.print();
             }}
-            style={{ background:"#22c55e", border:"none", borderRadius:4, padding:"8px 16px", color:"#fff", fontWeight:600, fontSize:12, cursor:"pointer" }}
+            style={{ background:"var(--ik-green)", border:"none", borderRadius:4, padding:"8px 16px", color:"#fff", fontWeight:600, fontSize:12, cursor:"pointer" }}
           >🖨️ Print</button>
         </div>
         {orphanedSales.length === 0 ? (
-          <div style={{ padding:20, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>✅ No orphaned sales</div>
+          <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>✅ No orphaned sales</div>
         ) : (
-          <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+          <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
             <TableVirtuoso
               style={{ height: Math.min(orphanedSales.length * 35 + 40, 500) }}
               data={orphanedSales}
@@ -11003,20 +11060,20 @@ const handleUnignore = async (party) => {
 
       {/* SECTION 5: IGNORED PARTIES */}
       <div>
-        <h3 style={{ fontSize:14, fontWeight:700, color:"#cbd5e1", marginBottom:15 }}>🙈 IGNORED SALES PARTIES</h3>
+        <h3 style={{ fontSize:14, fontWeight:700, color:"var(--ik-text2)", marginBottom:15 }}>🙈 IGNORED SALES PARTIES</h3>
         {ignoredSalesParties.length === 0 ? (
-          <div style={{ padding:20, textAlign:"center", color:"#64748b", background:"#0f1117", borderRadius:8 }}>No ignored parties</div>
+          <div style={{ padding:20, textAlign:"center", color:"var(--ik-muted)", background:"var(--ik-bg)", borderRadius:8 }}>No ignored parties</div>
         ) : (
-          <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflowX:"auto" }}>
+          <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflowX:"auto" }}>
             <TableVirtuoso
               style={{ height: Math.min(ignoredSalesParties.length * 35 + 40, 400) }}
              data={[...ignoredSalesParties].sort((a, b) => a.localeCompare(b)).map(party => ({ party, count: salesWorkingData.filter(s => s.partyName === party).length }))}
               computeItemKey={(_, item) => item.party}
               components={makeTableComponents(300)}
               fixedHeaderContent={() => (
-                <tr style={{ background:"#151b2a" }}>
+                <tr style={{ background:"var(--ik-panel)" }}>
                   {["Party Name","Sales Count","Action"].map((label, i, arr) => (
-                    <th key={label} style={{ padding:"8px 6px", textAlign: i === 2 ? "center" : i === 1 ? "right" : "left", color:"#64748b", fontWeight:700, whiteSpace:"nowrap", background:"#151b2a", borderRight: i < arr.length - 1 ? "1px solid #1e2a3a" : "none", fontSize:9 }}>
+                    <th key={label} style={{ padding:"8px 6px", textAlign: i === 2 ? "center" : i === 1 ? "right" : "left", color:"var(--ik-muted)", fontWeight:700, whiteSpace:"nowrap", background:"var(--ik-panel)", borderRight: i < arr.length - 1 ? "1px solid var(--ik-border)" : "none", fontSize:9 }}>
                       {label}
                     </th>
                   ))}
@@ -11032,14 +11089,14 @@ const handleUnignore = async (party) => {
 })()}
 {view === "claimManagement" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>📋 CLAIM MANAGEMENT</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>📋 CLAIM MANAGEMENT</h2>
     <ClaimManagementTab claimRules={claimRules} setClaimRules={setClaimRules} activeFY={activeFY} />
   </div>
 )}
       
 {view === "tds" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:20 }}>🧾 PURCHASE TDS</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:20 }}>🧾 PURCHASE TDS</h2>
     <PurchaseTDSTab records={records} fmt={fmt} partyPans={partyPans} activeFY={activeFY} />
   </div>
 )}
@@ -11076,7 +11133,7 @@ const handleUnignore = async (party) => {
 
   {view === "loan" && (
   <div>
-    <h2 style={{ fontSize:20, fontWeight:800, color:"#f1f5f9", marginBottom:16 }}>💰 LOAN</h2>
+    <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)", marginBottom:16 }}>💰 LOAN</h2>
 
     {/* Sub-tab navigation */}
     <div style={{ display:"flex", gap:8, marginBottom:20, flexWrap:"wrap" }}>
@@ -11093,8 +11150,8 @@ const handleUnignore = async (party) => {
           onClick={() => setLoanSubTab(st.id)}
           style={{
             padding:"9px 18px", borderRadius:8, border:"none", fontWeight:700, fontSize:13, cursor:"pointer",
-            background: loanSubTab === st.id ? "#f59e0b" : "#151b2a",
-            color: loanSubTab === st.id ? "#0f1117" : "#94a3b8"
+            background: loanSubTab === st.id ? "var(--ik-amber)" : "var(--ik-panel)",
+            color: loanSubTab === st.id ? "var(--ik-bg)" : "var(--ik-text3)"
           }}
         >
           {st.label}
@@ -11107,27 +11164,27 @@ const handleUnignore = async (party) => {
       const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
       const renderList = ({ title, list, newVal, setNewVal, addFn, nameKey, delFn, panFn, verFn, form15hFn, reload }) => (
-        <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:10, padding:16 }}>
-          <div style={{ fontSize:13, fontWeight:700, color:"#f59e0b", marginBottom:12 }}>{title}</div>
+        <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:10, padding:16 }}>
+          <div style={{ fontSize:13, fontWeight:700, color:"var(--ik-amber)", marginBottom:12 }}>{title}</div>
           <div style={{ display:"flex", gap:8, marginBottom:15 }}>
             <input
               value={newVal}
               onChange={e => setNewVal(e.target.value)}
               onKeyDown={e => { if (e.key === "Enter") addFn(); }}
               placeholder={`Add ${title.toLowerCase()}...`}
-              style={{ flex:1, background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none" }}
+              style={{ flex:1, background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none" }}
             />
-            <button onClick={addFn} style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>+ ADD</button>
+            <button onClick={addFn} style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>+ ADD</button>
           </div>
           <div style={{ maxHeight:400, overflowY:"auto" }}>
             {list.length === 0 ? (
-              <div style={{ fontSize:11, color:"#64748b", padding:8 }}>None yet.</div>
+              <div style={{ fontSize:11, color:"var(--ik-muted)", padding:8 }}>None yet.</div>
             ) : list.map(item => {
               const name = item[nameKey];
               const isVerified = !!item.panVerified;
               return (
-                <div key={name} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 10px", background:"#0f1117", borderRadius:6, marginBottom:6 }}>
-                  <span style={{ fontSize:12, color:"#e2e8f0", flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{name}</span>
+                <div key={name} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 10px", background:"var(--ik-bg)", borderRadius:6, marginBottom:6 }}>
+                  <span style={{ fontSize:12, color:"var(--ik-text1)", flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{name}</span>
                   <input
                     key={`pan-${name}-${item.pan}-${isVerified}`}
                     defaultValue={item.pan}
@@ -11143,9 +11200,9 @@ const handleUnignore = async (party) => {
                       reload();
                       showToast(`PAN saved for ${name}`);
                     }}
-                    style={{ width:130, background: isVerified ? "#0f1117" : "#151b2a", border:"1px solid #1e2a3a", borderRadius:4, padding:"4px 6px", color: isVerified ? "#64748b" : "#e2e8f0", fontSize:11, textTransform:"uppercase", outline:"none", flexShrink:0, cursor: isVerified ? "not-allowed" : "text" }}
+                    style={{ width:130, background: isVerified ? "var(--ik-bg)" : "var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:4, padding:"4px 6px", color: isVerified ? "var(--ik-muted)" : "var(--ik-text1)", fontSize:11, textTransform:"uppercase", outline:"none", flexShrink:0, cursor: isVerified ? "not-allowed" : "text" }}
                   />
-               <label style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color: isVerified ? "#22c55e" : "#64748b", cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
+               <label style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color: isVerified ? "var(--ik-green)" : "var(--ik-muted)", cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
                     <input
                       type="checkbox"
                       checked={isVerified}
@@ -11164,7 +11221,7 @@ const handleUnignore = async (party) => {
                     Verified
                   </label>
                   {form15hFn && (
-                    <label style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color: item.form15h ? "#f59e0b" : "#64748b", cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
+                    <label style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color: item.form15h ? "var(--ik-amber)" : "var(--ik-muted)", cursor:"pointer", flexShrink:0, whiteSpace:"nowrap" }}>
                       <input
                         type="checkbox"
                         checked={!!item.form15h}
@@ -11188,7 +11245,7 @@ const handleUnignore = async (party) => {
                       reload();
                       showToast(`${name} deleted`);
                     }}
-                    style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"3px 8px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer", flexShrink:0 }}
+                    style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"3px 8px", color:"#fff", fontWeight:700, fontSize:11, cursor:"pointer", flexShrink:0 }}
                   >DEL</button>
                 </div>
               );
@@ -11222,8 +11279,8 @@ const handleUnignore = async (party) => {
         principal: f.principal, interestRate: f.interestRate, brokerageRate: f.brokerageRate,
         loanType: f.loanType, months: f.months, days: f.days, noTds: is15h(f.partyName)
       });
-      const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%", boxSizing:"border-box" };
-      const lbl = { fontSize:11, color:"#64748b", fontWeight:600, marginBottom:5, display:"block" };
+      const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%", boxSizing:"border-box" };
+      const lbl = { fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:5, display:"block" };
       const money = (n) => `₹${(n||0).toLocaleString("en-IN")}`;
 
       return (
@@ -11280,28 +11337,28 @@ const handleUnignore = async (party) => {
           </div>
 
           {/* LIVE BREAKDOWN — verify before saving */}
-          <div style={{ background:"#151b2a", border:"1px solid #f59e0b", borderRadius:10, padding:16, marginBottom:20 }}>
-            <div style={{ fontSize:12, fontWeight:700, color:"#f59e0b", marginBottom:12 }}>CALCULATED BREAKDOWN {f.loanType === "non_fixed" ? "(preview — final at settlement)" : ""}</div>
+          <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-amber)", borderRadius:10, padding:16, marginBottom:20 }}>
+            <div style={{ fontSize:12, fontWeight:700, color:"var(--ik-amber)", marginBottom:12 }}>CALCULATED BREAKDOWN {f.loanType === "non_fixed" ? "(preview — final at settlement)" : ""}</div>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"8px 24px", fontSize:13 }}>
-              <span style={{ color:"#94a3b8" }}>Time factor</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{calc.timeFactor}</span>
-              <span style={{ color:"#94a3b8" }}>Interest</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{money(calc.interest)}</span>
-              <span style={{ color:"#94a3b8" }}>Interest TDS (10%)</span><span style={{ color:"#ef4444", textAlign:"right" }}>−{money(calc.interestTDS)}</span>
-              <span style={{ color:"#94a3b8", fontWeight:700 }}>Net to party</span><span style={{ color:"#22c55e", textAlign:"right", fontWeight:700 }}>{money(calc.netParty)}</span>
-              <span style={{ color:"#94a3b8" }}>Brokerage (accrues to broker)</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{money(calc.brokerage)}</span>
-              <span style={{ color:"#f59e0b", fontWeight:800, borderTop:"1px solid #1e2a3a", paddingTop:8 }}>TOTAL COST TO YOU (interest + brokerage)</span>
-              <span style={{ color:"#f59e0b", textAlign:"right", fontWeight:800, borderTop:"1px solid #1e2a3a", paddingTop:8 }}>{money(calc.interest + calc.brokerage)}</span>
+              <span style={{ color:"var(--ik-text3)" }}>Time factor</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{calc.timeFactor}</span>
+              <span style={{ color:"var(--ik-text3)" }}>Interest</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{money(calc.interest)}</span>
+              <span style={{ color:"var(--ik-text3)" }}>Interest TDS (10%)</span><span style={{ color:"var(--ik-red)", textAlign:"right" }}>−{money(calc.interestTDS)}</span>
+              <span style={{ color:"var(--ik-text3)", fontWeight:700 }}>Net to party</span><span style={{ color:"var(--ik-green)", textAlign:"right", fontWeight:700 }}>{money(calc.netParty)}</span>
+              <span style={{ color:"var(--ik-text3)" }}>Brokerage (accrues to broker)</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{money(calc.brokerage)}</span>
+              <span style={{ color:"var(--ik-amber)", fontWeight:800, borderTop:"1px solid var(--ik-border)", paddingTop:8 }}>TOTAL COST TO YOU (interest + brokerage)</span>
+              <span style={{ color:"var(--ik-amber)", textAlign:"right", fontWeight:800, borderTop:"1px solid var(--ik-border)", paddingTop:8 }}>{money(calc.interest + calc.brokerage)}</span>
             </div>
           </div>
 
         <button
             onClick={handleSaveLoan}
-            style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"11px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+            style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"11px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
           >
             SAVE LOAN
           </button>
         {/* ── RENEW EXISTING FIXED LOAN ── */}
-          <div style={{ marginTop:32, paddingTop:24, borderTop:"2px solid #1e2a3a" }}>
-            <div style={{ fontSize:14, fontWeight:800, color:"#f59e0b", marginBottom:16 }}>🔄 RENEW FIXED LOAN</div>
+          <div style={{ marginTop:32, paddingTop:24, borderTop:"2px solid var(--ik-border)" }}>
+            <div style={{ fontSize:14, fontWeight:800, color:"var(--ik-amber)", marginBottom:16 }}>🔄 RENEW FIXED LOAN</div>
             {(() => {
               const rl = activeFixedLoans.find(l => l.id === renewLoanId);
           const rCalc = rl ? calcLoan({
@@ -11341,22 +11398,22 @@ const handleUnignore = async (party) => {
                   </div>
 
                   {rl && parseFloat(renewMonths) > 0 && (
-                    <div style={{ background:"#151b2a", border:"1px solid #f59e0b", borderRadius:10, padding:16, marginBottom:16 }}>
-                      <div style={{ fontSize:12, fontWeight:700, color:"#f59e0b", marginBottom:10 }}>RENEWAL BREAKDOWN</div>
+                    <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-amber)", borderRadius:10, padding:16, marginBottom:16 }}>
+                      <div style={{ fontSize:12, fontWeight:700, color:"var(--ik-amber)", marginBottom:10 }}>RENEWAL BREAKDOWN</div>
                       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"6px 24px", fontSize:13 }}>
-                        <span style={{ color:"#94a3b8" }}>Interest paid on (current due date)</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{rl.dueDate ? rl.dueDate.split("-").reverse().join("-") : ""}</span>
-                        <span style={{ color:"#94a3b8" }}>Interest</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{money(rCalc.interest)}</span>
-                        <span style={{ color:"#94a3b8" }}>Interest TDS (10%)</span><span style={{ color:"#ef4444", textAlign:"right" }}>−{money(rCalc.interestTDS)}</span>
-                        <span style={{ color:"#94a3b8", fontWeight:700 }}>Net to party</span><span style={{ color:"#22c55e", textAlign:"right", fontWeight:700 }}>{money(rCalc.netParty)}</span>
-                        <span style={{ color:"#94a3b8" }}>Brokerage (accrues)</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{money(rCalc.brokerage)}</span>
-                        <span style={{ color:"#f59e0b", fontWeight:800, borderTop:"1px solid #1e2a3a", paddingTop:6 }}>New due date</span><span style={{ color:"#f59e0b", textAlign:"right", fontWeight:800, borderTop:"1px solid #1e2a3a", paddingTop:6 }}>{rDue}</span>
+                        <span style={{ color:"var(--ik-text3)" }}>Interest paid on (current due date)</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{rl.dueDate ? rl.dueDate.split("-").reverse().join("-") : ""}</span>
+                        <span style={{ color:"var(--ik-text3)" }}>Interest</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{money(rCalc.interest)}</span>
+                        <span style={{ color:"var(--ik-text3)" }}>Interest TDS (10%)</span><span style={{ color:"var(--ik-red)", textAlign:"right" }}>−{money(rCalc.interestTDS)}</span>
+                        <span style={{ color:"var(--ik-text3)", fontWeight:700 }}>Net to party</span><span style={{ color:"var(--ik-green)", textAlign:"right", fontWeight:700 }}>{money(rCalc.netParty)}</span>
+                        <span style={{ color:"var(--ik-text3)" }}>Brokerage (accrues)</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{money(rCalc.brokerage)}</span>
+                        <span style={{ color:"var(--ik-amber)", fontWeight:800, borderTop:"1px solid var(--ik-border)", paddingTop:6 }}>New due date</span><span style={{ color:"var(--ik-amber)", textAlign:"right", fontWeight:800, borderTop:"1px solid var(--ik-border)", paddingTop:6 }}>{rDue}</span>
                       </div>
                     </div>
                   )}
 
                   <button
                     onClick={handleRenewLoan}
-                    style={{ background:"#f59e0b", border:"none", borderRadius:8, padding:"11px 24px", color:"#0f1117", fontWeight:800, fontSize:14, cursor:"pointer" }}
+                    style={{ background:"var(--ik-amber)", border:"none", borderRadius:8, padding:"11px 24px", color:"var(--ik-bg)", fontWeight:800, fontSize:14, cursor:"pointer" }}
                   >
                     RENEW LOAN
                   </button>
@@ -11371,9 +11428,9 @@ const handleUnignore = async (party) => {
       const money = (n) => `₹${Math.round(n || 0).toLocaleString("en-IN")}`;
       const fmtDate = (d) => d ? d.split("-").reverse().join("-") : "";
 
-      const th = { padding:"7px 10px", textAlign:"left", color:"#64748b", fontWeight:700, fontSize:10, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+      const th = { padding:"7px 10px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, fontSize:10, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
       const thR = { ...th, textAlign:"right" };
-      const td = { padding:"6px 10px", color:"#cbd5e1", fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+      const td = { padding:"6px 10px", color:"var(--ik-text2)", fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
       const tdR = { ...td, textAlign:"right" };
 
       const handleDeleteTerm = async (loan, term, isOnlyTerm) => {
@@ -11610,10 +11667,10 @@ const handleUnignore = async (party) => {
                   aria-pressed={selected}
                   onClick={() => setLoanTypeTab(id)}
                   style={{
-                    padding:"7px 14px", borderRadius:8, border:"1px solid #1e2a3a",
+                    padding:"7px 14px", borderRadius:8, border:"1px solid var(--ik-border)",
                     fontWeight:700, fontSize:12, cursor:"pointer",
-                    background:selected ? "#f59e0b" : "#151b2a",
-                    color:selected ? "#0f1117" : "#94a3b8",
+                    background:selected ? "var(--ik-amber)" : "var(--ik-panel)",
+                    color:selected ? "var(--ik-bg)" : "var(--ik-text3)",
                   }}
                 >
                   {label}
@@ -11625,29 +11682,29 @@ const handleUnignore = async (party) => {
                 type="button"
                 aria-pressed={loanMonthWise}
                 onClick={() => setLoanMonthWise(v => !v)}
-                style={{ display:"flex", alignItems:"center", gap:8, padding:"7px 14px", borderRadius:8, border:"1px solid #1e2a3a", fontWeight:700, fontSize:12, cursor:"pointer", background:"#151b2a", color: loanMonthWise ? "#f59e0b" : "#94a3b8" }}
+                style={{ display:"flex", alignItems:"center", gap:8, padding:"7px 14px", borderRadius:8, border:"1px solid var(--ik-border)", fontWeight:700, fontSize:12, cursor:"pointer", background:"var(--ik-panel)", color: loanMonthWise ? "var(--ik-amber)" : "var(--ik-text3)" }}
               >
-                <span style={{ width:30, height:16, borderRadius:8, background: loanMonthWise ? "#f59e0b" : "#334155", position:"relative", transition:"background .15s" }}>
+                <span style={{ width:30, height:16, borderRadius:8, background: loanMonthWise ? "var(--ik-amber)" : "var(--ik-line)", position:"relative", transition:"background .15s" }}>
                   <span style={{ position:"absolute", top:2, left: loanMonthWise ? 16 : 2, width:12, height:12, borderRadius:6, background:"#fff", transition:"left .15s" }} />
                 </span>
                 Month-wise
               </button>
             )}
             {loanTypeTab === "open" && (
-              <div role="group" aria-label="Open loan status" style={{ display:"flex", border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+              <div role="group" aria-label="Open loan status" style={{ display:"flex", border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
                 {[{ id:"all", label:"All" }, { id:"unsettled", label:"Unsettled" }, { id:"settled", label:"Settled" }].map(o => (
                   <button key={o.id} type="button" aria-pressed={openLoanStatus === o.id} onClick={() => setOpenLoanStatus(o.id)}
-                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: openLoanStatus === o.id ? "#f59e0b" : "#151b2a", color: openLoanStatus === o.id ? "#0f1117" : "#94a3b8" }}>
+                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: openLoanStatus === o.id ? "var(--ik-amber)" : "var(--ik-panel)", color: openLoanStatus === o.id ? "var(--ik-bg)" : "var(--ik-text3)" }}>
                     {o.label}
                   </button>
                 ))}
               </div>
             )}
             {loanTypeTab === "open" && (
-              <div role="group" aria-label="Open loans view" style={{ display:"flex", border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+              <div role="group" aria-label="Open loans view" style={{ display:"flex", border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
                 {[{ id:true, label:"Simple" }, { id:false, label:"Detailed" }].map(o => (
                   <button key={o.label} type="button" aria-pressed={openLoanSimple === o.id} onClick={() => setOpenLoanSimple(o.id)}
-                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: openLoanSimple === o.id ? "#f59e0b" : "#151b2a", color: openLoanSimple === o.id ? "#0f1117" : "#94a3b8" }}>
+                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: openLoanSimple === o.id ? "var(--ik-amber)" : "var(--ik-panel)", color: openLoanSimple === o.id ? "var(--ik-bg)" : "var(--ik-text3)" }}>
                     {o.label}
                   </button>
                 ))}
@@ -11657,7 +11714,7 @@ const handleUnignore = async (party) => {
               <select
                 value={pickedMonth}
                 onChange={e => setLoanMonthPick(e.target.value)}
-                style={{ padding:"7px 10px", borderRadius:8, border:"1px solid #f59e0b", background:"#151b2a", color:"#f59e0b", fontWeight:700, fontSize:12, cursor:"pointer" }}
+                style={{ padding:"7px 10px", borderRadius:8, border:"1px solid var(--ik-amber)", background:"var(--ik-panel)", color:"var(--ik-amber)", fontWeight:700, fontSize:12, cursor:"pointer" }}
               >
                 {monthGroups.map(g => (
                   <option key={g.key} value={g.key}>{g.label} ({g.items.length})</option>
@@ -11666,10 +11723,10 @@ const handleUnignore = async (party) => {
               </select>
             )}
             {showMonthWise && monthGroups.length > 0 && (
-              <div role="group" aria-label="Month-wise view" style={{ display:"flex", border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+              <div role="group" aria-label="Month-wise view" style={{ display:"flex", border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
                 {[{ id:false, label:"Detailed" }, { id:true, label:"Simple" }].map(o => (
                   <button key={o.label} type="button" aria-pressed={loanMonthSimple === o.id} onClick={() => setLoanMonthSimple(o.id)}
-                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: loanMonthSimple === o.id ? "#f59e0b" : "#151b2a", color: loanMonthSimple === o.id ? "#0f1117" : "#94a3b8" }}>
+                    style={{ padding:"7px 12px", border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background: loanMonthSimple === o.id ? "var(--ik-amber)" : "var(--ik-panel)", color: loanMonthSimple === o.id ? "var(--ik-bg)" : "var(--ik-text3)" }}>
                     {o.label}
                   </button>
                 ))}
@@ -11679,14 +11736,14 @@ const handleUnignore = async (party) => {
               <button
                 type="button"
                 onClick={printLoans}
-                style={{ marginLeft:"auto", padding:"7px 14px", borderRadius:8, border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background:"#3b82f6", color:"#fff" }}
+                style={{ marginLeft:"auto", padding:"7px 14px", borderRadius:8, border:"none", fontWeight:700, fontSize:12, cursor:"pointer", background:"var(--ik-blue)", color:"#fff" }}
               >
                 🖨️ Print {loanTypeTab === "fixed" ? "Fixed" : "Open"} Loans
               </button>
             )}
           </div>
           {visibleLoans.length === 0 && (
-            <div style={{ padding:40, textAlign:"center", color:"#64748b" }}>
+            <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)" }}>
               {loanTypeTab === "fixed" ? "No fixed loans yet."
                 : openLoanStatus === "settled" ? "No settled open loans."
                 : openLoanStatus === "unsettled" ? "No unsettled open loans."
@@ -11698,30 +11755,30 @@ const handleUnignore = async (party) => {
             const isFixed = loan.loanType === "fixed";
 
             return (
-              <div key={loan.id} style={{ marginBottom:24, border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+              <div key={loan.id} style={{ marginBottom:24, border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
                 {/* LOAN HEADER */}
-                <div style={{ padding:"12px 16px", background:"#151b2a", borderBottom:"1px solid #1e2a3a", display:"flex", gap:16, alignItems:"center", flexWrap:"wrap" }}>
-                  <span style={{ fontWeight:800, color:"#f59e0b", fontSize:14 }}>{loan.partyName}</span>
-                  <span style={{ fontSize:12, color:"#94a3b8" }}>Broker: {loan.brokerName}</span>
-                  <span style={{ fontSize:12, color:"#cbd5e1" }}>Principal <strong>{money(loan.principal)}</strong></span>
-                  <span style={{ fontSize:11, color:"#64748b" }}>Int {loan.interestRate}% · Brok {loan.brokerageRate}%</span>
-                  <span style={{ fontSize:11, padding:"2px 8px", borderRadius:4, background: isFixed ? "#3b82f622" : "#64748b22", color: isFixed ? "#38bdf8" : "#94a3b8", fontWeight:700 }}>
+                <div style={{ padding:"12px 16px", background:"var(--ik-panel)", borderBottom:"1px solid var(--ik-border)", display:"flex", gap:16, alignItems:"center", flexWrap:"wrap" }}>
+                  <span style={{ fontWeight:800, color:"var(--ik-amber)", fontSize:14 }}>{loan.partyName}</span>
+                  <span style={{ fontSize:12, color:"var(--ik-text3)" }}>Broker: {loan.brokerName}</span>
+                  <span style={{ fontSize:12, color:"var(--ik-text2)" }}>Principal <strong>{money(loan.principal)}</strong></span>
+                  <span style={{ fontSize:11, color:"var(--ik-muted)" }}>Int {loan.interestRate}% · Brok {loan.brokerageRate}%</span>
+                  <span style={{ fontSize:11, padding:"2px 8px", borderRadius:4, background: isFixed ? "#3b82f622" : "#64748b22", color: isFixed ? "var(--ik-sky)" : "var(--ik-text3)", fontWeight:700 }}>
                     {isFixed ? "FIXED" : "OPEN"}
                   </span>
                   {isFixed && currentDue && (
-                    <span style={{ marginLeft:"auto", fontSize:12, color:"#f59e0b", fontWeight:700 }}>Current due: {fmtDate(currentDue)}</span>
+                    <span style={{ marginLeft:"auto", fontSize:12, color:"var(--ik-amber)", fontWeight:700 }}>Current due: {fmtDate(currentDue)}</span>
                   )}
                 </div>
 
                 {/* TERM CHAIN (fixed only) */}
                 {isFixed ? (
                   loan.terms.length === 0 ? (
-                    <div style={{ padding:16, textAlign:"center", color:"#64748b", fontSize:12 }}>No terms — anomalous. (A fixed loan should have Term 1.)</div>
+                    <div style={{ padding:16, textAlign:"center", color:"var(--ik-muted)", fontSize:12 }}>No terms — anomalous. (A fixed loan should have Term 1.)</div>
                   ) : (
                     <div style={{ overflowX:"auto" }}>
                       <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
                         <thead>
-                          <tr style={{ background:"#0f1117" }}>
+                          <tr style={{ background:"var(--ik-bg)" }}>
                             <th style={th}>Term</th>
                             <th style={th}>Start</th>
                             <th style={th}>Due</th>
@@ -11738,23 +11795,23 @@ const handleUnignore = async (party) => {
                             const isLatest = t.termNumber === latestTermNo;
                             const isOnly = loan.terms.length === 1;
                             return (
-                              <tr key={t.id} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a", borderBottom:"1px solid #1e2a3a" }}>
-                                <td style={{ ...td, fontWeight:700, color:"#f59e0b" }}>Term {t.termNumber}</td>
+                              <tr key={t.id} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)", borderBottom:"1px solid var(--ik-border)" }}>
+                                <td style={{ ...td, fontWeight:700, color:"var(--ik-amber)" }}>Term {t.termNumber}</td>
                                 <td style={td}>{fmtDate(t.startDate)}</td>
                                 <td style={td}>{fmtDate(t.dueDate)}</td>
                                 <td style={tdR}>{t.months}</td>
                                 <td style={tdR}>{money(t.interestAmt)}</td>
-                                <td style={{ ...tdR, color:"#ef4444" }}>{money(t.interestTds)}</td>
-                                <td style={{ ...tdR, color:"#22c55e" }}>{money(t.netParty)}</td>
+                                <td style={{ ...tdR, color:"var(--ik-red)" }}>{money(t.interestTds)}</td>
+                                <td style={{ ...tdR, color:"var(--ik-green)" }}>{money(t.netParty)}</td>
                                 <td style={tdR}>{money(t.brokerage)}</td>
                                 <td style={{ ...td, textAlign:"center", borderRight:"none" }}>
                                   {isLatest ? (
                                     <button onClick={() => handleDeleteTerm(loan, t, isOnly)}
-                                      style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>
+                                      style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 10px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>
                                       {isOnly ? "Delete Loan" : "Delete Term"}
                                     </button>
                                   ) : (
-                                    <span style={{ fontSize:9, color:"#334155" }}>—</span>
+                                    <span style={{ fontSize:9, color:"var(--ik-line)" }}>—</span>
                                   )}
                                 </td>
                               </tr>
@@ -11772,7 +11829,7 @@ const handleUnignore = async (party) => {
                     <div style={{ overflowX:"auto" }}>
                       <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
                         <thead>
-                          <tr style={{ background:"#0f1117" }}>
+                          <tr style={{ background:"var(--ik-bg)" }}>
                             <th style={th}>Status</th>
                             <th style={th}>Start</th>
                             <th style={th}>Settled</th>
@@ -11785,16 +11842,16 @@ const handleUnignore = async (party) => {
                           </tr>
                         </thead>
                         <tbody>
-                          <tr style={{ background:"#0f1117", borderBottom:"1px solid #1e2a3a" }}>
-                            <td style={{ ...td, fontWeight:700, color: settled ? "#22c55e" : "#f59e0b" }}>
+                          <tr style={{ background:"var(--ik-bg)", borderBottom:"1px solid var(--ik-border)" }}>
+                            <td style={{ ...td, fontWeight:700, color: settled ? "var(--ik-green)" : "var(--ik-amber)" }}>
                               {settled ? "SETTLED" : "ACTIVE"}
                             </td>
                             <td style={td}>{fmtDate(loan.startDate)}</td>
-                            <td style={{ ...td, color: settled ? "#cbd5e1" : "#64748b", fontStyle: settled ? "normal" : "italic" }}>{settled ? (s ? fmtDate(s.dueDate) : "—") : `Today ${fmtDate(todayIso)}`}</td>
+                            <td style={{ ...td, color: settled ? "var(--ik-text2)" : "var(--ik-muted)", fontStyle: settled ? "normal" : "italic" }}>{settled ? (s ? fmtDate(s.dueDate) : "—") : `Today ${fmtDate(todayIso)}`}</td>
                             <td style={tdR}>{s && s.termDays != null ? s.termDays : "—"}</td>
                             <td style={{ ...tdR, fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.interestAmt) : "—"}</td>
-                            <td style={{ ...tdR, color:"#ef4444", fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.interestTds) : "—"}</td>
-                            <td style={{ ...tdR, color:"#22c55e", fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.netParty) : "—"}</td>
+                            <td style={{ ...tdR, color:"var(--ik-red)", fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.interestTds) : "—"}</td>
+                            <td style={{ ...tdR, color:"var(--ik-green)", fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.netParty) : "—"}</td>
                             <td style={{ ...tdR, fontStyle: settled ? "normal" : "italic" }}>{s ? money(s.brokerage) : "—"}</td>
                             <td style={{ ...td, textAlign:"center", borderRight:"none" }}>
                               <div style={{ display:"flex", gap:6, justifyContent:"center" }}>
@@ -11804,7 +11861,7 @@ const handleUnignore = async (party) => {
                                       const today = new Date().toISOString().slice(0, 10);
                                       setNonFixedPayModal({ loan, settlementDate: today });
                                     }}
-                                    style={{ background:"#22c55e", border:"none", borderRadius:4, padding:"4px 12px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}
+                                    style={{ background:"var(--ik-green)", border:"none", borderRadius:4, padding:"4px 12px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}
                                   >
                                     💸 Pay
                                   </button>
@@ -11822,7 +11879,7 @@ const handleUnignore = async (party) => {
                                     setLoanBrokerageAccruals(await loadLoanBrokerageAccruals());
                                     showToast("Non-fixed loan deleted");
                                   }}
-                                  style={{ background:"#ef4444", border:"none", borderRadius:4, padding:"4px 12px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}
+                                  style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 12px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}
                                 >
                                   Delete
                                 </button>
@@ -11841,18 +11898,18 @@ const handleUnignore = async (party) => {
           if (showOpenSimple) {
             if (openSimpleRows.length === 0) return null;
             const T = openSimpleTotal;
-            const tot = { ...tdR, fontWeight:800, borderTop:"2px solid #f59e0b" };
+            const tot = { ...tdR, fontWeight:800, borderTop:"2px solid var(--ik-amber)" };
             return (
-              <div style={{ border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+              <div style={{ border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
                 {openHasUnsettled && (
-                  <div style={{ padding:"10px 16px", background:"#1e293b", borderBottom:"1px solid #f59e0b", fontWeight:800, color:"#f59e0b", fontSize:13 }}>
+                  <div style={{ padding:"10px 16px", background:"var(--ik-panel3)", borderBottom:"1px solid var(--ik-amber)", fontWeight:800, color:"var(--ik-amber)", fontSize:13 }}>
                     Interest Calculated as of {asOfShort}
                   </div>
                 )}
                 <div style={{ overflowX:"auto" }}>
                   <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
                     <thead>
-                      <tr style={{ background:"#0f1117" }}>
+                      <tr style={{ background:"var(--ik-bg)" }}>
                         <th style={th}>Date</th>
                         <th style={thR}>Days</th>
                         <th style={th}>Party</th>
@@ -11865,26 +11922,26 @@ const handleUnignore = async (party) => {
                     </thead>
                     <tbody>
                       {openSimpleRows.map(({ loan, f }, i) => (
-                        <tr key={loan.id} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a" }}>
+                        <tr key={loan.id} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }}>
                           <td style={td}>{fmtDate(loan.startDate)}</td>
                           <td style={tdR}>{f.termDays ?? ""}</td>
                           <td style={td}>
                             {loan.partyName}
-                            {loan.status === "closed" && openLoanStatus === "all" && <span style={{ marginLeft:6, fontSize:9, color:"#22c55e", fontWeight:700 }}>SETTLED</span>}
+                            {loan.status === "closed" && openLoanStatus === "all" && <span style={{ marginLeft:6, fontSize:9, color:"var(--ik-green)", fontWeight:700 }}>SETTLED</span>}
                           </td>
                           <td style={td}>{loan.brokerName}</td>
                           <td style={tdR}>{money(loan.principal)}</td>
                           <td style={tdR}>{money(f.interestAmt)}</td>
-                          <td style={{ ...tdR, color:"#ef4444" }}>{money(f.interestTds)}</td>
-                          <td style={{ ...tdR, color:"#22c55e", borderRight:"none" }}>{money(f.netParty)}</td>
+                          <td style={{ ...tdR, color:"var(--ik-red)" }}>{money(f.interestTds)}</td>
+                          <td style={{ ...tdR, color:"var(--ik-green)", borderRight:"none" }}>{money(f.netParty)}</td>
                         </tr>
                       ))}
-                      <tr style={{ background:"#151b2a" }}>
-                        <td style={{ ...td, fontWeight:800, color:"#f59e0b", borderTop:"2px solid #f59e0b" }} colSpan={4}>TOTAL ({openSimpleRows.length} loan{openSimpleRows.length === 1 ? "" : "s"})</td>
-                        <td style={{ ...tot, color:"#f59e0b" }}>{money(T.principal)}</td>
+                      <tr style={{ background:"var(--ik-panel)" }}>
+                        <td style={{ ...td, fontWeight:800, color:"var(--ik-amber)", borderTop:"2px solid var(--ik-amber)" }} colSpan={4}>TOTAL ({openSimpleRows.length} loan{openSimpleRows.length === 1 ? "" : "s"})</td>
+                        <td style={{ ...tot, color:"var(--ik-amber)" }}>{money(T.principal)}</td>
                         <td style={tot}>{money(T.interest)}</td>
-                        <td style={{ ...tot, color:"#ef4444" }}>{money(T.tds)}</td>
-                        <td style={{ ...tot, color:"#22c55e", borderRight:"none" }}>{money(T.net)}</td>
+                        <td style={{ ...tot, color:"var(--ik-red)" }}>{money(T.tds)}</td>
+                        <td style={{ ...tot, color:"var(--ik-green)", borderRight:"none" }}>{money(T.net)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -11900,39 +11957,39 @@ const handleUnignore = async (party) => {
             }), { count: 0, principal: 0, interest: 0, tds: 0, net: 0, brokerage: 0 });
             const isUnsettled = openLoanStatus === "unsettled";
             const box = (label, value, color) => (
-              <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"10px 14px", minWidth:120 }}>
-                <div style={{ fontSize:10, color:"#64748b", fontWeight:700, letterSpacing:"0.5px", textTransform:"uppercase", marginBottom:4 }}>{label}</div>
-                <div style={{ fontSize:16, fontWeight:800, color: color || "#e2e8f0" }}>{value}</div>
+              <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"10px 14px", minWidth:120 }}>
+                <div style={{ fontSize:10, color:"var(--ik-muted)", fontWeight:700, letterSpacing:"0.5px", textTransform:"uppercase", marginBottom:4 }}>{label}</div>
+                <div style={{ fontSize:16, fontWeight:800, color: color || "var(--ik-text1)" }}>{value}</div>
               </div>
             );
             return (<>
-              <div style={{ marginBottom:24, padding:"14px 16px", background:"#151b2a", border:"2px solid #f59e0b", borderRadius:10 }}>
-                <div style={{ fontWeight:800, color:"#f59e0b", fontSize:14, marginBottom:10 }}>
+              <div style={{ marginBottom:24, padding:"14px 16px", background:"var(--ik-panel)", border:"2px solid var(--ik-amber)", borderRadius:10 }}>
+                <div style={{ fontWeight:800, color:"var(--ik-amber)", fontSize:14, marginBottom:10 }}>
                   TOTAL — ALL {isUnsettled ? "UNSETTLED" : "SETTLED"} LOANS
-                  {isUnsettled && <span style={{ color:"#64748b", fontWeight:600, fontSize:11, marginLeft:8 }}>interest & brokerage as of today {fmtDate(todayIso)}</span>}
+                  {isUnsettled && <span style={{ color:"var(--ik-muted)", fontWeight:600, fontSize:11, marginLeft:8 }}>interest & brokerage as of today {fmtDate(todayIso)}</span>}
                 </div>
                 <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
                   {box("Loans", T.count)}
                   {box("Parties", partyGroups.length)}
-                  {box("Principal", money(T.principal), "#f59e0b")}
+                  {box("Principal", money(T.principal), "var(--ik-amber)")}
                   {box("Interest", money(T.interest))}
-                  {box("TDS", money(T.tds), "#ef4444")}
-                  {box("Net", money(T.net), "#22c55e")}
+                  {box("TDS", money(T.tds), "var(--ik-red)")}
+                  {box("Net", money(T.net), "var(--ik-green)")}
                   {box("Brokerage", money(T.brokerage))}
-                  {isUnsettled && box("Principal + Net", money(T.principal + T.net), "#f59e0b")}
+                  {isUnsettled && box("Principal + Net", money(T.principal + T.net), "var(--ik-amber)")}
                 </div>
               </div>
               {partyGroups.map(g => (
               <div key={g.name} style={{ marginBottom:32 }}>
-                <div style={{ position:"sticky", top:0, zIndex:2, padding:"10px 16px", marginBottom:12, background:"#1e293b", border:"1px solid #f59e0b", borderRadius:8, display:"flex", gap:18, alignItems:"center", flexWrap:"wrap", fontSize:12, color:"#cbd5e1" }}>
-                  <span style={{ fontWeight:800, color:"#f59e0b", fontSize:15 }}>👤 {g.name}</span>
+                <div style={{ position:"sticky", top:0, zIndex:2, padding:"10px 16px", marginBottom:12, background:"var(--ik-panel3)", border:"1px solid var(--ik-amber)", borderRadius:8, display:"flex", gap:18, alignItems:"center", flexWrap:"wrap", fontSize:12, color:"var(--ik-text2)" }}>
+                  <span style={{ fontWeight:800, color:"var(--ik-amber)", fontSize:15 }}>👤 {g.name}</span>
                   <span>{g.items.length} loan{g.items.length === 1 ? "" : "s"}</span>
                   <span>Principal <strong>{money(g.principal)}</strong></span>
-                  {openLoanStatus === "unsettled" && <span style={{ color:"#64748b" }}>as of today:</span>}
+                  {openLoanStatus === "unsettled" && <span style={{ color:"var(--ik-muted)" }}>as of today:</span>}
                   {(<>
                     <span>Interest <strong>{money(g.interest)}</strong></span>
-                    <span style={{ color:"#ef4444" }}>TDS <strong>{money(g.tds)}</strong></span>
-                    <span style={{ color:"#22c55e" }}>Net <strong>{money(g.net)}</strong></span>
+                    <span style={{ color:"var(--ik-red)" }}>TDS <strong>{money(g.tds)}</strong></span>
+                    <span style={{ color:"var(--ik-green)" }}>Net <strong>{money(g.net)}</strong></span>
                     <span>Brokerage <strong>{money(g.brokerage)}</strong></span>
                   </>)}
                 </div>
@@ -11950,14 +12007,14 @@ const handleUnignore = async (party) => {
             return (
               <div>
                 {shownGroups.map(g => (
-                  <div key={g.key} style={{ marginBottom:24, border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
-                    <div style={{ padding:"10px 16px", background:"#1e293b", borderBottom:"1px solid #f59e0b", display:"flex", gap:16, alignItems:"center", fontSize:12, color:"#cbd5e1" }}>
-                      <span style={{ fontWeight:800, color:"#f59e0b", fontSize:15 }}>📅 {g.label}</span>
+                  <div key={g.key} style={{ marginBottom:24, border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
+                    <div style={{ padding:"10px 16px", background:"var(--ik-panel3)", borderBottom:"1px solid var(--ik-amber)", display:"flex", gap:16, alignItems:"center", fontSize:12, color:"var(--ik-text2)" }}>
+                      <span style={{ fontWeight:800, color:"var(--ik-amber)", fontSize:15 }}>📅 {g.label}</span>
                       <span>{g.items.length} loan{g.items.length === 1 ? "" : "s"} due</span>
                     </div>
                     <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
                       <thead>
-                        <tr style={{ background:"#0f1117" }}>
+                        <tr style={{ background:"var(--ik-bg)" }}>
                           <th style={th}>Due Date</th>
                           <th style={th}>Party</th>
                           <th style={th}>Broker</th>
@@ -11966,23 +12023,23 @@ const handleUnignore = async (party) => {
                       </thead>
                       <tbody>
                         {g.items.map(({ loan, currentDue }, i) => (
-                          <tr key={loan.id} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a" }}>
-                            <td style={{ ...td, color:"#f59e0b", fontWeight:700 }}>{fmtDate(currentDue)}</td>
+                          <tr key={loan.id} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }}>
+                            <td style={{ ...td, color:"var(--ik-amber)", fontWeight:700 }}>{fmtDate(currentDue)}</td>
                             <td style={td}>{loan.partyName}</td>
                             <td style={td}>{loan.brokerName}</td>
                             <td style={{ ...tdR, borderRight:"none" }}>{money(loan.principal)}</td>
                           </tr>
                         ))}
-                        <tr style={{ background:"#151b2a" }}>
-                          <td style={{ ...td, fontWeight:800, color:"#f59e0b", borderTop:"2px solid #f59e0b" }} colSpan={3}>TOTAL</td>
-                          <td style={{ ...tdR, fontWeight:800, borderRight:"none", borderTop:"2px solid #f59e0b" }}>{money(g.principal)}</td>
+                        <tr style={{ background:"var(--ik-panel)" }}>
+                          <td style={{ ...td, fontWeight:800, color:"var(--ik-amber)", borderTop:"2px solid var(--ik-amber)" }} colSpan={3}>TOTAL</td>
+                          <td style={{ ...tdR, fontWeight:800, borderRight:"none", borderTop:"2px solid var(--ik-amber)" }}>{money(g.principal)}</td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
                 ))}
                 {shownGroups.length > 1 && (
-                  <div style={{ padding:"12px 16px", background:"#1e293b", border:"1px solid #f59e0b", borderRadius:8, display:"flex", justifyContent:"space-between", fontWeight:800, color:"#f59e0b", fontSize:13 }}>
+                  <div style={{ padding:"12px 16px", background:"var(--ik-panel3)", border:"1px solid var(--ik-amber)", borderRadius:8, display:"flex", justifyContent:"space-between", fontWeight:800, color:"var(--ik-amber)", fontSize:13 }}>
                     <span>GRAND TOTAL — {allCount} loans</span>
                     <span>{money(allPrincipal)}</span>
                   </div>
@@ -11993,15 +12050,15 @@ const handleUnignore = async (party) => {
 
           return shownGroups.map(g => (
             <div key={g.key} style={{ marginBottom:32 }}>
-              <div style={{ position:"sticky", top:0, zIndex:2, padding:"10px 16px", marginBottom:12, background:"#1e293b", border:"1px solid #f59e0b", borderRadius:8, display:"flex", gap:18, alignItems:"center", flexWrap:"wrap", fontSize:12, color:"#cbd5e1" }}>
-                <span style={{ fontWeight:800, color:"#f59e0b", fontSize:15 }}>📅 {g.label}</span>
+              <div style={{ position:"sticky", top:0, zIndex:2, padding:"10px 16px", marginBottom:12, background:"var(--ik-panel3)", border:"1px solid var(--ik-amber)", borderRadius:8, display:"flex", gap:18, alignItems:"center", flexWrap:"wrap", fontSize:12, color:"var(--ik-text2)" }}>
+                <span style={{ fontWeight:800, color:"var(--ik-amber)", fontSize:15 }}>📅 {g.label}</span>
                 <span>{g.items.length} loan{g.items.length === 1 ? "" : "s"} due</span>
                 <span>Principal <strong>{money(g.principal)}</strong></span>
                 <span>Interest <strong>{money(g.interest)}</strong></span>
-                <span style={{ color:"#ef4444" }}>TDS <strong>{money(g.tds)}</strong></span>
-                <span style={{ color:"#22c55e" }}>Net <strong>{money(g.net)}</strong></span>
+                <span style={{ color:"var(--ik-red)" }}>TDS <strong>{money(g.tds)}</strong></span>
+                <span style={{ color:"var(--ik-green)" }}>Net <strong>{money(g.net)}</strong></span>
                 <span>Brokerage <strong>{money(g.brokerage)}</strong></span>
-                <span style={{ marginLeft:"auto", color:"#f59e0b" }}>Principal + Net <strong>{money(g.principal + g.net)}</strong></span>
+                <span style={{ marginLeft:"auto", color:"var(--ik-amber)" }}>Principal + Net <strong>{money(g.principal + g.net)}</strong></span>
               </div>
               {g.items.map(renderLoanCard)}
             </div>
@@ -12029,20 +12086,20 @@ const handleUnignore = async (party) => {
       const gTotTds = loanInterestEvents.reduce((s,e) => s + (e.interestTds||0), 0);
       const gTotNet = loanInterestEvents.reduce((s,e) => s + (e.netParty||0), 0);
 
-      const th = { padding:"9px 10px", textAlign:"left", color:"#64748b", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+      const th = { padding:"9px 10px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
       const thR = { ...th, textAlign:"right" };
-      const td = { padding:"7px 10px", color:"#cbd5e1", fontSize:12, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+      const td = { padding:"7px 10px", color:"var(--ik-text2)", fontSize:12, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
       const tdR = { ...td, textAlign:"right" };
 
       if (loanInterestEvents.length === 0) {
-        return <div style={{ padding:40, textAlign:"center", color:"#64748b" }}>No interest events yet.</div>;
+        return <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)" }}>No interest events yet.</div>;
       }
 
       return (
-        <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflow:"hidden" }}>
+        <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflow:"hidden" }}>
           <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
             <thead>
-              <tr style={{ background:"#151b2a" }}>
+              <tr style={{ background:"var(--ik-panel)" }}>
                 <th style={th}>Party</th>
                 <th style={th}>Broker</th>
                 <th style={thR}>Principal</th>
@@ -12067,7 +12124,7 @@ const handleUnignore = async (party) => {
                 return (
                   <React.Fragment key={pName}>
                     {evs.map((e, i) => (
-                      <tr key={e.id} style={{ borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }}>
+                      <tr key={e.id} style={{ borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }}>
                         <td style={td}>{e.partyName}</td>
                         <td style={td}>{e.brokerName}</td>
                         <td style={tdR}>{money(e.principal)}</td>
@@ -12076,28 +12133,28 @@ const handleUnignore = async (party) => {
                         <td style={tdR}>{(parseFloat(e.interestRate)||0) + (parseFloat(e.brokerageRate)||0)}</td>
                         <td style={td}>{termLabel(e)}</td>
                         <td style={tdR}>{money(e.interestAmt)}</td>
-                        <td style={{ ...tdR, color:"#ef4444" }}>{money(e.interestTds)}</td>
-                        <td style={{ ...tdR, color:"#22c55e" }}>{money(e.netParty)}</td>
+                        <td style={{ ...tdR, color:"var(--ik-red)" }}>{money(e.interestTds)}</td>
+                        <td style={{ ...tdR, color:"var(--ik-green)" }}>{money(e.netParty)}</td>
                         <td style={td}>{fmtDate(e.paymentDate)}</td>
                         <td style={td}>{e.dueDate ? fmtDate(e.dueDate) : "—"}</td>
                         <td style={{ ...td, borderRight:"none" }}>{e.financialYear}</td>
                       </tr>
                     ))}
-                    <tr style={{ background:"#1a2236", borderBottom:"2px solid #1e2a3a" }}>
-                      <td colSpan={7} style={{ ...td, fontWeight:700, color:"#94a3b8" }}>SUBTOTAL — {pName}</td>
+                    <tr style={{ background:"var(--ik-panel2)", borderBottom:"2px solid var(--ik-border)" }}>
+                      <td colSpan={7} style={{ ...td, fontWeight:700, color:"var(--ik-text3)" }}>SUBTOTAL — {pName}</td>
                       <td style={{ ...tdR, fontWeight:700 }}>{money(subInt)}</td>
-                      <td style={{ ...tdR, fontWeight:700, color:"#ef4444" }}>{money(subTds)}</td>
-                      <td style={{ ...tdR, fontWeight:700, color:"#22c55e" }}>{money(subNet)}</td>
+                      <td style={{ ...tdR, fontWeight:700, color:"var(--ik-red)" }}>{money(subTds)}</td>
+                      <td style={{ ...tdR, fontWeight:700, color:"var(--ik-green)" }}>{money(subNet)}</td>
                      <td colSpan={3} style={{ ...td, borderRight:"none" }}></td>
                     </tr>
                   </React.Fragment>
                 );
               })}
-              <tr style={{ background:"#151b2a", borderTop:"2px solid #f59e0b" }}>
-                <td colSpan={7} style={{ ...td, fontWeight:800, color:"#f59e0b" }}>GRAND TOTAL</td>
-                <td style={{ ...tdR, fontWeight:800, color:"#f59e0b" }}>{money(gTotInt)}</td>
-                <td style={{ ...tdR, fontWeight:800, color:"#f59e0b" }}>{money(gTotTds)}</td>
-                <td style={{ ...tdR, fontWeight:800, color:"#f59e0b" }}>{money(gTotNet)}</td>
+              <tr style={{ background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)" }}>
+                <td colSpan={7} style={{ ...td, fontWeight:800, color:"var(--ik-amber)" }}>GRAND TOTAL</td>
+                <td style={{ ...tdR, fontWeight:800, color:"var(--ik-amber)" }}>{money(gTotInt)}</td>
+                <td style={{ ...tdR, fontWeight:800, color:"var(--ik-amber)" }}>{money(gTotTds)}</td>
+                <td style={{ ...tdR, fontWeight:800, color:"var(--ik-amber)" }}>{money(gTotNet)}</td>
                 <td colSpan={3} style={{ ...td, borderRight:"none" }}></td>
               </tr>
             </tbody>
@@ -12131,9 +12188,9 @@ const handleUnignore = async (party) => {
         return [...accr, ...pays].sort((x, y) => String(x.date).localeCompare(String(y.date)));
       };
 
-      const th = { padding:"8px 10px", textAlign:"left", color:"#64748b", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+      const th = { padding:"8px 10px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
       const thR = { ...th, textAlign:"right" };
-      const td = { padding:"7px 10px", color:"#cbd5e1", fontSize:12, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+      const td = { padding:"7px 10px", color:"var(--ik-text2)", fontSize:12, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
       const tdR = { ...td, textAlign:"right" };
 
       // Grand totals
@@ -12144,7 +12201,7 @@ const handleUnignore = async (party) => {
       const gPending = gAccrued - gCash - gBank;
 
       if (brokerNames.length === 0) {
-        return <div style={{ padding:40, textAlign:"center", color:"#64748b" }}>No brokerage accruals yet.</div>;
+        return <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)" }}>No brokerage accruals yet.</div>;
       }
 
       return (
@@ -12159,19 +12216,19 @@ const handleUnignore = async (party) => {
             const pan = panFor(broker);
 
             return (
-              <div key={broker} style={{ marginBottom:28, border:"1px solid #1e2a3a", borderRadius:8, overflow:"hidden" }}>
+              <div key={broker} style={{ marginBottom:28, border:"1px solid var(--ik-border)", borderRadius:8, overflow:"hidden" }}>
                 {/* BROKER HEADER */}
-                <div style={{ padding:"12px 16px", background:"#151b2a", borderBottom:"1px solid #1e2a3a", display:"flex", gap:16, alignItems:"center", flexWrap:"wrap" }}>
-                  <span style={{ fontWeight:800, color:"#f59e0b", fontSize:14 }}>{broker}</span>
+                <div style={{ padding:"12px 16px", background:"var(--ik-panel)", borderBottom:"1px solid var(--ik-border)", display:"flex", gap:16, alignItems:"center", flexWrap:"wrap" }}>
+                  <span style={{ fontWeight:800, color:"var(--ik-amber)", fontSize:14 }}>{broker}</span>
                   {pan.pan
-                    ? <span style={{ fontSize:11, color: pan.verified ? "#22c55e" : "#f59e0b" }}>{pan.pan}{pan.verified ? " ✓" : " (unverified)"}</span>
-                    : <span style={{ fontSize:11, color:"#ef4444", fontWeight:700 }}>⚠ PAN MISSING</span>}
-                  <span style={{ marginLeft:"auto", fontSize:12, fontWeight:700, color: pending === 0 ? "#22c55e" : "#f59e0b" }}>
+                    ? <span style={{ fontSize:11, color: pan.verified ? "var(--ik-green)" : "var(--ik-amber)" }}>{pan.pan}{pan.verified ? " ✓" : " (unverified)"}</span>
+                    : <span style={{ fontSize:11, color:"var(--ik-red)", fontWeight:700 }}>⚠ PAN MISSING</span>}
+                  <span style={{ marginLeft:"auto", fontSize:12, fontWeight:700, color: pending === 0 ? "var(--ik-green)" : "var(--ik-amber)" }}>
                     Pending {money(pending)}
                   </span>
                   <button
                     onClick={() => setBrokeragePmtModal({ brokerName: broker, cash: "", bank: "", date: new Date().toISOString().slice(0, 10), pending })}
-                    style={{ background:"#38bdf8", border:"none", borderRadius:6, padding:"7px 14px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}
+                    style={{ background:"var(--ik-sky)", border:"none", borderRadius:6, padding:"7px 14px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}
                   >
                     💸 Make Payment
                   </button>
@@ -12181,7 +12238,7 @@ const handleUnignore = async (party) => {
                 <div style={{ overflowX:"auto" }}>
                   <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0, fontSize:11 }}>
                     <thead>
-                      <tr style={{ background:"#0f1117" }}>
+                      <tr style={{ background:"var(--ik-bg)" }}>
                         <th style={th}>Date</th>
                         <th style={th}>Type</th>
                         <th style={th}>Detail</th>
@@ -12192,27 +12249,27 @@ const handleUnignore = async (party) => {
                     </thead>
                     <tbody>
                       {ledger.map((row, i) => (
-                        <tr key={i} style={{ background: i % 2 === 0 ? "#0f1117" : "#151b2a", borderBottom:"1px solid #1e2a3a" }}>
+                        <tr key={i} style={{ background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)", borderBottom:"1px solid var(--ik-border)" }}>
                           <td style={td}>{fmtDate(row.date)}</td>
-                          <td style={{ ...td, color: row.kind === "accrual" ? "#f59e0b" : "#38bdf8", fontWeight:600 }}>
+                          <td style={{ ...td, color: row.kind === "accrual" ? "var(--ik-amber)" : "var(--ik-sky)", fontWeight:600 }}>
                             {row.kind === "accrual" ? "Accrual" : `Payment (${row.mode})`}
                           </td>
                           <td style={td}>{row.kind === "accrual" ? row.party : ""}</td>
-                          <td style={{ ...tdR, color: row.kind === "accrual" ? "#cbd5e1" : "#94a3b8" }}>
+                          <td style={{ ...tdR, color: row.kind === "accrual" ? "var(--ik-text2)" : "var(--ik-text3)" }}>
                             {row.kind === "accrual" ? money(row.amount) : `−${money(row.amount)}`}
                           </td>
-                          <td style={{ ...tdR, color: row.tds > 0 ? "#ef4444" : "#64748b" }}>{row.tds > 0 ? money(row.tds) : "—"}</td>
-                          <td style={{ ...tdR, borderRight:"none", color:"#22c55e" }}>{row.kind === "payment" ? money(row.net) : "—"}</td>
+                          <td style={{ ...tdR, color: row.tds > 0 ? "var(--ik-red)" : "var(--ik-muted)" }}>{row.tds > 0 ? money(row.tds) : "—"}</td>
+                          <td style={{ ...tdR, borderRight:"none", color:"var(--ik-green)" }}>{row.kind === "payment" ? money(row.net) : "—"}</td>
                         </tr>
                       ))}
                       {/* SUBTOTAL */}
-                      <tr style={{ background:"#1a2236", borderTop:"2px solid #f59e0b", fontWeight:700 }}>
+                      <tr style={{ background:"var(--ik-panel2)", borderTop:"2px solid var(--ik-amber)", fontWeight:700 }}>
                         <td style={td} colSpan={3}>
                           Accrued {money(accrued)} · Cash {money(cashPaid)} · Bank {money(bankPaid)} · TDS {money(tdsPaid)}
                         </td>
                         <td style={tdR}>{money(cashPaid + bankPaid)}</td>
                         <td style={tdR}>{money(tdsPaid)}</td>
-                        <td style={{ ...tdR, borderRight:"none", color: pending === 0 ? "#22c55e" : "#f59e0b" }}>Pending {money(pending)}</td>
+                        <td style={{ ...tdR, borderRight:"none", color: pending === 0 ? "var(--ik-green)" : "var(--ik-amber)" }}>Pending {money(pending)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -12222,13 +12279,13 @@ const handleUnignore = async (party) => {
           })}
 
           {/* GRAND TOTAL */}
-          <div style={{ border:"1px solid #f59e0b", borderRadius:8, padding:"14px 18px", background:"#151b2a", display:"flex", gap:24, flexWrap:"wrap", fontSize:12 }}>
-            <span style={{ color:"#f59e0b", fontWeight:800 }}>GRAND TOTAL</span>
-            <span style={{ color:"#cbd5e1" }}><span style={{ color:"#64748b" }}>Accrued:</span> <strong>{money(gAccrued)}</strong></span>
-            <span style={{ color:"#cbd5e1" }}><span style={{ color:"#64748b" }}>Cash:</span> <strong>{money(gCash)}</strong></span>
-            <span style={{ color:"#cbd5e1" }}><span style={{ color:"#64748b" }}>Bank:</span> <strong>{money(gBank)}</strong></span>
-            <span style={{ color:"#cbd5e1" }}><span style={{ color:"#64748b" }}>TDS:</span> <strong style={{ color:"#ef4444" }}>{money(gTds)}</strong></span>
-            <span style={{ color:"#cbd5e1", marginLeft:"auto" }}><span style={{ color:"#64748b" }}>Pending:</span> <strong style={{ color: gPending === 0 ? "#22c55e" : "#f59e0b" }}>{money(gPending)}</strong></span>
+          <div style={{ border:"1px solid var(--ik-amber)", borderRadius:8, padding:"14px 18px", background:"var(--ik-panel)", display:"flex", gap:24, flexWrap:"wrap", fontSize:12 }}>
+            <span style={{ color:"var(--ik-amber)", fontWeight:800 }}>GRAND TOTAL</span>
+            <span style={{ color:"var(--ik-text2)" }}><span style={{ color:"var(--ik-muted)" }}>Accrued:</span> <strong>{money(gAccrued)}</strong></span>
+            <span style={{ color:"var(--ik-text2)" }}><span style={{ color:"var(--ik-muted)" }}>Cash:</span> <strong>{money(gCash)}</strong></span>
+            <span style={{ color:"var(--ik-text2)" }}><span style={{ color:"var(--ik-muted)" }}>Bank:</span> <strong>{money(gBank)}</strong></span>
+            <span style={{ color:"var(--ik-text2)" }}><span style={{ color:"var(--ik-muted)" }}>TDS:</span> <strong style={{ color:"var(--ik-red)" }}>{money(gTds)}</strong></span>
+            <span style={{ color:"var(--ik-text2)", marginLeft:"auto" }}><span style={{ color:"var(--ik-muted)" }}>Pending:</span> <strong style={{ color: gPending === 0 ? "var(--ik-green)" : "var(--ik-amber)" }}>{money(gPending)}</strong></span>
           </div>
         </div>
       );
@@ -12294,15 +12351,15 @@ const handleUnignore = async (party) => {
       const monthLabel = FY_MONTHS.find(fm => `${fm.y}-${fm.m}` === loanTdsMonth)?.label || "";
       const amtLabel = is194A ? "Interest Amt" : is15H ? "Interest Amt" : "Brokerage";
 
-      const inp = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", maxWidth:220 };
-      const th = { padding:"10px 12px", textAlign:"left", color:"#64748b", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+      const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", maxWidth:220 };
+      const th = { padding:"10px 12px", textAlign:"left", color:"var(--ik-muted)", fontWeight:700, fontSize:11, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
       const thR = { ...th, textAlign:"right" };
-      const td = { padding:"8px 12px", color:"#cbd5e1", fontSize:12, whiteSpace:"nowrap", borderRight:"1px solid #1e2a3a" };
+      const td = { padding:"8px 12px", color:"var(--ik-text2)", fontSize:12, whiteSpace:"nowrap", borderRight:"1px solid var(--ik-border)" };
       const tdR = { ...td, textAlign:"right" };
 
       const PanCell = ({ info }) => {
-        if (!info.pan) return <span style={{ color:"#ef4444", fontWeight:700 }}>⚠ PAN MISSING</span>;
-        return <span>{info.pan} {info.verified ? <span style={{ color:"#22c55e", fontWeight:700 }}>✓</span> : <span style={{ color:"#f59e0b" }}>(unverified)</span>}</span>;
+        if (!info.pan) return <span style={{ color:"var(--ik-red)", fontWeight:700 }}>⚠ PAN MISSING</span>;
+        return <span>{info.pan} {info.verified ? <span style={{ color:"var(--ik-green)", fontWeight:700 }}>✓</span> : <span style={{ color:"var(--ik-amber)" }}>(unverified)</span>}</span>;
       };
 
       const printReport = () => {
@@ -12342,8 +12399,8 @@ const handleUnignore = async (party) => {
               {[["194a","194A Interest"],["194h","194H Brokerage"],["15h","15G/15H"]].map(([id, label]) => (
                 <button key={id} onClick={() => setLoanTdsSection(id)}
                   style={{ padding:"9px 16px", borderRadius:8, border:"none", fontWeight:700, fontSize:12, cursor:"pointer",
-                    background: loanTdsSection === id ? "#f59e0b" : "#1e2a3a",
-                    color: loanTdsSection === id ? "#0f1117" : "#94a3b8" }}>
+                    background: loanTdsSection === id ? "var(--ik-amber)" : "var(--ik-border)",
+                    color: loanTdsSection === id ? "var(--ik-bg)" : "var(--ik-text3)" }}>
                   {label}
                 </button>
               ))}
@@ -12356,21 +12413,21 @@ const handleUnignore = async (party) => {
 
             {loanTdsMonth && rows.length > 0 && (
               <>
-                <button onClick={printReport} style={{ background:"#3b82f6", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>🖨️ Print</button>
-                <button onClick={exportCSV} style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>⬇️ CSV</button>
+                <button onClick={printReport} style={{ background:"var(--ik-blue)", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>🖨️ Print</button>
+                <button onClick={exportCSV} style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer" }}>⬇️ CSV</button>
               </>
             )}
           </div>
 
-          {!loanTdsMonth ? (<div style={{ padding:40, textAlign:"center", color:"#64748b", fontSize:14 }}>Select a month to view its {is194A ? "194A interest" : is15H ? "15G/15H (no-TDS interest)" : "194H brokerage"} TDS entries.</div>
+          {!loanTdsMonth ? (<div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)", fontSize:14 }}>Select a month to view its {is194A ? "194A interest" : is15H ? "15G/15H (no-TDS interest)" : "194H brokerage"} TDS entries.</div>
             
           ) : rows.length === 0 ? (
-            <div style={{ padding:40, textAlign:"center", color:"#64748b", fontSize:14 }}>No entries for {monthLabel}.</div>
+            <div style={{ padding:40, textAlign:"center", color:"var(--ik-muted)", fontSize:14 }}>No entries for {monthLabel}.</div>
           ) : (
-            <div style={{ borderRadius:8, border:"1px solid #1e2a3a", overflow:"hidden" }}>
+            <div style={{ borderRadius:8, border:"1px solid var(--ik-border)", overflow:"hidden" }}>
               <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
                 <thead>
-                  <tr style={{ background:"#151b2a" }}>
+                  <tr style={{ background:"var(--ik-panel)" }}>
                     <th style={th}>Payment Date</th>
                     <th style={th}>{is194A || is15H ? "Party Name" : "Broker Name"}</th>
                     <th style={th}>PAN</th>
@@ -12380,7 +12437,7 @@ const handleUnignore = async (party) => {
                 </thead>
                 <tbody>
                   {rows.map((r, i) => (
-                    <tr key={i} style={{ borderBottom:"1px solid #1e2a3a", background: i % 2 === 0 ? "#0f1117" : "#151b2a" }}>
+                    <tr key={i} style={{ borderBottom:"1px solid var(--ik-border)", background: i % 2 === 0 ? "var(--ik-bg)" : "var(--ik-panel)" }}>
                       <td style={td}>{fmtDate(r.date)}</td>
                       <td style={td}>{r.name}</td>
                       <td style={td}><PanCell info={r.pan} /></td>
@@ -12388,10 +12445,10 @@ const handleUnignore = async (party) => {
                       <td style={{ ...tdR, borderRight:"none" }}>{money(r.tds)}</td>
                     </tr>
                   ))}
-                  <tr style={{ background:"#151b2a", borderTop:"2px solid #f59e0b" }}>
-                    <td colSpan={3} style={{ ...td, fontWeight:700, color:"#f59e0b" }}>TOTAL — {monthLabel}</td>
-                    <td style={{ ...tdR, fontWeight:800, color:"#f59e0b" }}>{money(totAmt)}</td>
-                    <td style={{ ...tdR, borderRight:"none", fontWeight:800, color:"#f59e0b" }}>{money(totTds)}</td>
+                  <tr style={{ background:"var(--ik-panel)", borderTop:"2px solid var(--ik-amber)" }}>
+                    <td colSpan={3} style={{ ...td, fontWeight:700, color:"var(--ik-amber)" }}>TOTAL — {monthLabel}</td>
+                    <td style={{ ...tdR, fontWeight:800, color:"var(--ik-amber)" }}>{money(totAmt)}</td>
+                    <td style={{ ...tdR, borderRight:"none", fontWeight:800, color:"var(--ik-amber)" }}>{money(totTds)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -12422,23 +12479,23 @@ const handleUnignore = async (party) => {
           principal: loan.principal, interestRate: loan.interestRate, brokerageRate: loan.brokerageRate,
           loanType: "non_fixed", months: null, days, noTds: is15h(loan.partyName)
         });
-        const lblM = { fontSize:11, color:"#64748b", fontWeight:600, marginBottom:5, display:"block" };
-        const inpM = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%", boxSizing:"border-box" };
+        const lblM = { fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:5, display:"block" };
+        const inpM = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%", boxSizing:"border-box" };
         const valid = days > 0;
 
         return (
           <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-            <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:"24px", width:"100%", maxWidth:480, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
-              <h3 style={{ fontSize:16, fontWeight:700, color:"#f1f5f9", marginBottom:6 }}>SETTLE NON-FIXED LOAN</h3>
-              <div style={{ fontSize:13, color:"#f59e0b", fontWeight:700, marginBottom:4 }}>{loan.partyName}</div>
-              <div style={{ fontSize:12, color:"#64748b", marginBottom:20 }}>
+            <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:"24px", width:"100%", maxWidth:480, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
+              <h3 style={{ fontSize:16, fontWeight:700, color:"var(--ik-text0)", marginBottom:6 }}>SETTLE NON-FIXED LOAN</h3>
+              <div style={{ fontSize:13, color:"var(--ik-amber)", fontWeight:700, marginBottom:4 }}>{loan.partyName}</div>
+              <div style={{ fontSize:12, color:"var(--ik-muted)", marginBottom:20 }}>
                 Principal {money(loan.principal)} · Int {loan.interestRate}%/mo · Brok {loan.brokerageRate}%/mo · Broker {loan.brokerName}
               </div>
 
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:16 }}>
                 <div>
                   <label style={lblM}>Start Date</label>
-                  <div style={{ ...inpM, color:"#94a3b8", background:"#0f1117" }}>{loan.startDate ? loan.startDate.split("-").reverse().join("-") : "—"}</div>
+                  <div style={{ ...inpM, color:"var(--ik-text3)", background:"var(--ik-bg)" }}>{loan.startDate ? loan.startDate.split("-").reverse().join("-") : "—"}</div>
                 </div>
                 <div>
                   <label style={lblM}>Settlement Date</label>
@@ -12448,20 +12505,20 @@ const handleUnignore = async (party) => {
               </div>
 
               {/* LIVE BREAKDOWN */}
-              <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"12px 14px", marginBottom:20, fontSize:13 }}>
+              <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"12px 14px", marginBottom:20, fontSize:13 }}>
                 <div style={{ display:"grid", gridTemplateColumns:"1fr auto", gap:"6px 16px" }}>
-                  <span style={{ color:"#94a3b8" }}>Days (start → settlement, settle day excluded)</span>
-                  <span style={{ color: valid ? "#e2e8f0" : "#ef4444", textAlign:"right", fontWeight:700 }}>{days}</span>
-                  <span style={{ color:"#94a3b8" }}>Time factor (days ÷ 30)</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{calc.timeFactor}</span>
-                  <span style={{ color:"#94a3b8" }}>Interest</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{money(calc.interest)}</span>
-                  <span style={{ color:"#94a3b8" }}>Interest TDS (10%)</span><span style={{ color:"#ef4444", textAlign:"right" }}>−{money(calc.interestTDS)}</span>
-                  <span style={{ color:"#94a3b8", fontWeight:700 }}>Net to party</span><span style={{ color:"#22c55e", textAlign:"right", fontWeight:700 }}>{money(calc.netParty)}</span>
-                  <span style={{ color:"#94a3b8", borderTop:"1px solid #1e2a3a", paddingTop:6 }}>Brokerage (accrues to broker)</span>
-                  <span style={{ color:"#e2e8f0", textAlign:"right", borderTop:"1px solid #1e2a3a", paddingTop:6 }}>{money(calc.brokerage)}</span>
+                  <span style={{ color:"var(--ik-text3)" }}>Days (start → settlement, settle day excluded)</span>
+                  <span style={{ color: valid ? "var(--ik-text1)" : "var(--ik-red)", textAlign:"right", fontWeight:700 }}>{days}</span>
+                  <span style={{ color:"var(--ik-text3)" }}>Time factor (days ÷ 30)</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{calc.timeFactor}</span>
+                  <span style={{ color:"var(--ik-text3)" }}>Interest</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{money(calc.interest)}</span>
+                  <span style={{ color:"var(--ik-text3)" }}>Interest TDS (10%)</span><span style={{ color:"var(--ik-red)", textAlign:"right" }}>−{money(calc.interestTDS)}</span>
+                  <span style={{ color:"var(--ik-text3)", fontWeight:700 }}>Net to party</span><span style={{ color:"var(--ik-green)", textAlign:"right", fontWeight:700 }}>{money(calc.netParty)}</span>
+                  <span style={{ color:"var(--ik-text3)", borderTop:"1px solid var(--ik-border)", paddingTop:6 }}>Brokerage (accrues to broker)</span>
+                  <span style={{ color:"var(--ik-text1)", textAlign:"right", borderTop:"1px solid var(--ik-border)", paddingTop:6 }}>{money(calc.brokerage)}</span>
                 </div>
               </div>
 
-              {!valid && <div style={{ fontSize:12, color:"#ef4444", marginBottom:16 }}>Settlement date must be after the start date.</div>}
+              {!valid && <div style={{ fontSize:12, color:"var(--ik-red)", marginBottom:16 }}>Settlement date must be after the start date.</div>}
 
               <div style={{ display:"flex", gap:12 }}>
                 <button
@@ -12490,13 +12547,13 @@ const handleUnignore = async (party) => {
                     setNonFixedPayModal(null);
                     showToast(`Settled — ${days} days, interest ${money(calc.interest)}`);
                   }}
-                  style={{ flex:1, background: valid ? "#22c55e" : "#64748b", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor: valid ? "pointer" : "not-allowed" }}
+                  style={{ flex:1, background: valid ? "var(--ik-green)" : "var(--ik-muted)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor: valid ? "pointer" : "not-allowed" }}
                 >
                   SETTLE LOAN
                 </button>
                 <button
                   onClick={() => setNonFixedPayModal(null)}
-                  style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+                  style={{ flex:1, background:"var(--ik-red)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
                 >
                   CANCEL
                 </button>
@@ -12515,17 +12572,17 @@ const handleUnignore = async (party) => {
         const netBroker = cash + (bank - bankTds);
         const settled = cash + bank;
         const money = (n) => `₹${Math.round(n || 0).toLocaleString("en-IN")}`;
-        const lblM = { fontSize:11, color:"#64748b", fontWeight:600, marginBottom:5, display:"block" };
-        const inpM = { background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"9px 12px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%", boxSizing:"border-box" };
+        const lblM = { fontSize:11, color:"var(--ik-muted)", fontWeight:600, marginBottom:5, display:"block" };
+        const inpM = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%", boxSizing:"border-box" };
 
         const set = (k, v) => setBrokeragePmtModal(prev => ({ ...prev, [k]: v }));
 
         return (
           <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,0.7)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999 }}>
-            <div style={{ background:"#151b2a", border:"1px solid #1e2a3a", borderRadius:12, padding:"24px", width:"100%", maxWidth:460, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
-              <h3 style={{ fontSize:16, fontWeight:700, color:"#f1f5f9", marginBottom:6 }}>PAY BROKERAGE</h3>
-              <div style={{ fontSize:13, color:"#f59e0b", fontWeight:700, marginBottom:4 }}>{m.brokerName}</div>
-              <div style={{ fontSize:12, color:"#64748b", marginBottom:20 }}>Pending: <strong style={{ color:"#cbd5e1" }}>{money(m.pending)}</strong></div>
+            <div style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:"24px", width:"100%", maxWidth:460, boxShadow:"0 10px 40px rgba(0,0,0,.5)" }}>
+              <h3 style={{ fontSize:16, fontWeight:700, color:"var(--ik-text0)", marginBottom:6 }}>PAY BROKERAGE</h3>
+              <div style={{ fontSize:13, color:"var(--ik-amber)", fontWeight:700, marginBottom:4 }}>{m.brokerName}</div>
+              <div style={{ fontSize:12, color:"var(--ik-muted)", marginBottom:20 }}>Pending: <strong style={{ color:"var(--ik-text2)" }}>{money(m.pending)}</strong></div>
 
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:16 }}>
                 <div>
@@ -12543,14 +12600,14 @@ const handleUnignore = async (party) => {
               </div>
 
               {/* LIVE BREAKDOWN */}
-              <div style={{ background:"#0f1117", border:"1px solid #1e2a3a", borderRadius:8, padding:"12px 14px", marginBottom:20, fontSize:13 }}>
+              <div style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"12px 14px", marginBottom:20, fontSize:13 }}>
                 <div style={{ display:"grid", gridTemplateColumns:"1fr auto", gap:"6px 16px" }}>
-                  <span style={{ color:"#94a3b8" }}>Cash (no TDS)</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{money(cash)}</span>
-                  <span style={{ color:"#94a3b8" }}>Bank gross</span><span style={{ color:"#e2e8f0", textAlign:"right" }}>{money(bank)}</span>
-                  <span style={{ color:"#94a3b8" }}>Bank TDS (2%)</span><span style={{ color:"#ef4444", textAlign:"right" }}>−{money(bankTds)}</span>
-                  <span style={{ color:"#94a3b8", fontWeight:700 }}>Broker receives</span><span style={{ color:"#22c55e", textAlign:"right", fontWeight:700 }}>{money(netBroker)}</span>
-                  <span style={{ color:"#94a3b8", borderTop:"1px solid #1e2a3a", paddingTop:6 }}>Settles against accrual</span>
-                  <span style={{ textAlign:"right", borderTop:"1px solid #1e2a3a", paddingTop:6, fontWeight:700, color: settled > m.pending ? "#f59e0b" : "#cbd5e1" }}>
+                  <span style={{ color:"var(--ik-text3)" }}>Cash (no TDS)</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{money(cash)}</span>
+                  <span style={{ color:"var(--ik-text3)" }}>Bank gross</span><span style={{ color:"var(--ik-text1)", textAlign:"right" }}>{money(bank)}</span>
+                  <span style={{ color:"var(--ik-text3)" }}>Bank TDS (2%)</span><span style={{ color:"var(--ik-red)", textAlign:"right" }}>−{money(bankTds)}</span>
+                  <span style={{ color:"var(--ik-text3)", fontWeight:700 }}>Broker receives</span><span style={{ color:"var(--ik-green)", textAlign:"right", fontWeight:700 }}>{money(netBroker)}</span>
+                  <span style={{ color:"var(--ik-text3)", borderTop:"1px solid var(--ik-border)", paddingTop:6 }}>Settles against accrual</span>
+                  <span style={{ textAlign:"right", borderTop:"1px solid var(--ik-border)", paddingTop:6, fontWeight:700, color: settled > m.pending ? "var(--ik-amber)" : "var(--ik-text2)" }}>
                     {money(settled)}{settled > m.pending ? ` (over by ${money(settled - m.pending)})` : ""}
                   </span>
                 </div>
@@ -12579,13 +12636,13 @@ const handleUnignore = async (party) => {
                     setBrokeragePmtModal(null);
                     showToast(`Paid ${money(settled)} to ${m.brokerName}`);
                   }}
-                  style={{ flex:1, background:"#22c55e", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+                  style={{ flex:1, background:"var(--ik-green)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
                 >
                   SAVE PAYMENT
                 </button>
                 <button
                   onClick={() => setBrokeragePmtModal(null)}
-                  style={{ flex:1, background:"#ef4444", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
+                  style={{ flex:1, background:"var(--ik-red)", border:"none", borderRadius:8, padding:"12px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}
                 >
                   CANCEL
                 </button>
@@ -12621,18 +12678,18 @@ const handleUnignore = async (party) => {
           ["Dust", ccDust, setCcDust, "% excess", pctLine(ccDust)],
         ];
         const total = lines.reduce((s, l) => s + l[4], 0) + starchLine + weightLine;
-        const fld = { background:"#0f1117", border:"1px solid #2a3a50", borderRadius:6, padding:"7px 9px", color:"#e2e8f0", fontSize:13, outline:"none", width:"100%", boxSizing:"border-box" };
-        const cell = { padding:"7px 8px", fontSize:12, color:"#cbd5e1" };
+        const fld = { background:"var(--ik-bg)", border:"1px solid var(--ik-border2)", borderRadius:6, padding:"7px 9px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%", boxSizing:"border-box" };
+        const cell = { padding:"7px 8px", fontSize:12, color:"var(--ik-text2)" };
 
         return (
           <div onClick={() => setClaimCalcOpen(false)} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.6)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:2000 }}>
-            <div onClick={e => e.stopPropagation()} style={{ background:"#151b2a", border:"1px solid #2a3a50", borderRadius:14, padding:24, width:560, maxWidth:"92vw", maxHeight:"90vh", overflowY:"auto" }}>
-              <div style={{ fontSize:15, fontWeight:800, color:"#38bdf8", marginBottom:16 }}>🧮 Quality Claim Calculator</div>
+            <div onClick={e => e.stopPropagation()} style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border2)", borderRadius:14, padding:24, width:560, maxWidth:"92vw", maxHeight:"90vh", overflowY:"auto" }}>
+              <div style={{ fontSize:15, fontWeight:800, color:"var(--ik-sky)", marginBottom:16 }}>🧮 Quality Claim Calculator</div>
 
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12, marginBottom:16 }}>
-                <div><label style={{ fontSize:11, color:"#64748b" }}>Received Weight (Qt)</label>
+                <div><label style={{ fontSize:11, color:"var(--ik-muted)" }}>Received Weight (Qt)</label>
                   <input type="number" value={ccRecWt} onChange={e => setCcRecWt(e.target.value)} style={fld} /></div>
-                <div><label style={{ fontSize:11, color:"#64748b" }}>Rate Source</label>
+                <div><label style={{ fontSize:11, color:"var(--ik-muted)" }}>Rate Source</label>
                   <select value={ccRateSource} onChange={e => {
                       const src = e.target.value;
                       setCcRateSource(src);
@@ -12644,57 +12701,57 @@ const handleUnignore = async (party) => {
                     <option value="sale">Sale Rate (Manual)</option>
                   </select>
                 </div>
-                <div><label style={{ fontSize:11, color:"#64748b" }}>Rate (₹/Qt)</label>
+                <div><label style={{ fontSize:11, color:"var(--ik-muted)" }}>Rate (₹/Qt)</label>
                   <input type="number" value={ccRate} onChange={e => setCcRate(e.target.value)} placeholder={ccRateSource ? "" : "select source first"} style={fld} /></div>
               </div>
 
               <table style={{ width:"100%", borderCollapse:"collapse", marginBottom:16 }}>
                 <thead>
-                  <tr style={{ background:"#0f1117" }}>
-                    <th style={{ ...cell, textAlign:"left", color:"#64748b", fontWeight:700 }}>Parameter</th>
-                    <th style={{ ...cell, textAlign:"left", color:"#64748b", fontWeight:700 }}>Input</th>
-                    <th style={{ ...cell, textAlign:"right", color:"#64748b", fontWeight:700 }}>Claim ₹</th>
+                  <tr style={{ background:"var(--ik-bg)" }}>
+                    <th style={{ ...cell, textAlign:"left", color:"var(--ik-muted)", fontWeight:700 }}>Parameter</th>
+                    <th style={{ ...cell, textAlign:"left", color:"var(--ik-muted)", fontWeight:700 }}>Input</th>
+                    <th style={{ ...cell, textAlign:"right", color:"var(--ik-muted)", fontWeight:700 }}>Claim ₹</th>
                   </tr>
                 </thead>
                 <tbody>
                   {lines.map(([label, val, setter, hint, amt]) => (
-                    <tr key={label} style={{ borderBottom:"1px solid #1e2a3a" }}>
+                    <tr key={label} style={{ borderBottom:"1px solid var(--ik-border)" }}>
                       <td style={cell}>{label}</td>
                       <td style={cell}><input type="number" value={val} onChange={e => setter(e.target.value)} placeholder={hint} style={{ ...fld, width:120 }} /></td>
-                      <td style={{ ...cell, textAlign:"right", color:"#e2e8f0", fontWeight:600 }}>{amt ? "₹" + amt.toLocaleString("en-IN") : "—"}</td>
+                      <td style={{ ...cell, textAlign:"right", color:"var(--ik-text1)", fontWeight:600 }}>{amt ? "₹" + amt.toLocaleString("en-IN") : "—"}</td>
                     </tr>
                   ))}
                   {/* Starch */}
-                  <tr style={{ borderBottom:"1px solid #1e2a3a" }}>
+                  <tr style={{ borderBottom:"1px solid var(--ik-border)" }}>
                     <td style={cell}>Starch
                       <div style={{ display:"flex", alignItems:"center", gap:4, marginTop:3 }}>
-                        <span style={{ fontSize:10, color:"#64748b" }}>base</span>
+                        <span style={{ fontSize:10, color:"var(--ik-muted)" }}>base</span>
                         <input type="number" value={ccStarchBase} onChange={e => setCcStarchBase(e.target.value)} style={{ ...fld, width:50, padding:"3px 5px", fontSize:11 }} />
                       </div>
                     </td>
                     <td style={cell}>
                       <input type="number" value={ccStarch} onChange={e => setCcStarch(e.target.value)} placeholder="actual (e.g. 59.4)" style={{ ...fld, width:120 }} />
-                      {starchPct > 0 && <div style={{ fontSize:10, color:"#38bdf8", marginTop:2 }}>= {starchPct.toFixed(2)}%</div>}
+                      {starchPct > 0 && <div style={{ fontSize:10, color:"var(--ik-sky)", marginTop:2 }}>= {starchPct.toFixed(2)}%</div>}
                     </td>
-                    <td style={{ ...cell, textAlign:"right", color:"#e2e8f0", fontWeight:600 }}>{starchLine ? "₹" + starchLine.toLocaleString("en-IN") : "—"}</td>
+                    <td style={{ ...cell, textAlign:"right", color:"var(--ik-text1)", fontWeight:600 }}>{starchLine ? "₹" + starchLine.toLocaleString("en-IN") : "—"}</td>
                   </tr>
                   {/* Weight Deduction */}
-                  <tr style={{ borderBottom:"1px solid #1e2a3a" }}>
+                  <tr style={{ borderBottom:"1px solid var(--ik-border)" }}>
                     <td style={cell}>Weight Deduction</td>
                     <td style={cell}><input type="number" value={ccWeightDeduct} onChange={e => setCcWeightDeduct(e.target.value)} placeholder="kg" style={{ ...fld, width:120 }} /></td>
-                    <td style={{ ...cell, textAlign:"right", color:"#e2e8f0", fontWeight:600 }}>{weightLine ? "₹" + weightLine.toLocaleString("en-IN") : "—"}</td>
+                    <td style={{ ...cell, textAlign:"right", color:"var(--ik-text1)", fontWeight:600 }}>{weightLine ? "₹" + weightLine.toLocaleString("en-IN") : "—"}</td>
                   </tr>
                 </tbody>
               </table>
 
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 14px", background:"#0f1117", borderRadius:8, marginBottom:16 }}>
-                <span style={{ fontSize:13, fontWeight:700, color:"#cbd5e1" }}>Total Claim</span>
-                <span style={{ fontSize:18, fontWeight:800, color:"#22c55e" }}>₹ {total.toLocaleString("en-IN")}</span>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 14px", background:"var(--ik-bg)", borderRadius:8, marginBottom:16 }}>
+                <span style={{ fontSize:13, fontWeight:700, color:"var(--ik-text2)" }}>Total Claim</span>
+                <span style={{ fontSize:18, fontWeight:800, color:"var(--ik-green)" }}>₹ {total.toLocaleString("en-IN")}</span>
               </div>
 
               <div style={{ display:"flex", gap:10, justifyContent:"flex-end" }}>
                 <button onClick={() => setClaimCalcOpen(false)}
-                  style={{ background:"#1e2a3a", border:"1px solid #2a3a50", borderRadius:8, padding:"9px 18px", color:"#94a3b8", fontWeight:700, fontSize:13, cursor:"pointer" }}>Close</button>
+                  style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"9px 18px", color:"var(--ik-text3)", fontWeight:700, fontSize:13, cursor:"pointer" }}>Close</button>
                 <button onClick={() => {
                     const snapshot = {
                       recWt: ccRecWt, rate: ccRate, rateSource: ccRateSource, starchBase: ccStarchBase,
@@ -12705,7 +12762,7 @@ const handleUnignore = async (party) => {
                     setForm(p => ({ ...p, qualityClaim: String(total), claimCalc: snapshot }));
                     setClaimCalcOpen(false);
                   }}
-                  style={{ background:"#22c55e", border:"none", borderRadius:8, padding:"9px 20px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}>Use Total → Claim</button>
+                  style={{ background:"var(--ik-green)", border:"none", borderRadius:8, padding:"9px 20px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer" }}>Use Total → Claim</button>
               </div>
             </div>
           </div>
@@ -12714,7 +12771,7 @@ const handleUnignore = async (party) => {
       
       
       {toast && (
-        <div style={{ position:"fixed", bottom:28, right:28, background:toast.type==="error"?"#ef4444":"#22c55e", color:"#fff", padding:"12px 18px", borderRadius:10, fontWeight:600, fontSize:13, zIndex:9999 }}>
+        <div style={{ position:"fixed", bottom:28, right:28, background:toast.type==="error"?"var(--ik-red)":"var(--ik-green)", color:"#fff", padding:"12px 18px", borderRadius:10, fontWeight:600, fontSize:13, zIndex:9999 }}>
           {toast.msg}
         </div>
       )}
