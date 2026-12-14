@@ -3129,8 +3129,10 @@ function HisabPana({ records, calcAll, fmt }) {
   const [hisabRef, setHisabRef] = useState("");
   const [hisabRec, setHisabRec] = useState(null);
   const [hisabErr, setHisabErr] = useState("");
- 
-  const sortedRecords = useMemo(() => {
+  const [filterParty, setFilterParty] = useState("");
+  const [filterBroker, setFilterBroker] = useState("");
+
+  const allSortedRecords = useMemo(() => {
     const parseRef = (ref) => {
       const s = (ref || "").trim();
       const m = s.match(/^(\d+)(.*)$/);
@@ -3143,6 +3145,32 @@ function HisabPana({ records, calcAll, fmt }) {
       return pa.suffix.localeCompare(pb.suffix);
     });
   }, [records]);
+
+  // Party / Broker filters: ◀ ▶ and the counter move only through matching bills
+  const norm = (v) => (v || "").trim();
+  const sortedRecords = useMemo(() => allSortedRecords.filter(r =>
+    (!filterParty || norm(r.partyName) === filterParty) &&
+    (!filterBroker || norm(r.brokerName) === filterBroker)
+  ), [allSortedRecords, filterParty, filterBroker]);
+  // Each list only offers names that exist with the other filter applied
+  const partyOptions = useMemo(() => [...new Set(records
+    .filter(r => !filterBroker || norm(r.brokerName) === filterBroker)
+    .map(r => norm(r.partyName)).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [records, filterBroker]);
+  const brokerOptions = useMemo(() => [...new Set(records
+    .filter(r => !filterParty || norm(r.partyName) === filterParty)
+    .map(r => norm(r.brokerName)).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [records, filterParty]);
+
+  // When a filter changes: keep the current bill if it still matches, else open the first match
+  useEffect(() => {
+    if (!filterParty && !filterBroker) return;
+    if (hisabRec && sortedRecords.some(r => r.refNo === hisabRec.refNo)) return;
+    if (sortedRecords.length) {
+      const first = sortedRecords[0];
+      setHisabRec(first); setHisabRef(first.refNo); setHisabErr("");
+    } else {
+      setHisabRec(null); setHisabErr("No bills for this filter");
+    }
+  }, [filterParty, filterBroker]);   // eslint-disable-line react-hooks/exhaustive-deps
 
 // Resolve the full linked cluster (transitive over refA/refB) for a given record,
   // returned in numeric refNo order. Same-FY only (records is already FY-scoped).
@@ -3188,8 +3216,12 @@ function HisabPana({ records, calcAll, fmt }) {
     const ref = hisabRef.trim();
     if (!ref) { setHisabErr("Please enter a Ref No"); return; }
     const idx = sortedRecords.findIndex(r => r.refNo.trim().toUpperCase() === ref.toUpperCase());
-    if (idx === -1) { setHisabErr("Ref No not found!"); setHisabRec(null); return; }
-    loadAtIndex(idx);
+    if (idx !== -1) { loadAtIndex(idx); return; }
+    // Not in the filtered list: if the Ref No exists at all, clear the filters and open it
+    const rec = allSortedRecords.find(r => r.refNo.trim().toUpperCase() === ref.toUpperCase());
+    if (!rec) { setHisabErr("Ref No not found!"); setHisabRec(null); return; }
+    setFilterParty(""); setFilterBroker("");
+    setHisabRec(rec); setHisabRef(rec.refNo); setHisabErr("");
   };
 
   const currentIndex = hisabRec ? sortedRecords.findIndex(r => r.refNo === hisabRec.refNo) : -1;
@@ -3284,7 +3316,27 @@ function HisabPana({ records, calcAll, fmt }) {
           printHisab(fileName);
         }} style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 24px", color:"var(--ik-green)", fontWeight:700, fontSize:14, cursor:"pointer" }}>📄 Save PDF</button>}
         {hisabErr && <span style={{ color:"var(--ik-red)", fontWeight:600 }}>{hisabErr}</span>}
-        {hisabRec && <span style={{ color:"var(--ik-muted)", fontSize:12 }}>{currentIndex + 1} / {sortedRecords.length}</span>}
+        {hisabRec && <span style={{ color:"var(--ik-muted)", fontSize:12 }}>{currentIndex + 1} / {sortedRecords.length}{(filterParty || filterBroker) ? " (filtered)" : ""}</span>}
+      </div>
+
+      {/* Party / Broker filters */}
+      <div className="hisab-controls" style={{ display:"flex", flexWrap:"wrap", gap: narrow ? 8 : 12, marginTop: narrow ? -8 : -16, marginBottom: narrow ? 16 : 24, alignItems:"center" }}>
+        <select value={filterParty} onChange={e => setFilterParty(e.target.value)} aria-label="Filter by party"
+          style={{ ...inp, width: narrow ? "100%" : 280, flex: narrow ? "1 1 100%" : "0 0 auto", color: filterParty ? "var(--ik-amber)" : "var(--ik-text1)", fontWeight: filterParty ? 700 : 400, cursor:"pointer" }}>
+          <option value="">All parties ({partyOptions.length})</option>
+          {partyOptions.map(p => <option key={p} value={p}>{p}</option>)}
+        </select>
+        <select value={filterBroker} onChange={e => setFilterBroker(e.target.value)} aria-label="Filter by broker"
+          style={{ ...inp, width: narrow ? "100%" : 220, flex: narrow ? "1 1 100%" : "0 0 auto", color: filterBroker ? "var(--ik-amber)" : "var(--ik-text1)", fontWeight: filterBroker ? 700 : 400, cursor:"pointer" }}>
+          <option value="">All brokers ({brokerOptions.length})</option>
+          {brokerOptions.map(b => <option key={b} value={b}>{b}</option>)}
+        </select>
+        {(filterParty || filterBroker) && (
+          <button onClick={() => { setFilterParty(""); setFilterBroker(""); setHisabErr(""); }}
+            style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 16px", color:"var(--ik-text2)", fontWeight:700, fontSize:13, cursor:"pointer" }}>
+            ✕ Clear filters
+          </button>
+        )}
       </div>
 
       {hisabRec && (
