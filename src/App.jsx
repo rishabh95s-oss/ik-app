@@ -3228,6 +3228,41 @@ function HisabPana({ records, calcAll, fmt }) {
     return () => ro.disconnect();
   }, [hisabRec, receiptPad]);
 
+  // Print / Save PDF: print ONLY the receipts, from a separate hidden frame.
+  // (Printing the whole app page made the receipt run off the page on phones.)
+  const printHisab = (fileName) => {
+    const src = document.querySelector(".hisab-print-cluster");
+    if (!src) return;
+    const esc = (v) => String(v || "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+    document.body.appendChild(frame);
+    const d = frame.contentDocument;
+    d.open();
+    d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(fileName)}</title><style>
+      @page { size: A5; margin: 3mm; }
+      html, body { margin: 0; padding: 0; background: #fff; }
+      .hisab-page { zoom: 0.91; margin: 0 auto !important; background: #fff; page-break-after: always; break-after: page; }
+      .hisab-page:last-child { page-break-after: auto; break-after: auto; }
+    </style></head><body>${src.innerHTML}</body></html>`);
+    d.close();
+    const prevTitle = document.title;
+    if (fileName) document.title = fileName;          // some browsers name the PDF from the main page
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return; cleaned = true;
+      document.title = prevTitle;
+      if (frame.parentNode) frame.parentNode.removeChild(frame);
+    };
+    frame.contentWindow.addEventListener("afterprint", () => setTimeout(cleanup, 500));
+    setTimeout(() => {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+      setTimeout(cleanup, 120000);                    // safety net (phones return from print() at once)
+    }, 300);
+  };
+
   const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding: narrow ? "12px 12px" : "9px 12px", color:"var(--ik-text1)", fontSize: narrow ? 16 : 13, outline:"none", width: narrow ? "100%" : 200, flex: narrow ? "1 1 100%" : "0 0 auto", boxSizing:"border-box" };
 
   return (
@@ -3240,17 +3275,13 @@ function HisabPana({ records, calcAll, fmt }) {
           style={{ background: currentIndex <= 0 ? "var(--ik-border)" : "var(--ik-line)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 16px", color:"var(--ik-text0)", fontWeight:700, fontSize:14, cursor: currentIndex <= 0 ? "not-allowed" : "pointer" }}>◀</button>
         <button onClick={() => loadAtIndex(currentIndex + 1)} disabled={currentIndex === -1 || currentIndex >= sortedRecords.length - 1}
           style={{ background: (currentIndex === -1 || currentIndex >= sortedRecords.length - 1) ? "var(--ik-border)" : "var(--ik-line)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 16px", color:"var(--ik-text0)", fontWeight:700, fontSize:14, cursor: (currentIndex === -1 || currentIndex >= sortedRecords.length - 1) ? "not-allowed" : "pointer" }}>▶</button>
-       {hisabRec && <button onClick={() => window.print()} style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 24px", color:"var(--ik-sky)", fontWeight:700, fontSize:14, cursor:"pointer" }}>🖨 Print</button>}
+       {hisabRec && <button onClick={() => printHisab(document.title)} style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 24px", color:"var(--ik-sky)", fontWeight:700, fontSize:14, cursor:"pointer" }}>🖨 Print</button>}
         {hisabRec && <button onClick={() => {
           const clean = (s) => String(s || "").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ");
           const parts = [hisabRec.refNo, hisabRec.billNo, hisabRec.partyName, hisabRec.brokerName]
             .map(clean).filter(Boolean);
           const fileName = parts.join(" - ") || "hisab";
-          const prevTitle = document.title;
-          document.title = fileName;
-          const restore = () => { document.title = prevTitle; window.removeEventListener("afterprint", restore); };
-          window.addEventListener("afterprint", restore);
-          window.print();
+          printHisab(fileName);
         }} style={{ background:"var(--ik-border)", border:"1px solid var(--ik-border2)", borderRadius:8, padding:"10px 24px", color:"var(--ik-green)", fontWeight:700, fontSize:14, cursor:"pointer" }}>📄 Save PDF</button>}
         {hisabErr && <span style={{ color:"var(--ik-red)", fontWeight:600 }}>{hisabErr}</span>}
         {hisabRec && <span style={{ color:"var(--ik-muted)", fontSize:12 }}>{currentIndex + 1} / {sortedRecords.length}</span>}
@@ -5947,6 +5978,13 @@ useEffect(() => {
     document.documentElement.dataset.ikTheme = theme;
     try { localStorage.setItem("ik-theme", theme); } catch {}
   }, [theme]);
+  // Phones: Hisab Pana uses the real phone width (mobile layout); every other tab keeps the
+  // zoomed-out desktop view they have today.
+  useEffect(() => {
+    let meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) { meta = document.createElement("meta"); meta.name = "viewport"; document.head.appendChild(meta); }
+    meta.setAttribute("content", view === "hisab" ? "width=device-width, initial-scale=1" : "width=980");
+  }, [view]);
   // On login: use the theme saved on this user's account (follows them to any device)
   useEffect(() => {
     const t = currentUser?.theme;
