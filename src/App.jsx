@@ -6971,20 +6971,21 @@ html += `
         </div>
       </div>
       
-   {/* THEME TOGGLE */}
-      <button
-        onClick={toggleTheme}
-        title={theme === "light" ? "Switch to dark" : "Switch to light"}
-        aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-        style={{ marginLeft:16, flexShrink:0, width:38, height:38, borderRadius:10, border:"1px solid var(--ik-border2)", background:"var(--ik-panel)", fontSize:18, cursor:"pointer", lineHeight:1 }}
-      >
-        {theme === "light" ? "🌙" : "☀️"}
-      </button>
    {/* USER INFO & LOGOUT */}
       <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4, paddingLeft:16, borderLeft:"1px solid var(--ik-border)", flexShrink:0 }}>
-        <button onClick={handleLogout} style={{ background:"var(--ik-red)", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", flexShrink:0 }}>
-          LOGOUT
-        </button>
+        <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+          <button
+            onClick={toggleTheme}
+            title={theme === "light" ? "Switch to dark" : "Switch to light"}
+            aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+            style={{ flexShrink:0, width:28, height:26, borderRadius:6, border:"1px solid var(--ik-border2)", background:"var(--ik-panel)", fontSize:13, cursor:"pointer", lineHeight:1, padding:0 }}
+          >
+            {theme === "light" ? "🌙" : "☀️"}
+          </button>
+          <button onClick={handleLogout} style={{ background:"var(--ik-red)", border:"none", borderRadius:6, padding:"6px 12px", color:"#fff", fontWeight:700, fontSize:12, cursor:"pointer", flexShrink:0 }}>
+            LOGOUT
+          </button>
+        </div>
         <div style={{ fontSize:11, color:"var(--ik-muted)" }}>{currentUser.username}</div>
       </div>
    {/* FINANCIAL YEAR SELECTOR */}
