@@ -6039,12 +6039,12 @@ useEffect(() => {
     mq.addEventListener ? mq.addEventListener("change", on) : mq.addListener(on);
     return () => { mq.removeEventListener ? mq.removeEventListener("change", on) : mq.removeListener(on); };
   }, []);
-  // Phones: the Login page and Hisab Pana use the real phone width (mobile layout);
+  // Phones: the Login page, Hisab Pana and New Entry use the real phone width (mobile layout);
   // every other tab keeps the zoomed-out desktop view they have today.
   useEffect(() => {
     let meta = document.querySelector('meta[name="viewport"]');
     if (!meta) { meta = document.createElement("meta"); meta.name = "viewport"; document.head.appendChild(meta); }
-    const phoneWidth = !currentUser || view === "hisab";
+    const phoneWidth = !currentUser || view === "hisab" || view === "entry";
     meta.setAttribute("content", phoneWidth ? "width=device-width, initial-scale=1" : "width=980");
   }, [view, currentUser]);
   // On login: use the theme saved on this user's account (follows them to any device)
@@ -6850,11 +6850,11 @@ html += `
     w.document.write(html); w.document.close(); w.print();
   };
   
-  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:"100%", transition:"border-color .15s" };
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding: isPhone ? "11px 12px" : "9px 12px", color:"var(--ik-text1)", fontSize: isPhone ? 16 : 13, outline:"none", width:"100%", transition:"border-color .15s" };
   const lbl = { fontSize:11, fontWeight:600, color:"var(--ik-muted)", letterSpacing:"0.3px", display:"block", marginBottom:5 };
-  const sec = { background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:14, padding:"20px 22px", marginBottom:20 };
+  const sec = { background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:14, padding: isPhone ? "14px 12px" : "20px 22px", marginBottom: isPhone ? 14 : 20 };
   const stitle = { fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"var(--ik-amber)", marginBottom:16 };
-  const grid = { display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:14 };
+  const grid = { display:"grid", gridTemplateColumns: isPhone ? "repeat(2,minmax(0,1fr))" : "repeat(auto-fill,minmax(220px,1fr))", gap: isPhone ? 10 : 14 };
 
   // LOGIN SCREEN
   if (!currentUser) {
@@ -7076,18 +7076,18 @@ html += `
       <div style={{ maxWidth:1500, margin:"0 auto", padding:"0" }}>
                
                 {view === "entry" && (
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 290px", gap:24, alignItems:"start" }}>
-            <div>
-              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20 }}>
+          <div style={{ display:"grid", gridTemplateColumns: isPhone ? "minmax(0,1fr)" : "1fr 290px", gap: isPhone ? 14 : 24, alignItems:"start", padding: isPhone ? "12px 10px" : 0 }}>
+            <div style={{ minWidth:0 }}>
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom: isPhone ? 14 : 20, flexWrap: isPhone ? "wrap" : "nowrap", gap: isPhone ? 10 : 0 }}>
                 <div>
-                  <h2 style={{ fontSize:20, fontWeight:800, color:"var(--ik-text0)" }}>
+                  <h2 style={{ fontSize: isPhone ? 18 : 20, fontWeight:800, color:"var(--ik-text0)" }}>
                     {editMode ? `Editing · Ref #${form.refNo}` : "New Transaction Entry"}
                   </h2>
                   {form.refNo && <div style={{ fontSize:12, color:"var(--ik-muted)", marginTop:2 }}>
                     {editMode ? "EDITING MODE — changes will update existing record" : ""}
                   </div>}
                 </div>
-                <div style={{ display:"flex", alignItems:"center", gap:10, marginLeft:"auto", marginRight:12 }}>
+                <div style={{ display:"flex", alignItems:"center", gap:10, marginLeft: isPhone ? 0 : "auto", marginRight: isPhone ? 0 : 12, flexWrap:"wrap" }}>
                   {[{ key:"isSpot", label:"SPOT" }, { key:"isAdat", label:"ADAT" }].map(o => {
                     const on = !!form[o.key];
                     return (
@@ -7113,7 +7113,7 @@ html += `
               <div style={sec}>
                 <div style={stitle}>Transaction Details</div>
                 <div style={grid}>
-               <div><label style={lbl}>Ref No *</label>
+               <div style={{ gridColumn: isPhone ? "1 / -1" : undefined }}><label style={lbl}>Ref No *</label>
                     <div style={{ display:"flex", gap:8 }}>
                       <input name="refNo" value={form.refNo} onChange={handleChange} style={{ ...inp, borderColor: form.refNo ? "var(--ik-amber)" : "var(--ik-border)", flex:1 }} placeholder="Enter Ref No" />
                       <button onClick={handleEditByRef} style={{ background:"linear-gradient(135deg,var(--ik-sky),var(--ik-blue2))", border:"none", borderRadius:8, padding:"9px 16px", color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer", whiteSpace:"nowrap" }}>
@@ -7265,7 +7265,7 @@ html += `
                   return (
                     <>
                       {available.length > 0 && (
-                        <div style={{ display:"grid", gridTemplateColumns:"1.2fr 1fr 1fr auto", gap:12, alignItems:"end", marginBottom: lines.length ? 16 : 0 }}>
+                        <div style={{ display:"grid", gridTemplateColumns: isPhone ? "repeat(2,minmax(0,1fr))" : "1.2fr 1fr 1fr auto", gap: isPhone ? 10 : 12, alignItems:"end", marginBottom: lines.length ? 16 : 0 }}>
                           <div>
                             <label style={lbl}>Head</label>
                             <select value={available.some(a => a.id === adjHead) ? adjHead : available[0].id}
@@ -7321,7 +7321,7 @@ html += `
               <div style={sec}>
                 <div style={stitle}>Bank Payments Received</div>
                 {[1,2,3].map(i => (
-                  <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12, marginBottom: i<3?12:0 }}>
+                  <div key={i} style={{ display:"grid", gridTemplateColumns: isPhone ? "repeat(2,minmax(0,1fr))" : "1fr 1fr 1fr", gap: isPhone ? 10 : 12, marginBottom: i<3?12:0 }}>
                     <div><label style={lbl}>Bank Amount {i} ₹</label>
                       <input type="number" name={`bankAmt${i}`} value={form[`bankAmt${i}`]} onChange={handleChange} style={inp} placeholder="0" />
                     </div>
@@ -7371,7 +7371,7 @@ html += `
             </div>
 
             {/* LIVE CALC PANEL */}
-            <div style={{ background:"linear-gradient(135deg,var(--ik-panel2),var(--ik-bg))", border:"1px solid var(--ik-border2)", borderRadius:14, padding:"20px 22px", position:"sticky", top:20 }}>
+            <div style={{ background:"linear-gradient(135deg,var(--ik-panel2),var(--ik-bg))", border:"1px solid var(--ik-border2)", borderRadius:14, padding: isPhone ? "14px 12px" : "20px 22px", position: isPhone ? "static" : "sticky", top:20 }}>
               <div style={{ fontSize:11, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase", color:"var(--ik-sky)", marginBottom:16 }}>⚡ Live Calculation</div>
         {(() => {
                 // Adjustment display: sign by intent (deductSign = stored sign meaning "deduct")
