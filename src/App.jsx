@@ -5978,6 +5978,15 @@ useEffect(() => {
     document.documentElement.dataset.ikTheme = theme;
     try { localStorage.setItem("ik-theme", theme); } catch {}
   }, [theme]);
+  // True when the page is laid out at phone width (only Login and Hisab Pana do that on phones)
+  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const on = () => setIsPhone(mq.matches);
+    on();
+    mq.addEventListener ? mq.addEventListener("change", on) : mq.addListener(on);
+    return () => { mq.removeEventListener ? mq.removeEventListener("change", on) : mq.removeListener(on); };
+  }, []);
   // Phones: the Login page and Hisab Pana use the real phone width (mobile layout);
   // every other tab keeps the zoomed-out desktop view they have today.
   useEffect(() => {
@@ -6899,16 +6908,16 @@ html += `
         }
       `}</style>
 
-<header style={{ background:"linear-gradient(135deg,var(--ik-panel2) 0%,var(--ik-bg) 100%)", borderBottom:"1px solid var(--ik-border)", padding:"0 24px" }}>
-  <div style={{ maxWidth:1500, margin:"0 auto", display:"flex", alignItems:"center", justifyContent:"space-between", height:64 }}>
+<header style={{ background:"linear-gradient(135deg,var(--ik-panel2) 0%,var(--ik-bg) 100%)", borderBottom:"1px solid var(--ik-border)", padding: isPhone ? "8px 12px" : "0 24px" }}>
+  <div style={{ maxWidth:1500, margin:"0 auto", display:"flex", alignItems:"center", justifyContent:"space-between", height: isPhone ? "auto" : 64 }}>
     <div style={{ display:"flex", alignItems:"center", gap:12 }}>
       <div style={{ width:40, height:40, background:"linear-gradient(135deg,var(--ik-amber),var(--ik-red))", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:800, fontSize:16, color:"#fff" }}>IK</div>
     </div>
     
- <div style={{ display:"flex", alignItems:"center", gap:16, flex:1, marginLeft:40, minWidth:0 }}>
+ <div style={{ display:"flex", alignItems:"center", gap: isPhone ? 8 : 16, flex:1, marginLeft: isPhone ? 12 : 40, minWidth:0, flexWrap: isPhone ? "wrap" : "nowrap", justifyContent: isPhone ? "flex-end" : "flex-start" }}>
   
-  {/* NAV CONTAINER WITH SCROLLBAR */}
-  <div style={{ flex:1, display:"flex", flexDirection:"column", minWidth:0 }}>
+  {/* NAV CONTAINER WITH SCROLLBAR — on phones it gets its own full-width row below */}
+  <div style={{ flex: isPhone ? "1 1 100%" : 1, order: isPhone ? 3 : 0, display:"flex", flexDirection:"column", minWidth:0 }}>
         {/* NAV TABS */}
         <nav 
           id="navContainer"
@@ -6972,7 +6981,7 @@ html += `
       </div>
       
    {/* USER INFO & LOGOUT */}
-      <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4, paddingLeft:16, borderLeft:"1px solid var(--ik-border)", flexShrink:0 }}>
+      <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4, paddingLeft: isPhone ? 8 : 16, borderLeft:"1px solid var(--ik-border)", flexShrink:0 }}>
         <div style={{ display:"flex", alignItems:"center", gap:6 }}>
           <button
             onClick={toggleTheme}
@@ -6989,7 +6998,7 @@ html += `
         <div style={{ fontSize:11, color:"var(--ik-muted)" }}>{currentUser.username}</div>
       </div>
    {/* FINANCIAL YEAR SELECTOR */}
-      <div style={{ display:"flex", alignItems:"center", gap:8, paddingLeft:16, borderLeft:"1px solid var(--ik-border)", flexShrink:0 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, paddingLeft: isPhone ? 8 : 16, borderLeft:"1px solid var(--ik-border)", flexShrink:0 }}>
         <span style={{ fontSize:10, color:"var(--ik-muted)", fontWeight:600, letterSpacing:"0.5px" }}>FY</span>
         <select
           value={activeFY}
