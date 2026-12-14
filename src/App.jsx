@@ -5978,13 +5978,14 @@ useEffect(() => {
     document.documentElement.dataset.ikTheme = theme;
     try { localStorage.setItem("ik-theme", theme); } catch {}
   }, [theme]);
-  // Phones: Hisab Pana uses the real phone width (mobile layout); every other tab keeps the
-  // zoomed-out desktop view they have today.
+  // Phones: the Login page and Hisab Pana use the real phone width (mobile layout);
+  // every other tab keeps the zoomed-out desktop view they have today.
   useEffect(() => {
     let meta = document.querySelector('meta[name="viewport"]');
     if (!meta) { meta = document.createElement("meta"); meta.name = "viewport"; document.head.appendChild(meta); }
-    meta.setAttribute("content", view === "hisab" ? "width=device-width, initial-scale=1" : "width=980");
-  }, [view]);
+    const phoneWidth = !currentUser || view === "hisab";
+    meta.setAttribute("content", phoneWidth ? "width=device-width, initial-scale=1" : "width=980");
+  }, [view, currentUser]);
   // On login: use the theme saved on this user's account (follows them to any device)
   useEffect(() => {
     const t = currentUser?.theme;
@@ -6797,22 +6798,23 @@ html += `
   // LOGIN SCREEN
   if (!currentUser) {
     return (
-      <div style={{ fontFamily:"'DM Sans','Segoe UI',sans-serif", background:"var(--ik-bg)", minHeight:"100vh", color:"var(--ik-text1)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+      <div style={{ fontFamily:"'DM Sans','Segoe UI',sans-serif", background:"var(--ik-bg)", minHeight:"100vh", color:"var(--ik-text1)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
           *{box-sizing:border-box;margin:0;padding:0}
           input:focus{border-color:var(--ik-amber)!important}
           input::placeholder{color:var(--ik-line)}
         `}</style>
-        <div style={{ width:"100%", maxWidth:450, padding:"40px", background:"var(--ik-panel)", borderRadius:14, border:"1px solid var(--ik-border)", textAlign:"center" }}>
-        <div style={{ fontSize:28, fontWeight:800, color:"var(--ik-text0)", marginBottom:32, letterSpacing:"-0.5px" }}>I K ENTERPRISES</div>
+        <div style={{ width:"100%", maxWidth:450, padding:"clamp(24px, 7vw, 40px)", background:"var(--ik-panel)", borderRadius:14, border:"1px solid var(--ik-border)", textAlign:"center" }}>
+        <div style={{ fontSize:"clamp(22px, 7vw, 28px)", fontWeight:800, color:"var(--ik-text0)", marginBottom:"clamp(22px, 6vw, 32px)", letterSpacing:"-0.5px" }}>I K ENTERPRISES</div>
         <div style={{ marginBottom:14 }}>
             <label style={{ fontSize:11, fontWeight:600, color:"var(--ik-muted)", letterSpacing:"0.3px", display:"block", marginBottom:8 }}>EMAIL</label>
             <input
               value={loginUsername}
               onChange={e => setLoginUsername(e.target.value)}
               placeholder="Enter email..."
-              style={{ ...inp, marginBottom:0 }}
+              type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off"
+              style={{ ...inp, marginBottom:0, fontSize:16, padding:"12px 14px", width:"100%" }}
             />
           </div>
           
@@ -6824,13 +6826,14 @@ html += `
               onChange={e => setLoginPassword(e.target.value)}
               onKeyDown={e => e.key === "Enter" && handleLogin()}
               placeholder="Enter password..."
-              style={{ ...inp, marginBottom:0 }}
+              autoComplete="current-password"
+              style={{ ...inp, marginBottom:0, fontSize:16, padding:"12px 14px", width:"100%" }}
             />
           </div>
           
           <button
             onClick={handleLogin}
-            style={{ background:"linear-gradient(135deg,var(--ik-amber),var(--ik-red))", border:"none", borderRadius:8, padding:"12px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", width:"100%", marginBottom:20 }}
+            style={{ background:"linear-gradient(135deg,var(--ik-amber),var(--ik-red))", border:"none", borderRadius:8, padding:"14px 24px", color:"#fff", fontWeight:700, fontSize:15, cursor:"pointer", width:"100%", marginBottom:4 }}
           >
             LOGIN
           </button>
@@ -6839,7 +6842,7 @@ html += `
         </div>
         
         {toast && (
-          <div style={{ position:"fixed", bottom:28, right:28, background:toast.type==="error"?"var(--ik-red)":"var(--ik-green)", color:"#fff", padding:"12px 18px", borderRadius:10, fontWeight:600, fontSize:13, zIndex:9999 }}>
+          <div style={{ position:"fixed", bottom:20, left:16, right:16, marginLeft:"auto", maxWidth:420, background:toast.type==="error"?"var(--ik-red)":"var(--ik-green)", color:"#fff", padding:"12px 18px", borderRadius:10, fontWeight:600, fontSize:13, zIndex:9999 }}>
             {toast.msg}
           </div>
         )}
