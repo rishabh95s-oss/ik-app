@@ -3207,11 +3207,32 @@ function HisabPana({ records, calcAll, fmt }) {
 
   const thin = "1px solid #000";
   const hair = "1px solid #aaa";
-  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:"9px 12px", color:"var(--ik-text1)", fontSize:13, outline:"none", width:200 };
+  // ── Mobile: narrow screens get wrapped controls and a receipt scaled to fit the width ──
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener ? mq.addEventListener("change", on) : mq.addListener(on);
+    return () => { mq.removeEventListener ? mq.removeEventListener("change", on) : mq.removeListener(on); };
+  }, []);
+  const receiptBoxRef = useRef(null);
+  const [receiptZoom, setReceiptZoom] = useState(1);
+  const receiptPad = narrow ? 8 : 30;
+  useEffect(() => {
+    const el = receiptBoxRef.current;
+    if (!el) return;
+    const fit = () => setReceiptZoom(Math.min(1, Math.max(0.4, (el.clientWidth - receiptPad * 2) / 496)));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hisabRec, receiptPad]);
+
+  const inp = { background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding: narrow ? "12px 12px" : "9px 12px", color:"var(--ik-text1)", fontSize: narrow ? 16 : 13, outline:"none", width: narrow ? "100%" : 200, flex: narrow ? "1 1 100%" : "0 0 auto", boxSizing:"border-box" };
 
   return (
     <div>
-      <div className="hisab-controls" style={{ display:"flex", gap:12, marginBottom:28, alignItems:"center" }}>
+      <div className="hisab-controls" style={{ display:"flex", flexWrap:"wrap", gap: narrow ? 8 : 12, marginBottom: narrow ? 16 : 28, alignItems:"center" }}>
         <input value={hisabRef} onChange={e => setHisabRef(e.target.value)} onKeyDown={e => e.key==="Enter" && loadHisab()}
           placeholder="Enter Ref No..." style={inp} />
         <button onClick={loadHisab} style={{ background:"linear-gradient(135deg,var(--ik-amber),var(--ik-red))", border:"none", borderRadius:8, padding:"10px 24px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer" }}>Load</button>
@@ -3259,8 +3280,10 @@ function HisabPana({ records, calcAll, fmt }) {
           )}
 
           {/* On-screen: the loaded receipt */}
-          <div style={{ background:"#e0e0e0", padding:"30px", borderRadius:8 }}>
-           <HisabReceipt rec={hisabRec} />
+          <div ref={receiptBoxRef} style={{ background:"#e0e0e0", padding: receiptPad, borderRadius:8, overflow:"hidden" }}>
+            <div style={{ zoom: receiptZoom }}>
+              <HisabReceipt rec={hisabRec} />
+            </div>
           </div>
 
           {/* Print-only: every cluster member, each its own page */}
