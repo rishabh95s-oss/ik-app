@@ -423,6 +423,7 @@ function userRowToRecord(r) {
     role: r.role,
     tabs: r.tabs || [],
     allowedFys: r.allowed_fys || [],
+    theme: r.theme || "",
     created: r.created_at
   };
 }
@@ -448,6 +449,13 @@ export async function upsertAppUser(user) {
   const row = recordToUserRow(user);
   const { error } = await supabase.from('app_users').upsert(row, { onConflict: 'id' });
   if (error) { console.error('upsertAppUser:', error.message); return false; }
+  return true;
+}
+
+// Save a user's colour theme ("light" | "dark") so it follows them on every device
+export async function updateUserTheme(username, theme) {
+  const { error } = await supabase.from('app_users').update({ theme }).eq('username', username);
+  if (error) { console.error('updateUserTheme:', error.message); return false; }
   return true;
 }
 
