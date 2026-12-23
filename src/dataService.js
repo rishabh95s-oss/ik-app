@@ -482,7 +482,10 @@ function bankTransRowToRecord(r) {
     closingBalance: r.closing_balance ?? 0,
     linkedRefNo: r.linked_ref_no || "",
     linkedFy: r.linked_fy || "",
-    partyName: r.party_name || ""
+    partyName: r.party_name || "",
+    freightRefNo: r.freight_ref_no || "",
+    freightFy: r.freight_fy || "",
+    freightSkip: !!r.freight_skip
   };
 }
 
@@ -502,7 +505,10 @@ function recordToBankTransRow(r) {
     closing_balance: parseFloat(r.closingBalance) || 0,
     linked_ref_no: r.linkedRefNo || "",
       linked_fy: r.linkedFy || "",
-    party_name: r.partyName || ""
+    party_name: r.partyName || "",
+    freight_ref_no: r.freightRefNo || null,
+    freight_fy: r.freightFy || null,
+    freight_skip: !!r.freightSkip
   };
 }
 
@@ -564,7 +570,15 @@ export async function countLinkedOnDate(bank, date) {
     .eq('date', date)
     .neq('linked_ref_no', '');
   if (error) { console.error('countLinkedOnDate:', error.message); return 0; }
-  return count || 0;
+  // Freight links count too (they are kept on re-import like supplier links)
+  const { count: frCount, error: frErr } = await supabase
+    .from('bank_transactions')
+    .select('*', { count: 'exact', head: true })
+    .eq('bank', bank)
+    .eq('date', date)
+    .not('freight_ref_no', 'is', null);
+  if (frErr) console.error('countLinkedOnDate (freight):', frErr.message);
+  return (count || 0) + (frCount || 0);
 }
 
 // ---- PMT LINKED SLOTS ----

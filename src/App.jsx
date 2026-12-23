@@ -2183,7 +2183,7 @@ const WORKING_TABLE_COMPONENTS = {
   );
 });
 
-const DataTableRow = React.memo(function DataTableRow({ rec, visibleKeys, fmt, fmtDate, getLinkedBankStatus }) {
+const DataTableRow = React.memo(function DataTableRow({ rec, visibleKeys, fmt, fmtDate, getLinkedBankStatus, onToggleSpotAdat }) {
   return (
     <>
       {visibleKeys.map(k => (
@@ -2210,8 +2210,17 @@ const DataTableRow = React.memo(function DataTableRow({ rec, visibleKeys, fmt, f
               if (k.includes("Date")) {
                 return fmtDate(val);
               }
-              if (k === "refNo" && noDeduct) {
-                return <>{val}<span title="No shortage / claim deduction" style={{ marginLeft:5, fontSize:8, fontWeight:800, color:"var(--ik-amber)", border:"1px solid var(--ik-amber)", borderRadius:3, padding:"0 3px" }}>{rec.isAdat ? "ADAT" : "SPOT"}</span></>;
+              if (k === "refNo") {
+                // Quick SPOT / ADAT ticks right on the Data row
+                const tick = (key, label) => (
+                  <label key={key} title={`Mark as ${label} (no shortage / claim deduction)`} onClick={e => e.stopPropagation()}
+                    style={{ display:"inline-flex", alignItems:"center", gap:2, marginLeft:6, fontSize:9, fontWeight:800, cursor:"pointer",
+                      color: rec[key] ? "var(--ik-amber)" : "var(--ik-muted)" }}>
+                    <input type="checkbox" checked={!!rec[key]} onChange={() => onToggleSpotAdat && onToggleSpotAdat(rec, key)} style={{ width:12, height:12, margin:0, cursor:"pointer" }} />
+                    {label}
+                  </label>
+                );
+                return <>{val}{tick("isSpot", "SPOT")}{tick("isAdat", "ADAT")}</>;
               }
               return val || "";
             })()}
@@ -2628,7 +2637,7 @@ function makeBankMainComponents(narrationWidth, chqRefWidth, refNoWidth) {
     },
   };
 }
-const BankMainRow = React.memo(function BankMainRow({ item, bankTab, narrationWidth, onLink, onUnlink }) {
+const BankMainRow = React.memo(function BankMainRow({ item, bankTab, narrationWidth, onLink, onUnlink, onFreightLink, onFreightUnlink }) {
   if (item.type === "separator") {
     return (
       <td colSpan={12} style={{ padding:"6px 10px", background:"var(--ik-panel2)", borderTop:"2px solid var(--ik-amber)", borderBottom:"2px solid var(--ik-amber)", color:"var(--ik-amber)", fontWeight:800, fontSize:11, letterSpacing:"1px", textAlign:"center" }}>
@@ -2654,14 +2663,21 @@ const BankMainRow = React.memo(function BankMainRow({ item, bankTab, narrationWi
       <td style={{ ...tdBase, textAlign:"center" }}>
         <span style={{ color: isValid ? "var(--ik-green)" : "var(--ik-red)", fontWeight:700 }}>{isValid ? "✓" : "✗"}</span>
       </td>
-      <td style={{ ...tdBase, textAlign:"center", color: trans.linkedRefNo ? "var(--ik-green)" : "var(--ik-red)", fontWeight:700 }}>
-        {trans.linkedRefNo
+      <td style={{ ...tdBase, textAlign:"center", color: trans.linkedRefNo || trans.freightRefNo ? "var(--ik-green)" : "var(--ik-red)", fontWeight:700 }}>
+        {trans.freightRefNo
+          ? <span title="Freight linked to this bill">🚚 {trans.freightRefNo}{trans.freightFy ? <span style={{ color:"var(--ik-muted)", fontWeight:600, fontSize:9, marginLeft:4 }}>({trans.freightFy})</span> : ""}</span>
+          : trans.linkedRefNo
           ? <>✓ {trans.linkedRefNo}{trans.linkedFy ? <span style={{ color:"var(--ik-muted)", fontWeight:600, fontSize:9, marginLeft:4 }}>({trans.linkedFy})</span> : ""}</>
           : "-"}
       </td>
-      <td style={tdBase}>{trans.partyName || "-"}</td>
+      <td style={tdBase}>{trans.partyName || (trans.freightRefNo ? "Freight" : "-")}</td>
       <td style={{ ...tdBase, textAlign:"center" }}>
-        {trans.linkedRefNo ? (
+        {/* Freight debits (FR / ADV FR / FREIGHT in narration) get their own 🚚 Link */}
+        {(trans.withdrawalAmt > 0 && !trans.linkedRefNo && (trans.freightRefNo || parseFreightNarration(trans.narration))) ? (
+          trans.freightRefNo
+            ? <button onClick={() => onFreightUnlink && onFreightUnlink(trans)} style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>🚚 Unlink</button>
+            : <button onClick={() => onFreightLink && onFreightLink(trans)} style={{ background:"var(--ik-amber)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>🚚 Link</button>
+        ) : trans.linkedRefNo ? (
           <button onClick={() => onUnlink(trans)} style={{ background:"var(--ik-red)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Unlink</button>
         ) : (
           <button onClick={() => onLink(trans)} style={{ background:"var(--ik-sky)", border:"none", borderRadius:4, padding:"4px 8px", color:"#fff", fontWeight:700, fontSize:10, cursor:"pointer" }}>Link</button>
@@ -3122,6 +3138,449 @@ function HisabReceipt({ rec }) {
           </tr>
         </tbody>
       </table>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// 🚚 FREIGHT ANALYSIS — link bank freight payments to SPOT purchase bills
+// ═══════════════════════════════════════════════════════════════════════
+// Freight debit = bank withdrawal whose narration has FR / FRT / FREIGHT / B N / BHADA (as a word),
+// followed by the truck no (full "MP09CZ7898" or last 4 digits "7898"). "ADV FR" = advance.
+// A link is stored on the bank row (freight_ref_no + freight_fy), separate from supplier links.
+const FR_RE = /(?:^|[^A-Z0-9])(ADV\s*[-.]?\s*)?(?:FREIGHT|FRT|FR|BHADA|B\s*\.?\s*N\.?)(?![A-Z])[\s.:#\-]*([A-Z]{2}\s*-?\s*\d{1,2}\s*-?\s*[A-Z]{0,3}\s*-?\s*\d{4}|\d{4})(?!\d)/;
+
+function parseFreightNarration(narration) {
+  const n = String(narration || "").toUpperCase();
+  const m = FR_RE.exec(n);
+  if (!m) return null;
+  const truckRaw = m[2].replace(/[\s-]/g, "");
+  const last4 = truckRaw.replace(/\D/g, "").slice(-4);
+  const fullTruck = /^[A-Z]{2}/.test(truckRaw) ? truckRaw : "";
+  // Transporter name: IMPS/NEFT → 3rd part; TPT transfers → last part
+  const parts = n.split("-").map(p => p.trim()).filter(Boolean);
+  let transporter = "";
+  if (/^(IMPS|NEFT|RTGS)/.test(parts[0] || "")) transporter = parts[2] || "";
+  else if (n.includes("-TPT-")) transporter = parts[parts.length - 1] || "";
+  if (FR_RE.test(transporter) || /^\d+$/.test(transporter)) transporter = "";
+  return { last4, fullTruck, isAdvance: !!m[1], transporter: transporter.replace(/\s+/g, " ") };
+}
+
+const frDateIso = (d) => {                      // bank "dd-mm-yyyy" → "yyyy-mm-dd"
+  const p = String(d || "").split("-");
+  if (p.length !== 3) return "";
+  let [dd, mm, yy] = p;
+  if (yy.length === 2) yy = "20" + yy;
+  return `${yy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`;
+};
+const frDays = (fromIso, toIso) => Math.round((new Date(toIso) - new Date(fromIso)) / 86400000);
+const frTruckKey = (t) => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const frLast4 = (t) => String(t || "").replace(/\D/g, "").slice(-4);
+const frMoney = (v) => (v === 0 || v === "" || v == null) ? "—" : "₹" + Math.round(Number(v)).toLocaleString("en-IN");
+const frShowDate = (iso) => iso ? iso.split("-").reverse().join("-") : "";
+
+function FreightTab({ records, bankingData, setBankingData, activeFY, showToast, isPhone }) {
+  const [sub, setSub] = useState("link");          // link | bills | linked | totals
+  const [busy, setBusy] = useState(false);
+  const [choice, setChoice] = useState({});       // bank txn id → chosen Ref No (overrides suggestion)
+  const [onlyNoFreight, setOnlyNoFreight] = useState(false);
+  const [showSkipped, setShowSkipped] = useState(false);
+
+  // FY window: payments from FY start to 60 days after FY end (late balance payments)
+  const fyStart = `${activeFY.split("-")[0]}-04-01`;
+  const fyEndPlus = (() => { const d = new Date(`${parseInt(activeFY.split("-")[0], 10) + 1}-03-31`); d.setDate(d.getDate() + 60); return d.toISOString().slice(0, 10); })();
+
+  // SPOT and ADAT bills of this FY (freight paid by us)
+  const spotBills = useMemo(() => records
+    .filter(r => (r.isSpot || r.isAdat) && r.billDate)
+    .map(r => ({ ...r, _truckKey: frTruckKey(r.truckNo), _last4: frLast4(r.truckNo) }))
+    .sort((a, b) => a.billDate.localeCompare(b.billDate)), [records]);
+  const billByRef = useMemo(() => new Map(spotBills.map(b => [String(b.refNo).trim().toUpperCase(), b])), [spotBills]);
+
+  // All freight debits across banks
+  const freightTxns = useMemo(() => {
+    const out = [];
+    Object.entries(bankingData || {}).forEach(([bank, list]) => {
+      (list || []).forEach(t => {
+        if (!((parseFloat(t.withdrawalAmt) || 0) > 0)) return;
+        const info = parseFreightNarration(t.narration);
+        if (!info) return;
+        const iso = frDateIso(t.date);
+        if (!iso || iso < fyStart || iso > fyEndPlus) return;
+        out.push({ t, bank, iso, amt: parseFloat(t.withdrawalAmt) || 0, ...info });
+      });
+    });
+    return out.sort((a, b) => a.iso.localeCompare(b.iso));
+  }, [bankingData, fyStart, fyEndPlus]);
+
+  // Bills of the same truck (full no, or last 4 digits) dated on/before the payment
+  const truckBills = (p) => spotBills.filter(b =>
+    b.billDate <= p.iso &&
+    (p.fullTruck ? b._truckKey === p.fullTruck : (b._last4 && b._last4 === p.last4)));
+  // Advance payments get the latest trip on/before the payment date
+  const suggestBasic = (p) => {
+    const all = truckBills(p).sort((a, b) => b.billDate.localeCompare(a.billDate));
+    const inWindow = all.filter(b => frDays(b.billDate, p.iso) <= 45);
+    return { all, inWindow, bill: (inWindow[0] || all[0] || null) };
+  };
+  // Suggest a bill for one payment.
+  // A BALANCE payment usually follows an ADVANCE for the same trip, so it goes to the bill its
+  // advance went to (even if the truck has made a newer trip since). Never auto-picked when
+  // more than one trip of the truck fits — those are 🟡 for you to choose.
+  const suggest = (p) => {
+    const { all, inWindow, bill: basic } = suggestBasic(p);
+    if (!all.length) return { level: "red", bill: null, options: [] };
+    let bill = basic;
+    if (!p.isAdvance) {
+      const adv = freightTxns
+        .filter(q => q.isAdvance && q.t.id !== p.t.id && q.iso <= p.iso && frDays(q.iso, p.iso) <= 30 &&
+          (p.fullTruck ? q.fullTruck === p.fullTruck || q.last4 === p.last4 : q.last4 === p.last4))
+        .sort((a, b) => b.iso.localeCompare(a.iso))[0];
+      if (adv) {
+        const advRef = adv.t.freightRefNo || suggestBasic(adv).bill?.refNo;
+        const advBill = advRef && billByRef.get(String(advRef).trim().toUpperCase());
+        if (advBill) bill = advBill;
+      }
+    }
+    const options = [...new Map([bill, ...inWindow].filter(Boolean).map(b => [b.refNo, b])).values()];
+    const days = frDays(bill.billDate, p.iso);
+    let level = days <= 15 ? "green" : days <= 45 ? "yellow" : "red";
+    if (inWindow.length > 1 && level === "green") level = "yellow";   // several trips could fit → you choose
+    return { level, bill, days, options };
+  };
+
+  const pending = freightTxns.filter(p => !p.t.freightRefNo && !p.t.freightSkip);
+  const skipped = freightTxns.filter(p => !p.t.freightRefNo && p.t.freightSkip);
+  const linked = freightTxns.filter(p => p.t.freightRefNo);
+  const pendingWithSuggest = pending.map(p => ({ p, s: suggest(p) }));
+  const greens = pendingWithSuggest.filter(x => x.s.level === "green" && !x.p.t.linkedRefNo);
+  // Unlinked payments grouped by the bill they're suggested for (shown in "By bill")
+  const suggestedByBill = useMemo(() => {
+    const m = new Map();
+    pendingWithSuggest.forEach(x => {
+      if (!x.s.bill) return;
+      const k = String(x.s.bill.refNo).trim().toUpperCase();
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(x);
+    });
+    return m;
+  }, [pendingWithSuggest]);
+
+  // ── save helpers ──
+  const saveTxn = async (bank, updated) => {
+    const ok = await updateBankTransaction(updated);
+    if (ok) setBankingData(prev => ({ ...prev, [bank]: (prev[bank] || []).map(x => x.id === updated.id ? updated : x) }));
+    return ok;
+  };
+  const linkOne = async (p, refNo) => {
+    const bill = billByRef.get(String(refNo || "").trim().toUpperCase());
+    if (!bill) { showToast(`Ref No ${refNo} is not a SPOT/ADAT bill in ${activeFY}`, "error"); return false; }
+    if (p.t.linkedRefNo) {
+      if (!window.confirm(`This payment is already linked as a SUPPLIER payment to Ref No ${p.t.linkedRefNo}.\n\nLink it as freight to Ref No ${bill.refNo} anyway?`)) return false;
+    }
+    return saveTxn(p.bank, { ...p.t, freightRefNo: bill.refNo, freightFy: activeFY, freightSkip: false });
+  };
+  const acceptGreens = async () => {
+    if (!greens.length) return;
+    if (!window.confirm(`Link ${greens.length} 🟢 sure match(es) to their suggested bills?`)) return;
+    setBusy(true);
+    let ok = 0;
+    for (const { p, s } of greens) { if (await linkOne(p, s.bill.refNo)) ok++; }
+    setBusy(false);
+    showToast(`Linked ${ok} of ${greens.length} freight payment(s)`, ok === greens.length ? undefined : "error");
+  };
+
+  // ── per-bill aggregation ──
+  const byBill = useMemo(() => {
+    const m = new Map();
+    linked.forEach(p => {
+      if (p.t.freightFy && p.t.freightFy !== activeFY) return;
+      const k = String(p.t.freightRefNo).trim().toUpperCase();
+      if (!m.has(k)) m.set(k, { adv: 0, bal: 0, count: 0, transporters: new Set(), payments: [] });
+      const g = m.get(k);
+      if (p.isAdvance) g.adv += p.amt; else g.bal += p.amt;
+      g.count++; g.payments.push(p);
+      if (p.transporter) g.transporters.add(p.transporter);
+    });
+    return m;
+  }, [linked, activeFY]);
+
+  const billRows = spotBills.map(b => {
+    const g = byBill.get(String(b.refNo).trim().toUpperCase());
+    const total = g ? g.adv + g.bal : 0;
+    const qty = parseFloat(b.billQty) || 0;
+    return { b, g, total, perQt: qty ? total / qty : 0, qty };
+  }).sort((x, y) => y.b.billDate.localeCompare(x.b.billDate));
+
+  // ── styles ──
+  const th = { padding:"9px 10px", textAlign:"left", fontSize:11, fontWeight:700, color:"var(--ik-muted)", borderBottom:"1px solid var(--ik-border)", whiteSpace:"nowrap", background:"var(--ik-bg)", position:"sticky", top:0 };
+  const thR = { ...th, textAlign:"right" };
+  const td = { padding:"8px 10px", fontSize:12, color:"var(--ik-text1)", borderBottom:"1px solid var(--ik-border)", whiteSpace:"nowrap" };
+  const tdR = { ...td, textAlign:"right", fontVariantNumeric:"tabular-nums" };
+  const box = { background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, overflow:"hidden" };
+  const btn = (bg, fg = "#fff") => ({ background:bg, color:fg, border:"none", borderRadius:6, padding:"6px 12px", fontWeight:700, fontSize:12, cursor:"pointer", whiteSpace:"nowrap" });
+  const badge = (level) => {
+    const map = { green:["🟢 Sure","var(--ik-green)"], yellow:["🟡 Check","var(--ik-amber)"], red:["🔴 No match","var(--ik-red)"] };
+    const [label, c] = map[level];
+    return <span style={{ fontSize:11, fontWeight:800, color:c, whiteSpace:"nowrap" }}>{label}</span>;
+  };
+  const narr = (s) => <span title={s} style={{ display:"inline-block", maxWidth: isPhone ? 160 : 300, overflow:"hidden", textOverflow:"ellipsis", verticalAlign:"bottom" }}>{s}</span>;
+
+  const subTabs = [
+    { id:"link", label:`To link (${pending.length})` },
+    { id:"bills", label:"By bill" },
+    { id:"linked", label:`Linked payments (${linked.length})` },
+    { id:"totals", label:"Totals" },
+  ];
+  // Group payments by vehicle (full truck no if given, else last 4 digits), oldest first inside a group
+  const truckOf = (p) => p.fullTruck || p.last4;
+  const groupByTruck = (items, getP) => {
+    const m = new Map();
+    items.forEach(x => { const k = truckOf(getP(x)); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+    return [...m.entries()]
+      .map(([truck, list]) => ({ truck, list: list.sort((a, b) => getP(a).iso.localeCompare(getP(b).iso)) }))
+      .sort((a, b) => getP(b.list[b.list.length - 1]).iso.localeCompare(getP(a.list[a.list.length - 1]).iso));   // latest activity first
+  };
+  const groupHead = (truck, list, getP, cols) => {
+    const total = list.reduce((t, x) => t + getP(x).amt, 0);
+    return (
+      <tr key={"g-" + truck}>
+        <td colSpan={cols} style={{ padding:"8px 10px", background:"var(--ik-panel3)", borderBottom:"1px solid var(--ik-border)", fontSize:12, color:"var(--ik-text2)" }}>
+          <b style={{ color:"var(--ik-amber)", fontSize:13 }}>🚚 {truck}</b>
+          <span style={{ marginLeft:12 }}>{list.length} payment{list.length === 1 ? "" : "s"}</span>
+          <span style={{ marginLeft:12 }}>Total <b>{frMoney(total)}</b></span>
+        </td>
+      </tr>
+    );
+  };
+
+  const spotOptions = spotBills.map(b => ({ v: b.refNo, l: `${b.refNo} · ${frShowDate(b.billDate)} · ${b.partyName} · ${b.truckNo || "no truck"}` }));
+
+  return (
+    <div className={isPhone ? "ik-phone-tables" : undefined} style={{ padding: isPhone ? "12px 10px" : 0 }}>
+      <h2 style={{ fontSize: isPhone ? 18 : 20, fontWeight:800, color:"var(--ik-text0)", marginBottom:6 }}>🚚 FREIGHT</h2>
+      <div style={{ fontSize:12, color:"var(--ik-muted)", marginBottom:16 }}>
+        Freight paid from the bank on SPOT / ADAT bills · {activeFY} · {spotBills.length} bill{spotBills.length === 1 ? "" : "s"} · {freightTxns.length} freight payment{freightTxns.length === 1 ? "" : "s"} found
+      </div>
+
+      <div style={{ display:"flex", gap:8, marginBottom:16, flexWrap:"wrap" }}>
+        {subTabs.map(st => (
+          <button key={st.id} type="button" onClick={() => setSub(st.id)} aria-pressed={sub === st.id}
+            style={{ padding:"9px 16px", borderRadius:8, border:"none", fontWeight:700, fontSize:13, cursor:"pointer",
+              background: sub === st.id ? "var(--ik-amber)" : "var(--ik-panel)", color: sub === st.id ? "var(--ik-bg)" : "var(--ik-text3)" }}>
+            {st.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ── TO LINK ── */}
+      {sub === "link" && (
+        <div>
+          <div style={{ display:"flex", gap:10, alignItems:"center", flexWrap:"wrap", marginBottom:12 }}>
+            <button type="button" disabled={busy || !greens.length} onClick={acceptGreens}
+              style={{ ...btn(greens.length && !busy ? "var(--ik-green)" : "var(--ik-line)"), padding:"9px 16px", fontSize:13, cursor: greens.length && !busy ? "pointer" : "not-allowed" }}>
+              {busy ? "Linking…" : `✔ Accept all 🟢 (${greens.length})`}
+            </button>
+            <span style={{ fontSize:12, color:"var(--ik-muted)" }}>🟢 only one trip fits, paid within 15 days · 🟡 16–45 days, or more than one trip/truck fits · 🔴 no SPOT/ADAT bill fits</span>
+            {skipped.length > 0 && (
+              <label style={{ marginLeft:"auto", fontSize:12, color:"var(--ik-text3)", display:"flex", alignItems:"center", gap:6, cursor:"pointer" }}>
+                <input type="checkbox" checked={showSkipped} onChange={e => setShowSkipped(e.target.checked)} /> Show skipped ({skipped.length})
+              </label>
+            )}
+          </div>
+          {pending.length === 0 && !showSkipped ? (
+            <div style={{ ...box, padding:30, textAlign:"center", color:"var(--ik-muted)" }}>Nothing to link — every freight payment found is linked or skipped.</div>
+          ) : (
+            <div style={box}><div style={{ overflowX:"auto" }}>
+              <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
+                <thead><tr>
+                  <th style={th}>Date</th><th style={th}>Bank</th><th style={thR}>Amount</th><th style={th}>Narration</th><th style={th}>Truck</th>
+                  <th style={th}>Match</th><th style={th}>Bill (Ref · date · party · truck)</th><th style={thR}>Days</th><th style={th}></th>
+                </tr></thead>
+                <tbody>
+                  {groupByTruck([...pendingWithSuggest, ...(showSkipped ? skipped.map(p => ({ p, s: suggest(p), skipped: true })) : [])], x => x.p).flatMap(({ truck, list }) => [groupHead(truck, list, x => x.p, 9), ...list.map(({ p, s, skipped: isSkipped }) => {
+                    const chosen = choice[p.t.id] ?? (s.bill ? s.bill.refNo : "");
+                    const chosenBill = billByRef.get(String(chosen).trim().toUpperCase());
+                    const days = chosenBill ? frDays(chosenBill.billDate, p.iso) : null;
+                    return (
+                      <tr key={p.t.id} style={{ opacity: isSkipped ? 0.55 : 1 }}>
+                        <td style={td}>{p.t.date}</td>
+                        <td style={td}>{p.bank}</td>
+                        <td style={tdR}>{frMoney(p.amt)}</td>
+                        <td style={td}>{narr(p.t.narration)}</td>
+                        <td style={{ ...td, fontWeight:700 }}>{p.fullTruck || p.last4}{p.isAdvance && <span style={{ marginLeft:6, fontSize:10, color:"var(--ik-sky)", fontWeight:800 }}>ADV</span>}</td>
+                        <td style={td}>{isSkipped ? <span style={{ fontSize:11, color:"var(--ik-muted)" }}>Skipped</span> : badge(s.level)}{p.t.linkedRefNo && <div style={{ fontSize:10, color:"var(--ik-red)" }}>⚠ supplier link {p.t.linkedRefNo}</div>}</td>
+                        <td style={td}>
+                          <input list={`fr-bills-${p.t.id}`} value={chosen} onChange={e => setChoice(c => ({ ...c, [p.t.id]: e.target.value }))}
+                            placeholder="Ref No" style={{ background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:6, padding:"5px 8px", color:"var(--ik-text1)", fontSize: isPhone ? 16 : 12, width:90 }} />
+                          <datalist id={`fr-bills-${p.t.id}`}>
+                            {(s.options.length ? s.options.map(b => ({ v: b.refNo, l: `${frShowDate(b.billDate)} · ${b.partyName} · ${b.truckNo}` })) : spotOptions).map(o => <option key={o.v} value={o.v}>{o.l}</option>)}
+                          </datalist>
+                          {chosenBill
+                            ? <span style={{ marginLeft:8, fontSize:11, color:"var(--ik-text3)" }}>{frShowDate(chosenBill.billDate)} · {chosenBill.partyName} · {chosenBill.truckNo}</span>
+                            : chosen ? <span style={{ marginLeft:8, fontSize:11, color:"var(--ik-red)" }}>not a SPOT/ADAT bill</span> : null}
+                        </td>
+                        <td style={{ ...tdR, color: days != null && days > 15 ? "var(--ik-amber)" : "var(--ik-text1)" }}>{days != null ? days : ""}</td>
+                        <td style={td}>
+                          <div style={{ display:"flex", gap:6 }}>
+                            <button type="button" disabled={!chosenBill} onClick={async () => { if (await linkOne(p, chosen)) showToast(`Linked to Ref No ${chosenBill.refNo}`); }}
+                              style={{ ...btn(chosenBill ? "var(--ik-blue)" : "var(--ik-line)"), cursor: chosenBill ? "pointer" : "not-allowed" }}>Link</button>
+                            {isSkipped
+                              ? <button type="button" onClick={() => saveTxn(p.bank, { ...p.t, freightSkip: false })} style={btn("var(--ik-panel3)", "var(--ik-text2)")}>Unskip</button>
+                              : <button type="button" title="Not freight for a SPOT/ADAT bill — hide it" onClick={() => saveTxn(p.bank, { ...p.t, freightSkip: true })} style={btn("var(--ik-panel3)", "var(--ik-text2)")}>Skip</button>}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })])}
+                </tbody>
+              </table>
+            </div></div>
+          )}
+        </div>
+      )}
+
+      {/* ── BY BILL ── */}
+      {sub === "bills" && (() => {
+        const rows = onlyNoFreight ? billRows.filter(r => !r.g) : billRows;
+        const T = rows.reduce((t, r) => ({ qty: t.qty + r.qty, adv: t.adv + (r.g?.adv || 0), bal: t.bal + (r.g?.bal || 0), total: t.total + r.total }), { qty:0, adv:0, bal:0, total:0 });
+        const noFreight = billRows.filter(r => !r.g).length;
+        return (
+          <div>
+            <label style={{ display:"flex", alignItems:"center", gap:6, fontSize:12, color:"var(--ik-text3)", marginBottom:12, cursor:"pointer" }}>
+              <input type="checkbox" checked={onlyNoFreight} onChange={e => setOnlyNoFreight(e.target.checked)} />
+              Only SPOT/ADAT bills with no freight linked ({noFreight})
+            </label>
+            {suggestedByBill.size > 0 && (
+              <div style={{ fontSize:12, color:"var(--ik-muted)", marginTop:-6, marginBottom:12 }}>
+                "Suggested to link" shows unlinked freight payments that match each bill's truck — click Link to confirm.
+              </div>
+            )}
+            <div style={box}><div style={{ overflowX:"auto" }}>
+              <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
+                <thead><tr>
+                  <th style={th}>Ref No</th><th style={th}>Bill Date</th><th style={th}>Party</th><th style={th}>Truck</th><th style={thR}>Qty (Qt)</th>
+                  <th style={thR}>Advance</th><th style={thR}>Balance</th><th style={thR}>Total Freight</th><th style={thR}>Per Qt</th><th style={th}>Transporter</th>
+                  <th style={th}>Suggested to link</th>
+                </tr></thead>
+                <tbody>
+                  {rows.map(({ b, g, total, perQt, qty }) => (
+                    <tr key={b.refNo}>
+                      <td style={{ ...td, fontWeight:700 }}>{b.refNo}<span style={{ marginLeft:6, fontSize:9, fontWeight:800, color:"var(--ik-amber)" }}>{b.isAdat ? "ADAT" : "SPOT"}</span></td>
+                      <td style={td}>{frShowDate(b.billDate)}</td>
+                      <td style={td}>{b.partyName}</td>
+                      <td style={td}>{b.truckNo}</td>
+                      <td style={tdR}>{qty ? qty.toFixed(2) : ""}</td>
+                      <td style={tdR}>{g ? frMoney(g.adv) : ""}</td>
+                      <td style={tdR}>{g ? frMoney(g.bal) : ""}</td>
+                      <td style={{ ...tdR, fontWeight:800, color: g ? "var(--ik-text0)" : "var(--ik-red)" }}>{g ? frMoney(total) : "No freight"}</td>
+                      <td style={tdR}>{g && perQt ? "₹" + perQt.toFixed(2) : ""}</td>
+                      <td style={td}>{g ? [...g.transporters].join(", ") : ""}</td>
+                      <td style={td}>
+                        <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+                          {(suggestedByBill.get(String(b.refNo).trim().toUpperCase()) || []).map(({ p, s: sg }) => (
+                            <span key={p.t.id} title={p.t.narration} style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"3px 4px 3px 8px", border:"1px solid var(--ik-border2)", borderRadius:6, background:"var(--ik-bg)", fontSize:11 }}>
+                              {sg.level === "green" ? "🟢" : sg.level === "yellow" ? "🟡" : "🔴"}
+                              <b>{frMoney(p.amt)}</b>
+                              <span style={{ color:"var(--ik-muted)" }}>{p.t.date}{p.isAdvance ? " · ADV" : ""}</span>
+                              <button type="button" disabled={busy} onClick={async () => { if (await linkOne(p, b.refNo)) showToast(`Linked ${frMoney(p.amt)} to Ref No ${b.refNo}`); }}
+                                style={{ ...btn("var(--ik-blue)"), padding:"3px 8px", fontSize:11 }}>Link</button>
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td style={{ ...td, fontWeight:800, color:"var(--ik-amber)", borderTop:"2px solid var(--ik-amber)" }} colSpan={4}>TOTAL ({rows.length} bills)</td>
+                    <td style={{ ...tdR, fontWeight:800, borderTop:"2px solid var(--ik-amber)" }}>{T.qty.toFixed(2)}</td>
+                    <td style={{ ...tdR, fontWeight:800, borderTop:"2px solid var(--ik-amber)" }}>{frMoney(T.adv)}</td>
+                    <td style={{ ...tdR, fontWeight:800, borderTop:"2px solid var(--ik-amber)" }}>{frMoney(T.bal)}</td>
+                    <td style={{ ...tdR, fontWeight:800, borderTop:"2px solid var(--ik-amber)" }}>{frMoney(T.total)}</td>
+                    <td style={{ ...tdR, fontWeight:800, borderTop:"2px solid var(--ik-amber)" }}>{T.qty && T.total ? "₹" + (T.total / T.qty).toFixed(2) : ""}</td>
+                    <td style={{ ...td, borderTop:"2px solid var(--ik-amber)" }}></td>
+                    <td style={{ ...td, borderTop:"2px solid var(--ik-amber)" }}></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        );
+      })()}
+
+      {/* ── LINKED PAYMENTS ── */}
+      {sub === "linked" && (
+        <div style={box}><div style={{ overflowX:"auto" }}>
+          <table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}>
+            <thead><tr>
+              <th style={th}>Date</th><th style={th}>Bank</th><th style={thR}>Amount</th><th style={th}>Type</th><th style={th}>Narration</th><th style={th}>Linked to</th><th style={th}></th>
+            </tr></thead>
+            <tbody>
+              {linked.length === 0 && <tr><td style={{ ...td, textAlign:"center", color:"var(--ik-muted)" }} colSpan={7}>No freight payments linked yet.</td></tr>}
+              {groupByTruck([...linked], p => p).flatMap(({ truck, list }) => [groupHead(truck, list, p => p, 7), ...list.map(p => {
+                const b = billByRef.get(String(p.t.freightRefNo).trim().toUpperCase());
+                return (
+                  <tr key={p.t.id}>
+                    <td style={td}>{p.t.date}</td>
+                    <td style={td}>{p.bank}</td>
+                    <td style={tdR}>{frMoney(p.amt)}</td>
+                    <td style={td}>{p.isAdvance ? "Advance" : "Balance"}</td>
+                    <td style={td}>{narr(p.t.narration)}</td>
+                    <td style={td}><b>{p.t.freightRefNo}</b>{p.t.freightFy && p.t.freightFy !== activeFY ? ` (FY ${p.t.freightFy})` : b ? ` · ${b.partyName} · ${b.truckNo}` : ""}</td>
+                    <td style={td}>
+                      <button type="button" onClick={async () => {
+                        if (!window.confirm(`Unlink this ${frMoney(p.amt)} freight payment from Ref No ${p.t.freightRefNo}?`)) return;
+                        if (await saveTxn(p.bank, { ...p.t, freightRefNo: "", freightFy: "" })) showToast("Freight payment unlinked");
+                      }} style={btn("var(--ik-red)")}>Unlink</button>
+                    </td>
+                  </tr>
+                );
+              })])}
+            </tbody>
+          </table>
+        </div></div>
+      )}
+
+      {/* ── TOTALS ── */}
+      {sub === "totals" && (() => {
+        const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const byMonth = new Map();
+        billRows.forEach(r => {
+          const k = r.b.billDate.slice(0, 7);
+          if (!byMonth.has(k)) byMonth.set(k, { k, label: `${MON[parseInt(k.slice(5), 10) - 1]} ${k.slice(0, 4)}`, bills:0, withFr:0, qty:0, total:0 });
+          const g = byMonth.get(k);
+          g.bills++; g.qty += r.qty; g.total += r.total; if (r.g) g.withFr++;
+        });
+        const months = [...byMonth.values()].sort((a, b) => a.k.localeCompare(b.k));
+        const byTr = new Map();
+        linked.forEach(p => { if (p.t.freightFy && p.t.freightFy !== activeFY) return; const k = p.transporter || "(name not in narration)"; const g = byTr.get(k) || { k, count:0, total:0 }; g.count++; g.total += p.amt; byTr.set(k, g); });
+        const trs = [...byTr.values()].sort((a, b) => b.total - a.total);
+        const tableWrap = (title, head, body) => (
+          <div style={{ ...box, marginBottom:20 }}>
+            <div style={{ padding:"10px 14px", fontWeight:800, color:"var(--ik-amber)", fontSize:13, borderBottom:"1px solid var(--ik-border)" }}>{title}</div>
+            <div style={{ overflowX:"auto" }}><table style={{ width:"100%", borderCollapse:"separate", borderSpacing:0 }}><thead>{head}</thead><tbody>{body}</tbody></table></div>
+          </div>
+        );
+        const mT = months.reduce((t, m) => ({ bills:t.bills + m.bills, withFr:t.withFr + m.withFr, qty:t.qty + m.qty, total:t.total + m.total }), { bills:0, withFr:0, qty:0, total:0 });
+        return (
+          <div>
+            {tableWrap("By month (bill date)",
+              <tr><th style={th}>Month</th><th style={thR}>Bills</th><th style={thR}>With freight</th><th style={thR}>Qty (Qt)</th><th style={thR}>Freight</th><th style={thR}>Per Qt</th></tr>,
+              <>
+                {months.map(m => (
+                  <tr key={m.k}><td style={{ ...td, fontWeight:700 }}>{m.label}</td><td style={tdR}>{m.bills}</td><td style={tdR}>{m.withFr}</td><td style={tdR}>{m.qty.toFixed(2)}</td><td style={tdR}>{frMoney(m.total)}</td><td style={tdR}>{m.qty && m.total ? "₹" + (m.total / m.qty).toFixed(2) : ""}</td></tr>
+                ))}
+                <tr><td style={{ ...td, fontWeight:800, color:"var(--ik-amber)" }}>TOTAL</td><td style={{ ...tdR, fontWeight:800 }}>{mT.bills}</td><td style={{ ...tdR, fontWeight:800 }}>{mT.withFr}</td><td style={{ ...tdR, fontWeight:800 }}>{mT.qty.toFixed(2)}</td><td style={{ ...tdR, fontWeight:800 }}>{frMoney(mT.total)}</td><td style={{ ...tdR, fontWeight:800 }}>{mT.qty && mT.total ? "₹" + (mT.total / mT.qty).toFixed(2) : ""}</td></tr>
+              </>)}
+            {tableWrap("By transporter (linked payments)",
+              <tr><th style={th}>Transporter</th><th style={thR}>Payments</th><th style={thR}>Total paid</th></tr>,
+              <>
+                {trs.length === 0 && <tr><td style={{ ...td, color:"var(--ik-muted)" }} colSpan={3}>No linked freight payments yet.</td></tr>}
+                {trs.map(g => <tr key={g.k}><td style={td}>{g.k}</td><td style={tdR}>{g.count}</td><td style={tdR}>{frMoney(g.total)}</td></tr>)}
+              </>)}
+          </div>
+        );
+      })()}
     </div>
   );
 }
@@ -4736,7 +5195,7 @@ const [users, setUsers] = useState([]);
   const [editUsername, setEditUsername] = useState("");
 const [editRole, setEditRole] = useState("Restricted");
 
-const allTabs = ["entry", "data", "externalSourcePurchase", "pmt", "hisab", "manage", "banking", "reconcile", "sales", "purchaseSalesReconcile", "tds", "claimManagement", "loan" ,"users","tdsReconcile"];
+const allTabs = ["entry", "data", "externalSourcePurchase", "pmt", "hisab", "manage", "banking", "reconcile", "sales", "purchaseSalesReconcile", "tds", "claimManagement", "loan", "freight" ,"users","tdsReconcile"];
 const tabLabels = {
   entry: "+ New Entry",
   data: "☰ Data",
@@ -4752,6 +5211,7 @@ const tabLabels = {
   tds: "🧾 TDS",
   users: "👥 Users",
   loan: "💰 Loan",
+  freight: "🚚 Freight",
   tdsReconcile: "🧾 TDS Reconcile",
 };
   useEffect(() => {
@@ -5186,6 +5646,8 @@ const handleBulkRecalcTDS = async (targetFY) => {
 
 // BANKING STATES
 const [bankingData, setBankingData] = useState({ HDFC: [], SBI: [], VASB: [] });
+const bankingDataRef = useRef(bankingData);
+bankingDataRef.current = bankingData;
 
 const [narrationWidth, setNarrationWidth] = useState(200);
 const [chqRefWidth, setChqRefWidth] = useState(100);
@@ -5472,7 +5934,7 @@ const parseFlashData = (pastedText) => {
     
     parsed.push({
       id: Math.random().toString(36).substr(2, 9),
-      refNo: cols[0],
+   refNo: (cols[0] || "").trim(),
       date: (() => {
   const t = (cols[1] || "").trim();
   if (!t || t === "0") return "";
@@ -5796,7 +6258,7 @@ const handlePasteBankData = async (bank) => {
       // Index LINKED existing rows by fingerprint
       const linkedByFP = new Map();
       existingBoundary.forEach(t => {
-        if (t.linkedRefNo || t.partyName) {
+        if (t.linkedRefNo || t.partyName || t.freightRefNo || t.freightSkip) {
           const key = fp(t);
           const arr = linkedByFP.get(key) || [];
           arr.push(t);
@@ -5830,7 +6292,7 @@ const handlePasteBankData = async (bank) => {
 
       // Safety net: append linked rows NOT found in the paste
       existingBoundary.forEach(t => {
-        if ((t.linkedRefNo || t.partyName) && !consumedLinkedIds.has(t.id)) {
+        if ((t.linkedRefNo || t.partyName || t.freightRefNo || t.freightSkip) && !consumedLinkedIds.has(t.id)) {
           mergedBoundary.push(t);
         }
       });
@@ -5910,6 +6372,37 @@ const handleDeleteBankTransaction = async (bankTransId) => {
 };
 
 // Get linked bank info for a Ref No
+// Banking tab: link a freight debit to a SPOT bill (same link the Freight tab makes)
+const [freightLinkModal, setFreightLinkModal] = useState(null);   // { trans, bank, ref }
+const openFreightLink = useCallback((trans) => {
+  const bank = Object.keys(bankingDataRef.current || {}).find(b => (bankingDataRef.current[b] || []).some(t => t.id === trans.id)) || "";
+  setFreightLinkModal({ trans, bank, ref: "" });
+}, []);
+const freightUnlinkRow = useCallback(async (trans) => {
+  if (!window.confirm(`Unlink this freight payment from Ref No ${trans.freightRefNo}?`)) return;
+  const bank = Object.keys(bankingDataRef.current || {}).find(b => (bankingDataRef.current[b] || []).some(t => t.id === trans.id));
+  if (!bank) return;
+  const updated = { ...trans, freightRefNo: "", freightFy: "" };
+  if (!(await updateBankTransaction(updated))) { showToast("Failed — check connection", "error"); return; }
+  setBankingData(prev => ({ ...prev, [bank]: (prev[bank] || []).map(t => t.id === updated.id ? updated : t) }));
+  showToast("Freight payment unlinked");
+}, []);   // eslint-disable-line react-hooks/exhaustive-deps
+
+// Data tab: tick SPOT / ADAT on a bill → recalculate and save (only one of the two at a time)
+const toggleSpotAdat = useCallback(async (rec, key) => {
+  const on = !rec[key];
+  const updated = { ...rec, isSpot: key === "isSpot" ? on : (on ? false : !!rec.isSpot), isAdat: key === "isAdat" ? on : (on ? false : !!rec.isAdat) };
+  const tds = parseFloat(rec._tds) || 0;   // TDS is on Bill Qty × Rate — unchanged by SPOT/ADAT
+  const cdRule = claimRules.find(cr => cr.partyName === updated.deliveryAt)?.cdRule || "standard";
+  const c = calcAll(updated, tds, cdRule);
+  const finalRecord = { ...updated, _tds: tds, _cdRule: cdRule, _shortage: c.shortage, _halfKgQty: c.halfKgQty, _netQty: c.netQty, _netAmt1: c.netAmt1, _cdAmt: c.cdAmt, _netAmt: c.netAmt, _brokerageAmt: c.brokerageAmt, _finalAmt: c.finalAmt, _balance: c.balance };
+  const ok = await upsertRecord(finalRecord, activeFY);
+  if (!ok) { showToast(`Failed to save Ref No ${rec.refNo} — check connection`, "error"); return; }
+  setRecords(prev => prev.map(r => r.refNo === rec.refNo ? finalRecord : r));
+  const label = key === "isSpot" ? "SPOT" : "ADAT";
+  showToast(`Ref No ${rec.refNo}: ${on ? label + " ticked" : label + " removed"}`);
+}, [claimRules, activeFY]);   // eslint-disable-line react-hooks/exhaustive-deps
+
 const getLinkedBankStatus = (refNo) => {
   for (const bank of ["HDFC", "SBI", "VASB"]) {
     const hit = bankingData[bank]?.find(t => t.linkedRefNo === refNo);
@@ -6287,7 +6780,7 @@ const groupByPmtList = useMemo(() => {
     const tds = calcTDS(form, records);
    const cdRule = claimRules.find(r => r.partyName === form.deliveryAt)?.cdRule || "standard";
    const c = calcAll(form, tds, cdRule);
-   const record = { ...form, _tds: tds, _cdRule: cdRule, _shortage: c.shortage, _halfKgQty: c.halfKgQty, _netQty: c.netQty, _netAmt1: c.netAmt1, _cdAmt: c.cdAmt, _netAmt: c.netAmt, _brokerageAmt: c.brokerageAmt, _finalAmt: c.finalAmt, _balance: c.balance };
+   const record = { ...form, refNo: editMode ? editingRef : refNo, _tds: tds, _cdRule: cdRule, _shortage: c.shortage, _halfKgQty: c.halfKgQty, _netQty: c.netQty, _netAmt1: c.netAmt1, _cdAmt: c.cdAmt, _netAmt: c.netAmt, _brokerageAmt: c.brokerageAmt, _finalAmt: c.finalAmt, _balance: c.balance };
 
     const ok = await upsertRecord(record, activeFY);
     if (!ok) { showToast("FAILED TO SAVE — CHECK CONNECTION", "error"); return; }
@@ -6986,7 +7479,8 @@ html += `
           }}
         >
           {allTabs.map(tab => {
-            const showTab = tab === "users" ? currentUser?.role === "Admin" : currentUser?.tabs?.includes(tab);
+            const showTab = tab === "users" ? currentUser?.role === "Admin"
+              : (tab === "freight" && currentUser?.role === "Admin") || currentUser?.tabs?.includes(tab);
             return showTab ? (
               <button key={tab} onClick={() => { setView(tab); if(tab==="entry") handleNew(); }}
                 style={{ 
@@ -8113,7 +8607,8 @@ html += `
     </tr>
             )}
             itemContent={(_, item) => (
-              <BankMainRow item={item} bankTab={selectedBankTab} narrationWidth={narrationWidth} onLink={handleLinkRow} onUnlink={handleUnlinkRow} />
+              <BankMainRow item={item} bankTab={selectedBankTab} narrationWidth={narrationWidth} onLink={handleLinkRow} onUnlink={handleUnlinkRow}
+                onFreightLink={openFreightLink} onFreightUnlink={freightUnlinkRow} />
             )}
           />
         );
@@ -8207,7 +8702,7 @@ html += `
             norm(t.narration).includes(q) ||
             norm(t.chqRef).includes(q) ||
             (reconcileMode === "pmt" ? t.withdrawalAmt.toString().includes(reconcileSearch) : t.depositAmt.toString().includes(reconcileSearch));
-          const matchMode = reconcileMode === "pmt" ? t.withdrawalAmt > 0 : t.depositAmt > 0;
+          const matchMode = reconcileMode === "pmt" ? (t.withdrawalAmt > 0 && !t.freightRefNo) : t.depositAmt > 0;
           const toComp = (dateStr) => {
             const p = String(dateStr || "").split('-');
             if (p.length !== 3) return "00000000";
@@ -10620,6 +11115,7 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
                   fmt={fmt}
                   fmtDate={fmtDate}
                   getLinkedBankStatus={getLinkedBankStatus}
+                  onToggleSpotAdat={toggleSpotAdat}
                 />
               )}
             />
@@ -10986,10 +11482,15 @@ const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
       </div>
 
 {view === "purchaseSalesReconcile" && (() => {
-  // ── Build Maps ONCE — O(n) instead of O(n²) ──
-  const salesByRefNo = new Map(salesWorkingData.map(s => [s.refNo, s]));
-  const recordsByRefNo = new Map(records.map(r => [r.refNo, r]));
+  // Match on a cleaned ref, so hidden spaces / case don't create false orphans
+  const refKey = (v) => String(v ?? "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim().toUpperCase();
+  const salesMap = new Map(salesWorkingData.map(s => [refKey(s.refNo), s]));
+  const recordsMap = new Map(records.map(r => [refKey(r.refNo), r]));
+  const salesByRefNo = { get: (ref) => salesMap.get(refKey(ref)), has: (ref) => salesMap.has(refKey(ref)) };
+  const recordsByRefNo = { has: (ref) => recordsMap.has(refKey(ref)) };
 
+  
+  
   const parseRef = (ref) => {
     const s = String(ref || "").trim();
     const m = s.match(/^(\d+)(.*)$/);
@@ -11270,6 +11771,80 @@ const handleUnignore = async (party) => {
      claimRules={claimRules}
   />
 )}
+
+  {view === "freight" && (
+    <FreightTab records={records} bankingData={bankingData} setBankingData={setBankingData} activeFY={activeFY} showToast={showToast} isPhone={isPhone} />
+  )}
+
+  {/* 🚚 Freight link popup (opened from the Banking tab) */}
+  {freightLinkModal && (() => {
+    const { trans, bank, ref } = freightLinkModal;
+    const info = parseFreightNarration(trans.narration) || {};
+    const payIso = frDateIso(trans.date);
+    const spot = records.filter(r => (r.isSpot || r.isAdat) && r.billDate);
+    const sameTruck = spot
+      .filter(b => b.billDate <= payIso && (info.fullTruck ? frTruckKey(b.truckNo) === info.fullTruck : frLast4(b.truckNo) === info.last4))
+      .sort((a, b) => b.billDate.localeCompare(a.billDate));
+    const chosenRef = ref || (sameTruck[0] ? sameTruck[0].refNo : "");
+    const chosen = spot.find(b => String(b.refNo).trim().toUpperCase() === String(chosenRef).trim().toUpperCase());
+    const close = () => setFreightLinkModal(null);
+    const doLink = async () => {
+      if (!chosen) { showToast(`Ref No ${chosenRef || "—"} is not a SPOT/ADAT bill in ${activeFY}`, "error"); return; }
+      const updated = { ...trans, freightRefNo: chosen.refNo, freightFy: activeFY, freightSkip: false };
+      if (!(await updateBankTransaction(updated))) { showToast("Failed — check connection", "error"); return; }
+      setBankingData(prev => ({ ...prev, [bank]: (prev[bank] || []).map(t => t.id === updated.id ? updated : t) }));
+      showToast(`Freight linked to Ref No ${chosen.refNo}`);
+      close();
+    };
+    return (
+      <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.65)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:9999, padding:16 }} onClick={close}>
+        <div onClick={e => e.stopPropagation()} style={{ background:"var(--ik-panel)", border:"1px solid var(--ik-border)", borderRadius:12, padding:20, width:"100%", maxWidth:560 }}>
+          <div style={{ fontSize:16, fontWeight:800, color:"var(--ik-text0)", marginBottom:6 }}>🚚 Link freight to a SPOT / ADAT bill</div>
+          <div style={{ fontSize:12, color:"var(--ik-text3)", marginBottom:4 }}>{trans.date} · {bank} · <b style={{ color:"var(--ik-text0)" }}>₹{Number(trans.withdrawalAmt).toLocaleString("en-IN")}</b>{info.isAdvance ? " · ADVANCE" : ""}</div>
+          <div style={{ fontSize:11, color:"var(--ik-muted)", marginBottom:14, wordBreak:"break-word" }}>{trans.narration}</div>
+          <div style={{ fontSize:12, color:"var(--ik-text2)", marginBottom:8 }}>
+            Truck read from narration: <b style={{ color:"var(--ik-amber)" }}>{info.fullTruck || info.last4 || "—"}</b>
+            {sameTruck.length === 0 && <span style={{ color:"var(--ik-red)", marginLeft:8 }}>no SPOT/ADAT bill with this truck on/before {trans.date} — type a Ref No</span>}
+          </div>
+          {sameTruck.length > 0 && (
+            <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:12, maxHeight:220, overflowY:"auto" }}>
+              {sameTruck.slice(0, 8).map((b, i) => {
+                const sel = chosen && chosen.refNo === b.refNo;
+                return (
+                  <button key={b.refNo} type="button" onClick={() => setFreightLinkModal(m => ({ ...m, ref: b.refNo }))}
+                    style={{ textAlign:"left", padding:"8px 10px", borderRadius:8, cursor:"pointer", fontSize:12,
+                      border: `1px solid ${sel ? "var(--ik-amber)" : "var(--ik-border)"}`, background: sel ? "var(--ik-panel3)" : "var(--ik-bg)", color:"var(--ik-text1)" }}>
+                    <b>Ref {b.refNo}</b> · {frShowDate(b.billDate)} · {b.partyName} · {b.truckNo}
+                    <span style={{ float:"right", color:"var(--ik-muted)" }}>{frDays(b.billDate, payIso)} days{i === 0 ? " · latest" : ""}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:16 }}>
+            <span style={{ fontSize:12, color:"var(--ik-muted)" }}>Ref No</span>
+            <input list="fr-modal-bills" value={chosenRef} onChange={e => setFreightLinkModal(m => ({ ...m, ref: e.target.value }))}
+              style={{ ...inp, width:140 }} />
+            <datalist id="fr-modal-bills">
+              {spot.map(b => <option key={b.refNo} value={b.refNo}>{`${frShowDate(b.billDate)} · ${b.partyName} · ${b.truckNo}`}</option>)}
+            </datalist>
+            {chosen ? <span style={{ fontSize:11, color:"var(--ik-text3)" }}>{chosen.partyName}</span>
+              : chosenRef ? <span style={{ fontSize:11, color:"var(--ik-red)" }}>not a SPOT/ADAT bill</span> : null}
+          </div>
+          <div style={{ display:"flex", gap:10 }}>
+            <button type="button" onClick={doLink} disabled={!chosen}
+              style={{ flex:1, background: chosen ? "var(--ik-blue)" : "var(--ik-line)", border:"none", borderRadius:8, padding:12, color:"#fff", fontWeight:700, fontSize:14, cursor: chosen ? "pointer" : "not-allowed" }}>
+              LINK FREIGHT
+            </button>
+            <button type="button" onClick={close}
+              style={{ flex:1, background:"var(--ik-bg)", border:"1px solid var(--ik-border)", borderRadius:8, padding:12, color:"var(--ik-text3)", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+              CANCEL
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  })()}
 
   {view === "loan" && (
   <div className={isPhone ? "ik-phone-tables" : undefined} style={isPhone ? { padding:"12px 10px" } : undefined}>
